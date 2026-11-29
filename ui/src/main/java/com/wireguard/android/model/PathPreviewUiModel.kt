@@ -11,4 +11,5 @@ data class PathPreviewUiModel(
     val expirySeconds: Long?,
     val isCurrent: Boolean,
     val isIntraAs: Boolean,
+    val intermediateAsCount: Int = (interAsLinks - 1).coerceAtLeast(0),
 )

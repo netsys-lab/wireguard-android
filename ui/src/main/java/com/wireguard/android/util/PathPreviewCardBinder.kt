@@ -64,12 +64,12 @@ object PathPreviewCardBinder {
         // Route visual (show for multi-AS paths with intermediate hops)
         val routeVisual = card.findViewById<View>(R.id.pc_route_visual)
         val midLabel = card.findViewById<TextView>(R.id.pc_route_mid_label)
-        if (model.interAsLinks > 1 && !model.isIntraAs) {
+        if (model.intermediateAsCount > 0 && !model.isIntraAs) {
             routeVisual.visibility = View.VISIBLE
             midLabel.text = context.resources.getQuantityString(
                 R.plurals.n_intermediate_ases,
-                model.interAsLinks - 1,
-                model.interAsLinks - 1,
+                model.intermediateAsCount,
+                model.intermediateAsCount,
             )
         } else if (model.isIntraAs) {
             routeVisual.visibility = View.VISIBLE

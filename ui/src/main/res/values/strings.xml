@@ -451,6 +451,8 @@
     <string name="quick_selection">Quick selection</string>
     <string name="view_all_n_paths">View all %d paths →</string>
     <string name="use_selected_path">Use Selected Path</string>
+    <string name="use_this_path">Use This Path</string>
+    <string name="override_path_applied">Path override applied</string>
 
     <!-- All Paths / Select Path -->
     <string name="select_path_title">Select Path</string>
