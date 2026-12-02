@@ -529,6 +529,7 @@
     <string name="bootstrap_revoke_exception">Revoke exception?</string>
     <string name="bootstrap_revoke_details">%1$s\n\nThis applies to every tunnel using this address the next time it connects.</string>
     <string name="bootstrap_revoke">Revoke</string>
+    <string name="bootstrap_exception_action">%1$s\nTap to revoke</string>
     <string name="scan_bootstrap_qr_code">Scan Bootstrap URL QR code</string>
     <string name="scan_bootstrap_url_prompt">Scan QR code containing Bootstrap URL</string>
     <string name="scan_bootstrap_url_success">Bootstrap URL updated from QR code</string>

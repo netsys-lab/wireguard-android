@@ -144,7 +144,8 @@ class SettingsActivity : AppCompatActivity() {
             if (exceptions.isEmpty()) {
                 dialog.setMessage(R.string.bootstrap_no_exceptions)
             } else {
-                dialog.setItems(labels.toTypedArray()) { _, index ->
+                val actions = labels.map { getString(R.string.bootstrap_exception_action, it) }
+                dialog.setItems(actions.toTypedArray()) { _, index ->
                     val (address, exception) = exceptions[index]
                     AlertDialog.Builder(requireContext())
                         .setTitle(R.string.bootstrap_revoke_exception)

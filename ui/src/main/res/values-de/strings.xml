@@ -294,4 +294,5 @@
     <string name="bootstrap_revoke_exception">Ausnahme widerrufen?</string>
     <string name="bootstrap_revoke_details">%1$s\n\nDer Widerruf gilt beim nächsten Verbindungsaufbau für alle Tunnel mit dieser Adresse.</string>
     <string name="bootstrap_revoke">Widerrufen</string>
+    <string name="bootstrap_exception_action">%1$s\nZum Widerrufen antippen</string>
 </resources>
