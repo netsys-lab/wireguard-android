@@ -513,6 +513,10 @@
     <string name="bootstrap_url_helper_text">Addresses without a scheme are loaded over HTTPS. Enter an address or scan a QR code.</string>
     <string name="bootstrap_failed">SCION bootstrap failed</string>
     <string name="bootstrap_allow_http">The server %1$s uses an unencrypted connection (HTTP). Connect anyway?</string>
+    <string name="bootstrap_http_save_title">Unencrypted bootstrap connection</string>
+    <string name="bootstrap_http_save_message">%1$s uses unencrypted HTTP. Allow HTTP for this address and save the tunnel? The exception applies to all tunnels that use this address.</string>
+    <string name="bootstrap_http_save_confirm">Allow HTTP and save</string>
+    <string name="bootstrap_http_save_failed">Could not save the HTTP exception.</string>
     <string name="bootstrap_trust_certificate">The certificate from %1$s is untrusted. Confirm only if the fingerprint matches.\n\nSHA-256\n%2$s</string>
     <string name="bootstrap_confirm">Connect</string>
     <string name="bootstrap_decline">Decline</string>
@@ -520,6 +524,7 @@
     <string name="bootstrap_no_exceptions">No saved exceptions</string>
     <string name="bootstrap_http_exception">Allow HTTP</string>
     <string name="bootstrap_revoke_exception">Revoke exception?</string>
+    <string name="bootstrap_revoke_details">%1$s\n\nThis applies to every tunnel using this address the next time it connects.</string>
     <string name="bootstrap_revoke">Revoke</string>
     <string name="scan_bootstrap_qr_code">Scan Bootstrap URL QR code</string>
     <string name="scan_bootstrap_url_prompt">Scan QR code containing Bootstrap URL</string>

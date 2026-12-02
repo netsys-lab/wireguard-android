@@ -56,6 +56,10 @@ public final class BootstrapTrust {
         return addresses;
     }
 
+    public boolean allowHttp(final String address) {
+        return allow(address, HTTP);
+    }
+
     boolean allow(final String address, final String exception) {
         synchronized (preferences) {
             final Set<String> exceptions = exceptions(address);

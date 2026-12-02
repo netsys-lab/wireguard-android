@@ -148,7 +148,7 @@ class SettingsActivity : AppCompatActivity() {
                     val (address, exception) = exceptions[index]
                     AlertDialog.Builder(requireContext())
                         .setTitle(R.string.bootstrap_revoke_exception)
-                        .setMessage(labels[index])
+                        .setMessage(getString(R.string.bootstrap_revoke_details, labels[index]))
                         .setNegativeButton(android.R.string.cancel, null)
                         .setPositiveButton(R.string.bootstrap_revoke) { _, _ ->
                             store.revoke(address, exception)
