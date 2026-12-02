@@ -444,6 +444,7 @@ func wgInitScionWithBootstrapRetry(
 	logPacketBytes bool,
 	logPathBytes bool,
 	logInternalStructs bool,
+	bootstrapTrustJSON string,
 ) *C.char {
 	configDir = strings.Clone(configDir)
 	interfaceName = strings.Clone(interfaceName)
@@ -452,13 +453,18 @@ func wgInitScionWithBootstrapRetry(
 	localIPv6 = strings.Clone(localIPv6)
 	logLevel = strings.Clone(logLevel)
 	logComponents = strings.Clone(logComponents)
+	bootstrapTrust, trustErr := parseBootstrapTrust(bootstrapTrustJSON)
+	if trustErr != nil {
+		log.Print("invalid bootstrap trust JSON; using strict defaults")
+	}
 
 	handle, ok := tunnelHandles[tunnelHandle]
 	if !ok {
 		return C.CString("invalid handle")
 	}
 	if mockModeEnabled.Load() && handle.mockDevice != nil {
-		return C.CString("ok")
+		scenario, _ := mockScenario.Load().(string)
+		return C.CString(mockBootstrapResult(scenario, bootstrapTrust))
 	}
 	if handle.device == nil {
 		return C.CString("device_not_found")
@@ -475,6 +481,7 @@ func wgInitScionWithBootstrapRetry(
 		ConfigDir:     configDir,
 		InterfaceName: interfaceName,
 		LogConfig:     &logCfg,
+		Bootstrap:     bootstrapTrust,
 	}
 
 	policyFile := filepath.Join(configDir, "policy.json")
@@ -500,7 +507,7 @@ func wgInitScionWithBootstrapRetry(
 		device.DefaultSCIONInitRetryOptions(),
 	)
 	if err != nil {
-		return C.CString(err.Error())
+		return C.CString(bootstrapInitError(err))
 	}
 
 	return C.CString("ok")

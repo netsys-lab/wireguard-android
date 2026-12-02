@@ -510,7 +510,17 @@
 
     <!-- Bootstrap URL QR Scanner -->
     <string name="bootstrap_url">Bootstrap URL</string>
-    <string name="bootstrap_url_helper_text">Secure endpoint for topology maps. Type URL or scan QR code.</string>
+    <string name="bootstrap_url_helper_text">Addresses without a scheme are loaded over HTTPS. Enter an address or scan a QR code.</string>
+    <string name="bootstrap_failed">SCION bootstrap failed</string>
+    <string name="bootstrap_allow_http">The server %1$s uses an unencrypted connection (HTTP). Connect anyway?</string>
+    <string name="bootstrap_trust_certificate">The certificate from %1$s is untrusted. Confirm only if the fingerprint matches.\n\nSHA-256\n%2$s</string>
+    <string name="bootstrap_confirm">Connect</string>
+    <string name="bootstrap_decline">Decline</string>
+    <string name="bootstrap_exceptions">Bootstrap exceptions</string>
+    <string name="bootstrap_no_exceptions">No saved exceptions</string>
+    <string name="bootstrap_http_exception">Allow HTTP</string>
+    <string name="bootstrap_revoke_exception">Revoke exception?</string>
+    <string name="bootstrap_revoke">Revoke</string>
     <string name="scan_bootstrap_qr_code">Scan Bootstrap URL QR code</string>
     <string name="scan_bootstrap_url_prompt">Scan QR code containing Bootstrap URL</string>
     <string name="scan_bootstrap_url_success">Bootstrap URL updated from QR code</string>

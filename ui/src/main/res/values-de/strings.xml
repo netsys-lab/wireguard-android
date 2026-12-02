@@ -275,4 +275,15 @@
     <string name="debug_packet_log_save">Speichern</string>
     <string name="debug_packet_log_expand">Erweitern</string>
     <string name="debug_packet_log_collapse">Einklappen</string>
+    <string name="bootstrap_url_helper_text">Adressen ohne Schema werden per HTTPS geladen. Adresse eingeben oder QR-Code scannen.</string>
+    <string name="bootstrap_failed">SCION-Bootstrap fehlgeschlagen</string>
+    <string name="bootstrap_allow_http">Der Server %1$s verbindet unverschlüsselt (HTTP). Trotzdem verbinden?</string>
+    <string name="bootstrap_trust_certificate">Das Zertifikat von %1$s ist nicht vertrauenswürdig. Nur zustimmen, wenn der Fingerabdruck stimmt.\n\nSHA-256\n%2$s</string>
+    <string name="bootstrap_confirm">Verbinden</string>
+    <string name="bootstrap_decline">Ablehnen</string>
+    <string name="bootstrap_exceptions">Bootstrap-Ausnahmen</string>
+    <string name="bootstrap_no_exceptions">Keine gespeicherten Ausnahmen</string>
+    <string name="bootstrap_http_exception">HTTP erlauben</string>
+    <string name="bootstrap_revoke_exception">Ausnahme widerrufen?</string>
+    <string name="bootstrap_revoke">Widerrufen</string>
 </resources>
