@@ -23,6 +23,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.core.os.BundleCompat
 import androidx.core.view.MenuProvider
+import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -190,6 +191,7 @@ class TunnelEditorFragment : BaseFragment(), MenuProvider {
         }
         // Wichtig: bootstrapUrl und pathPolicy NICHT löschen!
         refreshPeerBindings()
+        refreshBootstrapHttpStatus()
     }
 
     private fun onConfigLoaded(config: Config) {
@@ -246,7 +248,9 @@ class TunnelEditorFragment : BaseFragment(), MenuProvider {
                 if (!it.isNullOrBlank()) {
                     bootstrapUrlLayout.error = null
                 }
+                refreshBootstrapHttpStatus()
             }
+            bootstrapHttpRevoke.setOnClickListener { confirmBootstrapHttpRevocation() }
         }
         return binding?.root
     }
@@ -280,6 +284,44 @@ class TunnelEditorFragment : BaseFragment(), MenuProvider {
         binding = null
         super.onDestroyView()
     }
+
+    override fun onResume() {
+        super.onResume()
+        refreshBootstrapHttpStatus()
+    }
+
+    private fun refreshBootstrapHttpStatus() {
+        val binding = binding ?: return
+        val address = binding.bootstrapUrlText.text.toString().trim()
+        val show = isScionMode && isHttpBootstrap(address)
+        binding.bootstrapHttpControls.isVisible = show
+        if (!show) return
+
+        val allowed = BootstrapTrust.HTTP in BootstrapTrust(requireContext()).exceptions(address)
+        binding.bootstrapHttpStatus.setText(
+            if (allowed) R.string.bootstrap_http_allowed else R.string.bootstrap_http_blocked
+        )
+        binding.bootstrapHttpRevoke.isVisible = allowed
+    }
+
+    private fun confirmBootstrapHttpRevocation() {
+        val binding = binding ?: return
+        val address = binding.bootstrapUrlText.text.toString().trim()
+        if (!isScionMode || !isHttpBootstrap(address) || bootstrapHttpDialog?.isShowing == true) return
+
+        val trust = BootstrapTrust(requireContext())
+        bootstrapHttpDialog = AlertDialog.Builder(requireContext())
+            .setTitle(R.string.bootstrap_revoke_exception)
+            .setMessage(getString(R.string.bootstrap_revoke_details, address))
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(R.string.bootstrap_revoke) { _, _ ->
+                trust.revoke(address, BootstrapTrust.HTTP)
+                refreshBootstrapHttpStatus()
+            }
+            .show()
+    }
+
+    private fun isHttpBootstrap(address: String) = Uri.parse(address).scheme.equals("http", ignoreCase = true)
 
     private fun onFinished() {
         // Hide the keyboard; it rarely goes away on its own.
@@ -338,7 +380,7 @@ class TunnelEditorFragment : BaseFragment(), MenuProvider {
         }
         val bootstrapUrl = newConfig.`interface`.bootstrapUrl
         if (newConfig.`interface`.tunnelMode == TunnelMode.SCION &&
-            Uri.parse(bootstrapUrl).scheme.equals("http", ignoreCase = true)
+            isHttpBootstrap(bootstrapUrl)
         ) {
             val trust = BootstrapTrust(requireContext())
             if (BootstrapTrust.HTTP !in trust.exceptions(bootstrapUrl)) {
@@ -350,6 +392,7 @@ class TunnelEditorFragment : BaseFragment(), MenuProvider {
                     .setPositiveButton(R.string.bootstrap_http_save_confirm) { _, _ ->
                         viewLifecycleOwner.lifecycleScope.launch {
                             if (withContext(Dispatchers.IO) { trust.allowHttp(bootstrapUrl) }) {
+                                refreshBootstrapHttpStatus()
                                 saveConfig(newConfig)
                             } else {
                                 ScitraNotify.error(binding.mainContainer, R.string.bootstrap_http_save_failed)

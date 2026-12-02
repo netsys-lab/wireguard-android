@@ -517,6 +517,9 @@
     <string name="bootstrap_http_save_message">%1$s uses unencrypted HTTP. Allow HTTP for this address and save the tunnel? The exception applies to all tunnels that use this address.</string>
     <string name="bootstrap_http_save_confirm">Allow HTTP and save</string>
     <string name="bootstrap_http_save_failed">Could not save the HTTP exception.</string>
+    <string name="bootstrap_http_allowed">HTTP allowed for this address</string>
+    <string name="bootstrap_http_blocked">HTTP blocked for this address</string>
+    <string name="bootstrap_http_revoke">Revoke HTTP permission</string>
     <string name="bootstrap_trust_certificate">The certificate from %1$s is untrusted. Confirm only if the fingerprint matches.\n\nSHA-256\n%2$s</string>
     <string name="bootstrap_confirm">Connect</string>
     <string name="bootstrap_decline">Decline</string>
