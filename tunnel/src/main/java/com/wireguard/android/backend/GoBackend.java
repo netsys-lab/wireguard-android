@@ -53,10 +53,6 @@ public final class GoBackend implements Backend {
     // Debug builds use project-configured values; release builds are hardcoded to safe defaults.
     private static final String SCION_LOG_LEVEL = BuildConfig.SCION_LOG_LEVEL;
     private static final String SCION_LOG_COMPONENTS = BuildConfig.SCION_LOG_COMPONENTS;
-    private static final boolean SCION_LOG_FULL_TOPOLOGY = BuildConfig.SCION_LOG_FULL_TOPOLOGY;
-    private static final boolean SCION_LOG_PACKET_BYTES = BuildConfig.SCION_LOG_PACKET_BYTES;
-    private static final boolean SCION_LOG_PATH_BYTES = BuildConfig.SCION_LOG_PATH_BYTES;
-    private static final boolean SCION_LOG_INTERNAL_STRUCTS = BuildConfig.SCION_LOG_INTERNAL_STRUCTS;
 
     // Core WireGuard daemon log level. Values: "verbose", "error", "silent".
     private static final String WIREGUARD_CORE_LOG_LEVEL = BuildConfig.WIREGUARD_CORE_LOG_LEVEL;
@@ -212,16 +208,9 @@ public final class GoBackend implements Backend {
     @Nullable
     public String getFlows(final Tunnel tunnel) {
         if (tunnel != currentTunnel || currentTunnelHandle == -1) {
-            android.util.Log.w(TAG, "[FLOW-DEBUG] [GoBackend] getFlows: tunnel inactive or mismatch! requested=" +
-                    (tunnel != null ? tunnel.getName() : "null") + ", current=" +
-                    (currentTunnel != null ? currentTunnel.getName() : "null") + ", handle=" + currentTunnelHandle);
             return "{\"flows\":[],\"error\":\"tunnel_not_running\"}";
         }
-        final String json = wgGetFlows(currentTunnelHandle);
-        final int len = json != null ? json.length() : 0;
-        final String preview = (json != null && json.length() > 200) ? json.substring(0, 200) + "..." : json;
-        android.util.Log.d(TAG, "[FLOW-DEBUG] [GoBackend] getFlows(handle=" + currentTunnelHandle + ") returned len=" + len + ": " + preview);
-        return json;
+        return wgGetFlows(currentTunnelHandle);
     }
     @Override
     @Nullable
@@ -304,20 +293,20 @@ public final class GoBackend implements Backend {
     public String reloadPolicy(final Tunnel tunnel, final String policyJson) {
         if (tunnel != currentTunnel || currentTunnelHandle == -1)
             return "{\"error\":\"tunnel_not_running\"}";
-        final String configDir = getScionConfigDir();
-        final File policyFile = new File(configDir, "policy.json");
-        try {
-            if (policyJson != null && !policyJson.trim().isEmpty()) {
-                java.nio.file.Files.write(policyFile.toPath(), policyJson.getBytes(java.nio.charset.StandardCharsets.UTF_8));
-                Log.i(TAG_SCION, "Wrote path policy to " + policyFile.getAbsolutePath());
-            } else if (policyFile.exists()) {
-                policyFile.delete();
-                Log.i(TAG_SCION, "Deleted path policy file " + policyFile.getAbsolutePath());
-            }
-        } catch (final Exception e) {
-            Log.e(TAG_SCION, "Failed to write path policy file on reload: " + e.getMessage(), e);
-        }
         return wgReloadPolicy(currentTunnelHandle, policyJson != null ? policyJson : "");
+    }
+
+    public void validatePolicy(final String policyJson) throws Exception {
+        requirePolicySuccess(wgReloadPolicy(Integer.MIN_VALUE, policyJson));
+    }
+
+    private static void requirePolicySuccess(@Nullable final String result) throws Exception {
+        if (result == null)
+            throw new java.io.IOException("missing policy response");
+        if (!result.isEmpty()) {
+            final org.json.JSONObject response = new org.json.JSONObject(result);
+            throw new java.io.IOException(response.optString("error", result));
+        }
     }
     private static boolean isOnlyPolicyChange(final Config oldConfig, final Config newConfig) {
         if (oldConfig == newConfig)
@@ -352,10 +341,6 @@ public final class GoBackend implements Backend {
         Log.d(TAG_SCION, "SCION native init configuration:");
         Log.d(TAG_SCION, "  level=" + SCION_LOG_LEVEL);
         Log.d(TAG_SCION, "  components=" + SCION_LOG_COMPONENTS);
-        Log.d(TAG_SCION, "  fullTopology=" + SCION_LOG_FULL_TOPOLOGY);
-        Log.d(TAG_SCION, "  packetBytes=" + SCION_LOG_PACKET_BYTES);
-        Log.d(TAG_SCION, "  pathBytes=" + SCION_LOG_PATH_BYTES);
-        Log.d(TAG_SCION, "  internalStructs=" + SCION_LOG_INTERNAL_STRUCTS);
 
         return wgInitScionWithBootstrapRetry(
                 tunnelHandle,
@@ -366,10 +351,10 @@ public final class GoBackend implements Backend {
                 localIPv6,
                 SCION_LOG_LEVEL,
                 SCION_LOG_COMPONENTS,
-                SCION_LOG_FULL_TOPOLOGY,
-                SCION_LOG_PACKET_BYTES,
-                SCION_LOG_PATH_BYTES,
-                SCION_LOG_INTERNAL_STRUCTS,
+                false,
+                false,
+                false,
+                false,
                 bootstrapTrustJson
         );
     }
@@ -517,7 +502,7 @@ public final class GoBackend implements Backend {
             return originalState;
         if (state == State.UP && tunnel == currentTunnel && currentTunnelHandle != -1 && currentConfig != null && config != null && isOnlyPolicyChange(currentConfig, config)) {
             Log.i(TAG_SCION, "Dynamic path policy reload requested on running tunnel");
-            reloadPolicy(tunnel, config.getInterface().getPathPolicy());
+            requirePolicySuccess(reloadPolicy(tunnel, config.getInterface().getPathPolicy()));
             currentConfig = config;
             return State.UP;
         }

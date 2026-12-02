@@ -503,7 +503,7 @@
     <!-- SCION Path Policy Cards -->
     <string name="policy_management_title">Policy Library</string>
     <string name="policy_card_configure">Configure →</string>
-    <string name="policy_card_saved_toast">SCION path policies updated</string>
+    <string name="policy_card_saved_toast">Policy applied</string>
     <string name="policy_card_save_error">Failed to save path policies</string>
     <string name="policy_library_title">Policy Library</string>
     <string name="policy_library_no_tunnel">No SCION tunnel configured to manage policies</string>
@@ -512,6 +512,23 @@
     <string name="bootstrap_url">Bootstrap URL</string>
     <string name="bootstrap_url_helper_text">Addresses without a scheme are loaded over HTTPS. Enter an address or scan a QR code.</string>
     <string name="bootstrap_failed">SCION bootstrap failed</string>
+    <string name="scion_init_invalid_response">The bootstrap server returned an invalid response.</string>
+    <string name="scion_init_invalid_address">The bootstrap address is invalid.</string>
+    <string name="scion_init_failed">SCION could not start.</string>
+    <string name="scion_error_details">Show details</string>
+    <string name="scion_error_hide_details">Hide details</string>
+    <string name="override_tunnel_down">The tunnel is inactive.</string>
+    <string name="override_flow_gone">This connection no longer exists.</string>
+    <string name="override_flow_not_scion">This connection does not use SCION.</string>
+    <string name="override_flow_not_mapped">A path cannot be selected for this connection.</string>
+    <string name="override_scion_starting">SCION is still starting. Try again shortly.</string>
+    <string name="override_path_expired">This path is no longer available.</string>
+    <string name="override_failed_code">Could not set the path (%1$s).</string>
+    <string name="flow_tx_totals">↑ %1$d pkt\n%2$d B\n%3$s</string>
+    <string name="flow_rx_totals">↓ %1$d pkt\n%2$d B\n%3$s</string>
+    <string name="policy_not_applied">Policy not applied</string>
+    <string name="policy_previous_kept">The previous policy remains in effect.</string>
+    <string name="policy_protocol_any">Any</string>
     <string name="bootstrap_allow_http">The server %1$s uses an unencrypted connection (HTTP). Connect anyway?</string>
     <string name="bootstrap_http_save_title">Unencrypted bootstrap connection</string>
     <string name="bootstrap_http_save_message">%1$s uses unencrypted HTTP. Allow HTTP for this address and save the tunnel? The exception applies to all tunnels that use this address.</string>

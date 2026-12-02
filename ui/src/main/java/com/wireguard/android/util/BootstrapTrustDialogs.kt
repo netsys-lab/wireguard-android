@@ -31,13 +31,14 @@ internal class BootstrapTrustDialogs : ActivityLifecycleCallbacks {
         val exception = failure.exception
         val message = when (exception) {
             BootstrapTrust.HTTP -> host.getString(R.string.bootstrap_allow_http, failure.address)
-            null -> failure.error
+            null -> host.getString(scionInitMessage(failure.error))
             else -> host.getString(R.string.bootstrap_trust_certificate, failure.address, formatFingerprint(exception))
         }
         val builder = AlertDialog.Builder(host)
             .setTitle(R.string.bootstrap_failed)
             .setMessage(message)
         if (exception == null) {
+            builder.setNeutralButton(R.string.scion_error_details, null)
             builder.setPositiveButton(android.R.string.ok) { _, _ ->
                 backend.resolveBootstrapFailure(failure, false)
             }.setOnCancelListener { backend.resolveBootstrapFailure(failure, false) }
@@ -49,7 +50,17 @@ internal class BootstrapTrustDialogs : ActivityLifecycleCallbacks {
             }.setOnCancelListener { decline(host, failure) }
         }
         shownFailure = failure
-        dialog = builder.show()
+        dialog = builder.show().also { shown ->
+            if (exception == null) {
+                var expanded = false
+                val details = shown.getButton(AlertDialog.BUTTON_NEUTRAL)
+                details.setOnClickListener {
+                    expanded = !expanded
+                    shown.setMessage(if (expanded) "$message\n\n${failure.error}" else message)
+                    details.setText(if (expanded) R.string.scion_error_hide_details else R.string.scion_error_details)
+                }
+            }
+        }
     }
 
     private fun decline(host: Activity, failure: GoBackend.BootstrapFailure) {
@@ -83,3 +94,9 @@ internal class BootstrapTrustDialogs : ActivityLifecycleCallbacks {
 }
 
 internal fun formatFingerprint(fingerprint: String): String = fingerprint.chunked(4).joinToString(" ")
+
+internal fun scionInitMessage(error: String): Int = when {
+    "response exceeds" in error && "bytes" in error -> R.string.scion_init_invalid_response
+    "invalid bootstrap baseURL" in error && "missing host" in error -> R.string.scion_init_invalid_address
+    else -> R.string.scion_init_failed
+}

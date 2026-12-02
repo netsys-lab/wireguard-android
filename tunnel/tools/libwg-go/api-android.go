@@ -36,6 +36,7 @@ import (
 	"golang.zx2c4.com/wireguard/ipc"
 	"golang.zx2c4.com/wireguard/scionlog"
 	bootstrap "golang.zx2c4.com/wireguard/translator/bootstrap"
+	"golang.zx2c4.com/wireguard/translator/pathpolicy"
 	"golang.zx2c4.com/wireguard/tun"
 )
 
@@ -560,45 +561,32 @@ func wgGetSCIONInfo(tunnelHandle int32) *C.char {
 //export wgGetFlows
 func wgGetFlows(tunnelHandle int32) *C.char {
 	if mockModeEnabled.Load() {
-		log.Printf("[FLOW-DEBUG] [GoBackend] wgGetFlows: mock mode active (handle=%d)", tunnelHandle)
 		handle, ok := tunnelHandles[tunnelHandle]
 		if ok && handle.mockDevice != nil {
 			raw := handle.mockDevice.FlowSnapshotsJSON()
-			log.Printf("[FLOW-DEBUG] [GoBackend] wgGetFlows: returning mockDevice flows (%d bytes)", len(raw))
 			return C.CString(raw)
 		}
 		if globalMockDevice != nil {
 			raw := globalMockDevice.FlowSnapshotsJSON()
-			log.Printf("[FLOW-DEBUG] [GoBackend] wgGetFlows: returning globalMockDevice flows (%d bytes)", len(raw))
 			return C.CString(raw)
 		}
 	}
 	handle, ok := tunnelHandles[tunnelHandle]
 	if !ok || handle.device == nil {
-		log.Printf("[FLOW-DEBUG] [GoBackend] wgGetFlows: device not found for handle=%d", tunnelHandle)
 		resp, _ := json.Marshal(flow.FlowListResponse{Error: "device_not_found"})
 		return C.CString(string(resp))
 	}
 	snapshots := handle.device.FlowSnapshots()
-	log.Printf("[FLOW-DEBUG] [GoBackend] wgGetFlows: handle=%d captured %d flow snapshots", tunnelHandle, len(snapshots))
 	dtos := make([]flow.FlowDTO, len(snapshots))
 	for i, s := range snapshots {
 		dtos[i] = flow.MapSnapshotToDTO(s)
-		log.Printf("[FLOW-DEBUG] [GoBackend]   snapshot[%d]: id=%d egressKind='%s' class=%d proto=%d srcIA='%s' dstIA='%s' scionDstIP='%s' txPkts=%d rxPkts=%d txBytes=%d rxBytes=%d status='%s'",
-			i, s.ID, s.EgressKind, s.TrafficClass, s.Protocol, s.SrcIA, s.DstIA, s.SCIONDstIP, s.TxPackets, s.RxPackets, s.TxBytes, s.RxBytes, s.Status)
+
 	}
 	resp := flow.FlowListResponse{Flows: dtos}
 	raw, err := json.Marshal(resp)
 	if err != nil {
-		log.Printf("[FLOW-DEBUG] [GoBackend] wgGetFlows: JSON serialization failed: %v", err)
 		resp := flow.FlowListResponse{Error: "serialization_failed"}
 		raw, _ = json.Marshal(resp)
-	} else {
-		preview := string(raw)
-		if len(preview) > 300 {
-			preview = preview[:300] + "...(truncated)"
-		}
-		log.Printf("[FLOW-DEBUG] [GoBackend] wgGetFlows: returning %d bytes JSON: %s", len(raw), preview)
 	}
 	return C.CString(string(raw))
 }
@@ -732,6 +720,16 @@ func wgWaitNewFlows(tunnelHandle int32, timeoutMs int32, maxEvents int32) *C.cha
 //export wgReloadPolicy
 func wgReloadPolicy(tunnelHandle int32, policyJSON string) *C.char {
 	policyJSON = strings.TrimSpace(policyJSON)
+	// Android's policy editor uses this reserved handle to validate without a device.
+	if tunnelHandle == math.MinInt32 {
+		if policyJSON != "" {
+			if _, err := pathpolicy.ParsePolicyFile([]byte(policyJSON)); err != nil {
+				raw, _ := json.Marshal(map[string]string{"error": err.Error()})
+				return C.CString(string(raw))
+			}
+		}
+		return C.CString("")
+	}
 	if mockModeEnabled.Load() {
 		return C.CString("")
 	}
@@ -746,7 +744,8 @@ func wgReloadPolicy(tunnelHandle int32, policyJSON string) *C.char {
 		err = handle.device.ReloadPathPolicyFromJSON([]byte(policyJSON))
 	}
 	if err != nil {
-		return C.CString(`{"error":"` + err.Error() + `"}`)
+		raw, _ := json.Marshal(map[string]string{"error": err.Error()})
+		return C.CString(string(raw))
 	}
 	_ = handle.device.RefreshActivePaths()
 	return C.CString("")
