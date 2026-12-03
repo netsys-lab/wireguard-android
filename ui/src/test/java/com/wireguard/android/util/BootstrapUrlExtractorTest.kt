@@ -9,6 +9,14 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class BootstrapUrlExtractorTest {
+    @Test
+    fun keepsAddressWithoutScheme() {
+        val address = "example.org:8041"
+        assertEquals(address, TunnelEditorFragment.extractBootstrapUrl(address))
+        assertEquals(address, TunnelEditorFragment.extractBootstrapUrl("""{"bootstrap_url":"$address"}"""))
+        assertEquals(address, TunnelEditorFragment.extractBootstrapUrl("BootstrapUrl = $address"))
+    }
+
 
     @Test
     fun testPlainHttpsUrl() {

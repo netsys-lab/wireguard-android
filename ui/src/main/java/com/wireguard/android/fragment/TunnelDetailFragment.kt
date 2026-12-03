@@ -13,7 +13,6 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.content.ContextCompat
-import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.FragmentTransaction
 import androidx.lifecycle.lifecycleScope
 import com.wireguard.android.Application
@@ -23,7 +22,6 @@ import com.wireguard.android.backend.Tunnel
 import com.wireguard.android.widget.ToggleSwitch
 import com.wireguard.android.fragment.PathSelectionBottomSheet
 import com.wireguard.android.databinding.TunnelDetailFragmentBinding
-import com.wireguard.android.databinding.TunnelDetailPeerBinding
 import com.wireguard.android.model.FlowDto
 import com.wireguard.android.model.FlowEgressKind
 import com.wireguard.android.model.ObservableTunnel
@@ -40,6 +38,7 @@ import com.wireguard.android.util.FlowLog
 import com.wireguard.android.util.ScitraNotify
 import com.wireguard.android.util.ScionTunnelHelper
 import com.wireguard.android.util.TunnelPolicyHelper
+import com.wireguard.android.util.showPolicyError
 import com.wireguard.config.Config
 import com.wireguard.config.Interface
 import kotlinx.coroutines.Dispatchers
@@ -70,6 +69,7 @@ class TunnelDetailFragment : BaseFragment() {
     private var lastFlowCount: Int = 0
     private var showAllFlows: Boolean = false
     private var lastAllFlows: List<FlowDto> = emptyList()
+    private var lastFlowRows: Map<Long, FlowRowData> = emptyMap()
     private var flowRateCalculator: FlowRateCalculator = FlowRateCalculator()
     private var lastFlowPollTime: Long = 0L
     private var selectedGroupKey: String? = null
@@ -129,34 +129,21 @@ class TunnelDetailFragment : BaseFragment() {
             if (targetName != null && targetName != tunnel.name) return@setFragmentResultListener
             lifecycleScope.launch {
                 try {
-                    val saved = TunnelPolicyHelper.savePolicyJson(tunnel, json)
+                    TunnelPolicyHelper.savePolicyJson(tunnel, json)
                     val ctx = context ?: return@launch
                     if (!isAdded) return@launch
                     val v = binding?.root ?: view
-                    if (saved) {
-                        if (v != null) {
-                            ScitraNotify.success(v, R.string.policy_card_saved_toast)
-                        } else {
-                            ScitraNotify.info(ctx, R.string.policy_card_saved_toast)
-                        }
-                        updatePolicyOverview(tunnel)
-                        updateFlows()
+                    if (v != null) {
+                        ScitraNotify.success(v, R.string.policy_card_saved_toast)
                     } else {
-                        if (v != null) {
-                            ScitraNotify.error(v, R.string.policy_card_save_error)
-                        } else {
-                            ScitraNotify.info(ctx, R.string.policy_card_save_error)
-                        }
+                        ScitraNotify.info(ctx, R.string.policy_card_saved_toast)
                     }
-                } catch (t: Throwable) {
-                    android.util.Log.e(TAG, "Error handling policy result", t)
-                    val ctx = context
-                    val v = binding?.root ?: view
-                    if (isAdded && v != null) {
-                        ScitraNotify.error(v, R.string.policy_card_save_error)
-                    } else if (isAdded && ctx != null) {
-                        ScitraNotify.info(ctx, R.string.policy_card_save_error)
-                    }
+                    updatePolicyOverview(tunnel)
+                    updateFlows()
+                } catch (t: kotlinx.coroutines.CancellationException) {
+                    throw t
+                } catch (t: Exception) {
+                    if (isAdded) context?.let { showPolicyError(it, t) }
                 }
             }
         }
@@ -208,6 +195,7 @@ class TunnelDetailFragment : BaseFragment() {
         lastStatsTimeMillis = 0L
         lastFlowCount = 0
         lastAllFlows = emptyList()
+        lastFlowRows = emptyMap()
         flowRateCalculator.reset()
         lastFlowPollTime = 0L
         showAllFlows = false
@@ -389,18 +377,15 @@ class TunnelDetailFragment : BaseFragment() {
             // Aggregate all peer stats
             var totalRx = 0L
             var totalTx = 0L
-            for (i in 0 until binding.peersLayout.childCount) {
-                val peer: TunnelDetailPeerBinding = DataBindingUtil.getBinding(binding.peersLayout.getChildAt(i))
-                    ?: continue
-                val publicKey = peer.item!!.publicKey
+            for (publicKey in statistics.peers()) {
                 val peerStats = statistics.peer(publicKey) ?: continue
                 totalRx += peerStats.rxBytes
                 totalTx += peerStats.txBytes
             }
 
             // Calculate speed (bytes per second)
-            val now = System.currentTimeMillis()
-            if (lastStatsTimeMillis > 0 && lastRxBytes > 0) {
+            val now = android.os.SystemClock.elapsedRealtime()
+            if (lastStatsTimeMillis > 0) {
                 val timeDelta = (now - lastStatsTimeMillis) / 1000.0
                 if (timeDelta > 0) {
                     val rxSpeed = (totalRx - lastRxBytes) / timeDelta
@@ -420,7 +405,7 @@ class TunnelDetailFragment : BaseFragment() {
 
     private fun formatSpeed(bytesPerSecond: Double): String {
         return when {
-            bytesPerSecond < 0 -> "0.0"
+            bytesPerSecond < 0 -> "0.0 B/s"
             bytesPerSecond < 1024 -> String.format(Locale.US, "%.1f B/s", bytesPerSecond)
             bytesPerSecond < 1024 * 1024 -> String.format(Locale.US, "%.1f KB/s", bytesPerSecond / 1024)
             else -> String.format(Locale.US, "%.1f MB/s", bytesPerSecond / (1024 * 1024))
@@ -435,6 +420,9 @@ class TunnelDetailFragment : BaseFragment() {
         if (!isResumed) return
         if (tunnel.state != Tunnel.State.UP) {
             FlowLog.d("[FLOW-DEBUG] [TunnelDetail] updateFlows: tunnel state is ${tunnel.state} (not UP)")
+            flowRateCalculator.reset()
+            lastAllFlows = emptyList()
+            lastFlowRows = emptyMap()
             if (lastFlowCount != -1) {
                 updateFilterButton(binding)
                 showFlowEmptyState(binding, R.string.tunnel_not_running)
@@ -467,6 +455,8 @@ class TunnelDetailFragment : BaseFragment() {
             }
             FlowLog.d("[FLOW-DEBUG] [TunnelDetail] updateFlows: received ${flows.size} flows from repo")
             lastAllFlows = flows
+            lastFlowRows = FlowSortFilter.computeRowData(flows, flowRateCalculator, statusColorMap)
+                .associateBy { it.flow.id }
             renderFilteredFlows(flows)
             lastFlowPollTime = System.currentTimeMillis()
         } catch (e: Exception) {
@@ -511,7 +501,7 @@ class TunnelDetailFragment : BaseFragment() {
                 binding.colHeaderFirst.text = getString(R.string.flow_header_app)
                 binding.flowsSectionTitle.text = if (showAllFlows) getString(R.string.all_active_apps) else getString(R.string.apps_routing_scion)
 
-                val appGroups = resolver.groupFlowsByApp(filtered, flowRateCalculator, statusColorMap)
+                val appGroups = resolver.groupFlowsByApp(filtered.mapNotNull { lastFlowRows[it.id] })
                 val appsContainer = binding.appsContainer
                 appsContainer.removeAllViews()
 
@@ -579,7 +569,7 @@ class TunnelDetailFragment : BaseFragment() {
                     return@launch
                 }
 
-                val rowDataList = FlowSortFilter.computeRowData(matchedFlows, flowRateCalculator, statusColorMap)
+                val rowDataList = matchedFlows.mapNotNull { lastFlowRows[it.id] }
                 val sorted = rowDataList.sortedWith(
                     compareByDescending<FlowRowData> { it.rates.combinedBitsPerSec }
                         .thenByDescending { it.rates.combinedPktsPerSec }
@@ -709,7 +699,7 @@ class TunnelDetailFragment : BaseFragment() {
             // Compute flow totals from lastAllFlows
             var totalTx = 0L
             var totalRx = 0L
-            for (f in lastAllFlows) {
+            for (f in lastAllFlows.filter { it.isSCION }) {
                 totalTx += f.txBytes
                 totalRx += f.rxBytes
             }
