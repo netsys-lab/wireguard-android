@@ -41,6 +41,7 @@ import com.wireguard.android.util.QrCodeFromFileScanner
 import com.wireguard.android.util.ScitraNotify
 import com.wireguard.android.util.TunnelImporter
 import com.wireguard.android.util.TunnelPolicyHelper
+import com.wireguard.android.util.showPolicyError
 import com.wireguard.android.widget.MultiselectableRelativeLayout
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
@@ -195,32 +196,19 @@ class TunnelListFragment : BaseFragment() {
 
             lifecycleScope.launch {
                 try {
-                    val saved = TunnelPolicyHelper.savePolicyJson(targetTunnel, json)
+                    TunnelPolicyHelper.savePolicyJson(targetTunnel, json)
                     val ctx = context ?: return@launch
                     if (!isAdded) return@launch
                     val binding = binding
-                    if (saved) {
-                        if (binding != null) {
-                            ScitraNotify.success(binding.mainContainer, R.string.policy_card_saved_toast)
-                        } else {
-                            ScitraNotify.info(ctx, R.string.policy_card_saved_toast)
-                        }
+                    if (binding != null) {
+                        ScitraNotify.success(binding.mainContainer, R.string.policy_card_saved_toast)
                     } else {
-                        if (binding != null) {
-                            ScitraNotify.error(binding.mainContainer, R.string.policy_card_save_error)
-                        } else {
-                            ScitraNotify.info(ctx, R.string.policy_card_save_error)
-                        }
+                        ScitraNotify.info(ctx, R.string.policy_card_saved_toast)
                     }
-                } catch (t: Throwable) {
-                    Log.e(TAG, "Error handling policy result", t)
-                    val ctx = context
-                    val binding = binding
-                    if (isAdded && binding != null) {
-                        ScitraNotify.error(binding.mainContainer, R.string.policy_card_save_error)
-                    } else if (isAdded && ctx != null) {
-                        ScitraNotify.info(ctx, R.string.policy_card_save_error)
-                    }
+                } catch (t: kotlinx.coroutines.CancellationException) {
+                    throw t
+                } catch (t: Exception) {
+                    if (isAdded) context?.let { showPolicyError(it, t) }
                 }
             }
         }

@@ -19,6 +19,7 @@ import com.wireguard.android.model.PolicyState
 import com.wireguard.android.util.PathPreviewCardBinder
 import com.wireguard.android.util.FlowLog
 import com.wireguard.android.util.TunnelPolicyHelper
+import com.wireguard.android.util.showPolicyError
 import com.wireguard.android.util.createFlowPathRepositoryProvider
 import com.wireguard.android.viewmodel.FlowPathViewModel
 import kotlinx.coroutines.launch
@@ -65,21 +66,15 @@ class FlowDetailsFragment : BaseFragment() {
             if (targetName != null && targetName != targetTunnel.name) return@setFragmentResultListener
             lifecycleScope.launch {
                 try {
-                    val saved = TunnelPolicyHelper.savePolicyJson(targetTunnel, json)
+                    TunnelPolicyHelper.savePolicyJson(targetTunnel, json)
                     val ctx = context ?: return@launch
                     if (!isAdded) return@launch
-                    if (saved) {
-                        ScitraNotify.info(ctx, R.string.policy_card_saved_toast)
-                        viewModel?.loadPaths()
-                    } else {
-                        ScitraNotify.info(ctx, R.string.policy_card_save_error)
-                    }
-                } catch (t: Throwable) {
-                    FlowLog.e("[FLOW-DEBUG] [FlowDetails] Error saving policy", t)
-                    val ctx = context
-                    if (isAdded && ctx != null) {
-                        ScitraNotify.info(ctx, R.string.policy_card_save_error)
-                    }
+                    ScitraNotify.info(ctx, R.string.policy_card_saved_toast)
+                    viewModel?.loadPaths()
+                } catch (t: kotlinx.coroutines.CancellationException) {
+                    throw t
+                } catch (t: Exception) {
+                    if (isAdded) context?.let { showPolicyError(it, t) }
                 }
             }
         }
@@ -164,6 +159,8 @@ class FlowDetailsFragment : BaseFragment() {
     private fun renderFlowContext(ctx: FlowContextState.Ready) {
         val v = view ?: return
         showState("active")
+        v.findViewById<View>(R.id.btn_override_path).visibility =
+            if (ctx.canOverridePath) View.VISIBLE else View.GONE
         v.findViewById<TextView>(R.id.flow_title).text =
             getString(R.string.scion_flow_label, ctx.flowId)
         v.findViewById<TextView>(R.id.flow_status_badge).text =
@@ -181,7 +178,8 @@ class FlowDetailsFragment : BaseFragment() {
         v.findViewById<TextView>(R.id.flow_dst_ia).text = ctx.destinationIA ?: ""
         v.findViewById<TextView>(R.id.flow_dst_host).text = ctx.remoteEndpoint
         v.findViewById<TextView>(R.id.flow_last_activity).text =
-            getString(R.string.latest_handshake_ago, "Just now")
+            ctx.lastActivity?.let { android.text.format.DateUtils.getRelativeTimeSpanString(it.toEpochMilli()) }
+                ?: "—"
     }
 
     override fun onResume() {

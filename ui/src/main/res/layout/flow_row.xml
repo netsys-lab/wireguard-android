@@ -98,7 +98,7 @@
         android:textSize="10sp"
         android:gravity="end"
         android:includeFontPadding="false"
-        android:maxLines="2"
+        android:maxLines="4"
         tools:text="1.2 Mbps&#10;500 pps" />
 
     <!-- RX column (weight 0.22) -->
@@ -110,7 +110,7 @@
         android:textSize="10sp"
         android:gravity="end"
         android:includeFontPadding="false"
-        android:maxLines="2"
+        android:maxLines="4"
         tools:text="0.8 Mbps&#10;300 pps" />
 
     <!-- ACTION column (weight 0.08) -->

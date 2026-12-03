@@ -5,11 +5,13 @@
 package com.wireguard.android.util
 
 import android.util.Log
+import com.wireguard.android.BuildConfig
 
 object FlowLog {
     const val TAG = "WireGuard/FlowDebug"
 
     fun d(msg: String) {
+        if (!BuildConfig.DEBUG) return
         try {
             Log.d(TAG, msg)
         } catch (_: Throwable) {
@@ -18,6 +20,7 @@ object FlowLog {
     }
 
     fun i(msg: String) {
+        if (!BuildConfig.DEBUG) return
         try {
             Log.i(TAG, msg)
         } catch (_: Throwable) {

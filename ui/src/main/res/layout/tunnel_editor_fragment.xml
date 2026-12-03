@@ -178,6 +178,32 @@
                                 android:text="@={config.interface.bootstrapUrl}" />
                         </com.google.android.material.textfield.TextInputLayout>
 
+                        <LinearLayout
+                            android:id="@+id/bootstrap_http_controls"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:paddingStart="8dp"
+                            android:paddingEnd="8dp"
+                            android:visibility="gone"
+                            app:layout_constraintStart_toStartOf="parent"
+                            app:layout_constraintEnd_toEndOf="parent"
+                            app:layout_constraintTop_toBottomOf="@id/bootstrap_url_layout">
+
+                            <TextView
+                                android:id="@+id/bootstrap_http_status"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:accessibilityLiveRegion="polite" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/bootstrap_http_revoke"
+                                style="@style/Widget.Material3.Button.TextButton"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/bootstrap_http_revoke" />
+                        </LinearLayout>
+
                         <com.google.android.material.textfield.TextInputLayout
                             android:id="@+id/private_key_text_layout"
                             android:layout_width="0dp"
@@ -189,7 +215,7 @@
                             app:endIconMode="custom"
                             app:layout_constraintEnd_toEndOf="parent"
                             app:layout_constraintStart_toStartOf="parent"
-                            app:layout_constraintTop_toBottomOf="@+id/bootstrap_url_layout">
+                            app:layout_constraintTop_toBottomOf="@id/bootstrap_http_controls">
 
                             <com.google.android.material.textfield.TextInputEditText
                                 android:id="@+id/private_key_text"

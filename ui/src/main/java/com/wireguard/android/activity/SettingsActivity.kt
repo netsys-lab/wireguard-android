@@ -12,6 +12,7 @@ import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.commit
 import androidx.lifecycle.lifecycleScope
 import androidx.preference.Preference
@@ -20,8 +21,10 @@ import com.wireguard.android.Application
 import com.wireguard.android.QuickTileService
 import com.wireguard.android.R
 import com.wireguard.android.backend.WgQuickBackend
+import com.wireguard.android.backend.BootstrapTrust
 import com.wireguard.android.preference.PreferencesPreferenceDataStore
 import com.wireguard.android.util.AdminKnobs
+import com.wireguard.android.util.formatFingerprint
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -60,6 +63,14 @@ class SettingsActivity : AppCompatActivity() {
         override fun onCreatePreferences(savedInstanceState: Bundle?, key: String?) {
             preferenceManager.preferenceDataStore = PreferencesPreferenceDataStore(lifecycleScope, Application.getPreferencesDataStore())
             addPreferencesFromResource(R.xml.preferences)
+            preferenceScreen.addPreference(Preference(requireContext()).apply {
+                setTitle(R.string.bootstrap_exceptions)
+                isPersistent = false
+                setOnPreferenceClickListener {
+                    showBootstrapExceptions()
+                    true
+                }
+            })
             preferenceScreen.initialExpandedChildrenCount = 5
 
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU || QuickTileService.isAdded) {
@@ -112,6 +123,42 @@ class SettingsActivity : AppCompatActivity() {
             } else {
                 kernelModuleEnabler?.parent?.removePreference(kernelModuleEnabler)
             }
+        }
+
+        private fun showBootstrapExceptions() {
+            val store = BootstrapTrust(requireContext())
+            val exceptions = store.addresses().flatMap { address ->
+                store.exceptions(address).sorted().map { address to it }
+            }
+            val labels = exceptions.map { (address, exception) ->
+                val detail = if (exception == BootstrapTrust.HTTP) {
+                    getString(R.string.bootstrap_http_exception)
+                } else {
+                    formatFingerprint(exception)
+                }
+                "$address\n$detail"
+            }
+            val dialog = AlertDialog.Builder(requireContext())
+                .setTitle(R.string.bootstrap_exceptions)
+                .setNegativeButton(android.R.string.cancel, null)
+            if (exceptions.isEmpty()) {
+                dialog.setMessage(R.string.bootstrap_no_exceptions)
+            } else {
+                val actions = labels.map { getString(R.string.bootstrap_exception_action, it) }
+                dialog.setItems(actions.toTypedArray()) { _, index ->
+                    val (address, exception) = exceptions[index]
+                    AlertDialog.Builder(requireContext())
+                        .setTitle(R.string.bootstrap_revoke_exception)
+                        .setMessage(getString(R.string.bootstrap_revoke_details, labels[index]))
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .setPositiveButton(R.string.bootstrap_revoke) { _, _ ->
+                            store.revoke(address, exception)
+                            showBootstrapExceptions()
+                        }
+                        .show()
+                }
+            }
+            dialog.show()
         }
     }
 }
