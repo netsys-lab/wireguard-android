@@ -4,32 +4,15 @@
  */
 package com.wireguard.android.util
 
-import android.content.Context
-import androidx.appcompat.app.AlertDialog
-import com.wireguard.android.R
+import android.util.Log
+import com.wireguard.android.Application
+import com.wireguard.android.backend.Tunnel
 import com.wireguard.android.model.ObservableTunnel
 import com.wireguard.android.model.ScitraPolicyConfig
 import com.wireguard.config.Config
 import com.wireguard.config.Interface
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-
-internal fun showPolicyError(context: Context, error: Exception) {
-    val message = context.getString(R.string.policy_previous_kept)
-    val dialog = AlertDialog.Builder(context)
-        .setTitle(R.string.policy_not_applied)
-        .setMessage(message)
-        .setNeutralButton(R.string.scion_error_details, null)
-        .setPositiveButton(android.R.string.ok, null)
-        .show()
-    var expanded = false
-    val details = dialog.getButton(AlertDialog.BUTTON_NEUTRAL)
-    details.setOnClickListener {
-        expanded = !expanded
-        dialog.setMessage(if (expanded) "$message\n\n${error.message.orEmpty()}" else message)
-        details.setText(if (expanded) R.string.scion_error_hide_details else R.string.scion_error_details)
-    }
-}
 
 data class TunnelPolicySummary(
     val hasPolicyConfigured: Boolean,
@@ -91,28 +74,44 @@ object TunnelPolicyHelper {
         )
     }
 
-    suspend fun savePolicyJson(tunnel: ObservableTunnel, newJson: String): Unit = withContext(Dispatchers.IO) {
-        val currentConfig = tunnel.getConfigAsync()
-        val newInterfaceBuilder = Interface.Builder()
-            .addAddresses(currentConfig.`interface`.addresses)
-            .addDnsServers(currentConfig.`interface`.dnsServers)
-            .addDnsSearchDomains(currentConfig.`interface`.dnsSearchDomains)
-            .excludeApplications(currentConfig.`interface`.excludedApplications)
-            .includeApplications(currentConfig.`interface`.includedApplications)
-            .setKeyPair(currentConfig.`interface`.keyPair)
-            .setBootstrapUrl(currentConfig.`interface`.bootstrapUrl)
-            .setPathPolicy(newJson)
-            .setTunnelMode(currentConfig.`interface`.tunnelMode)
+    suspend fun savePolicyJson(tunnel: ObservableTunnel, newJson: String): Boolean = withContext(Dispatchers.IO) {
+        try {
+            val currentConfig = tunnel.getConfigAsync()
+            val newInterfaceBuilder = Interface.Builder()
+                .addAddresses(currentConfig.`interface`.addresses)
+                .addDnsServers(currentConfig.`interface`.dnsServers)
+                .addDnsSearchDomains(currentConfig.`interface`.dnsSearchDomains)
+                .excludeApplications(currentConfig.`interface`.excludedApplications)
+                .includeApplications(currentConfig.`interface`.includedApplications)
+                .setKeyPair(currentConfig.`interface`.keyPair)
+                .setBootstrapUrl(currentConfig.`interface`.bootstrapUrl)
+                .setPathPolicy(newJson)
+                .setTunnelMode(currentConfig.`interface`.tunnelMode)
 
-        currentConfig.`interface`.listenPort.ifPresent { newInterfaceBuilder.setListenPort(it) }
-        currentConfig.`interface`.mtu.ifPresent { newInterfaceBuilder.setMtu(it) }
+            currentConfig.`interface`.listenPort.ifPresent { newInterfaceBuilder.setListenPort(it) }
+            currentConfig.`interface`.mtu.ifPresent { newInterfaceBuilder.setMtu(it) }
 
-        val newConfig = Config.Builder()
-            .setInterface(newInterfaceBuilder.build())
-            .addPeers(currentConfig.peers)
-            .build()
+            val newConfig = Config.Builder()
+                .setInterface(newInterfaceBuilder.build())
+                .addPeers(currentConfig.peers)
+                .build()
 
-        tunnel.setConfigAsync(newConfig)
+            if (newConfig != currentConfig) {
+                // setConfigAsync invokes TunnelManager.setTunnelConfig -> GoBackend.setState,
+                // which already invokes reloadPolicy on Dispatchers.IO when the tunnel is UP.
+                tunnel.setConfigAsync(newConfig)
+            } else if (tunnel.state == Tunnel.State.UP) {
+                Application.getBackend().reloadPolicy(tunnel, newJson)
+            }
+            true
+        } catch (t: Throwable) {
+            Log.e("TunnelPolicyHelper", "Failed to save policy JSON", t)
+            false
+        }
     }
 
+    suspend fun savePolicyConfig(tunnel: ObservableTunnel, config: ScitraPolicyConfig): Boolean {
+        val serialized = PathPolicyParser.serializeConfig(config, 2)
+        return savePolicyJson(tunnel, serialized)
+    }
 }

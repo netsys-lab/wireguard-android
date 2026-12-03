@@ -17,26 +17,28 @@ data class FlowRateSample(
     val rxBytes: Long,
     val txPackets: Long,
     val rxPackets: Long,
-    val timeMillis: Long,
+    val timeEpochMs: Long,
 )
 
 class FlowRateCalculator {
-    private val baselines = mutableMapOf<Long, FlowRateSample>()
+    private var baseline: FlowRateSample? = null
 
-    fun push(current: FlowDto, now: Long = System.nanoTime() / 1_000_000): FlowRates {
+    fun push(current: FlowDto): FlowRates {
+        val now = System.currentTimeMillis()
         val sample = FlowRateSample(
             txBytes = current.txBytes,
             rxBytes = current.rxBytes,
             txPackets = current.txPackets,
             rxPackets = current.rxPackets,
-            timeMillis = now,
+            timeEpochMs = now,
         )
 
-        val prev = baselines.put(current.id, sample)
+        val prev = baseline
+        baseline = sample
 
         if (prev == null) return FlowRates(0.0, 0.0, 0.0, 0.0)
 
-        val dtMs = now - prev.timeMillis
+        val dtMs = now - prev.timeEpochMs
         if (dtMs <= 0) return FlowRates(0.0, 0.0, 0.0, 0.0)
 
         val dtSec = dtMs / 1000.0
@@ -45,6 +47,7 @@ class FlowRateCalculator {
         val rxBytesDelta = sample.rxBytes - prev.rxBytes
 
         if (txBytesDelta < 0 || rxBytesDelta < 0) {
+            baseline = sample
             return FlowRates(0.0, 0.0, 0.0, 0.0)
         }
 
@@ -52,6 +55,7 @@ class FlowRateCalculator {
         val rxPktsDelta = sample.rxPackets - prev.rxPackets
 
         if (txPktsDelta < 0 || rxPktsDelta < 0) {
+            baseline = sample
             return FlowRates(0.0, 0.0, 0.0, 0.0)
         }
 
@@ -64,10 +68,6 @@ class FlowRateCalculator {
     }
 
     fun reset() {
-        baselines.clear()
-    }
-
-    fun retainFlows(ids: Set<Long>) {
-        baselines.keys.retainAll(ids)
+        baseline = null
     }
 }

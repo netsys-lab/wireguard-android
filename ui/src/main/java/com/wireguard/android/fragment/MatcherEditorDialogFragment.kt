@@ -39,7 +39,6 @@ class MatcherEditorDialogFragment : DialogFragment() {
     private lateinit var chipProtoAll: TextView
     private lateinit var chipProtoTcp: TextView
     private lateinit var chipProtoUdp: TextView
-    private lateinit var chipProtoScmp: TextView
 
     private lateinit var etDestination: EditText
     private lateinit var etSource: EditText
@@ -51,7 +50,7 @@ class MatcherEditorDialogFragment : DialogFragment() {
 
     private var selectedAppName: String? = null
     private var selectedAppUid: Int? = null
-    private var selectedProtocol: String = ""
+    private var selectedProtocol: String = "" // "" (all), "tcp", "udp"
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -82,7 +81,6 @@ class MatcherEditorDialogFragment : DialogFragment() {
         chipProtoAll = root.findViewById(R.id.chip_proto_all)
         chipProtoTcp = root.findViewById(R.id.chip_proto_tcp)
         chipProtoUdp = root.findViewById(R.id.chip_proto_udp)
-        chipProtoScmp = root.findViewById(R.id.chip_proto_scmp)
 
         etDestination = root.findViewById(R.id.et_destination)
         etSource = root.findViewById(R.id.et_source)
@@ -200,22 +198,49 @@ class MatcherEditorDialogFragment : DialogFragment() {
 
     private fun setupProtocolChips() {
         val ctx = context ?: return
-        val chips = mapOf("" to chipProtoAll, "tcp" to chipProtoTcp, "udp" to chipProtoUdp, "scmp" to chipProtoScmp)
 
         fun updateChips() {
-            chips.forEach { (protocol, chip) ->
-                val selected = selectedProtocol.equals(protocol, ignoreCase = true)
-                chip.setBackgroundResource(if (selected) R.drawable.scitra_chip_selected else R.drawable.scitra_chip_unselected)
-                chip.setTextColor(ctx.getColor(if (selected) R.color.scitra_on_primary else R.color.scitra_on_surface))
+            when (selectedProtocol.lowercase()) {
+                "tcp" -> {
+                    chipProtoTcp.setBackgroundResource(R.drawable.scitra_chip_selected)
+                    chipProtoTcp.setTextColor(ctx.getColor(R.color.scitra_on_primary))
+                    chipProtoUdp.setBackgroundResource(R.drawable.scitra_chip_unselected)
+                    chipProtoUdp.setTextColor(ctx.getColor(R.color.scitra_on_surface))
+                    chipProtoAll.setBackgroundResource(R.drawable.scitra_chip_unselected)
+                    chipProtoAll.setTextColor(ctx.getColor(R.color.scitra_on_surface))
+                }
+                "udp" -> {
+                    chipProtoUdp.setBackgroundResource(R.drawable.scitra_chip_selected)
+                    chipProtoUdp.setTextColor(ctx.getColor(R.color.scitra_on_primary))
+                    chipProtoTcp.setBackgroundResource(R.drawable.scitra_chip_unselected)
+                    chipProtoTcp.setTextColor(ctx.getColor(R.color.scitra_on_surface))
+                    chipProtoAll.setBackgroundResource(R.drawable.scitra_chip_unselected)
+                    chipProtoAll.setTextColor(ctx.getColor(R.color.scitra_on_surface))
+                }
+                else -> {
+                    chipProtoAll.setBackgroundResource(R.drawable.scitra_chip_selected)
+                    chipProtoAll.setTextColor(ctx.getColor(R.color.scitra_on_primary))
+                    chipProtoTcp.setBackgroundResource(R.drawable.scitra_chip_unselected)
+                    chipProtoTcp.setTextColor(ctx.getColor(R.color.scitra_on_surface))
+                    chipProtoUdp.setBackgroundResource(R.drawable.scitra_chip_unselected)
+                    chipProtoUdp.setTextColor(ctx.getColor(R.color.scitra_on_surface))
+                }
             }
         }
 
-        chips.forEach { (protocol, chip) ->
-            chip.setOnClickListener {
-                selectedProtocol = protocol
-                updateChips()
-            }
+        chipProtoAll.setOnClickListener {
+            selectedProtocol = ""
+            updateChips()
         }
+        chipProtoTcp.setOnClickListener {
+            selectedProtocol = "tcp"
+            updateChips()
+        }
+        chipProtoUdp.setOnClickListener {
+            selectedProtocol = "udp"
+            updateChips()
+        }
+
         updateChips()
     }
 

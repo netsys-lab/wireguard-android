@@ -11,20 +11,16 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import com.wireguard.android.R
 import com.wireguard.android.model.ObservableTunnel
-import com.wireguard.android.model.FlowContextState
 import com.wireguard.android.model.PathPreviewUiModel
 import com.wireguard.android.viewmodel.FlowPathViewModel
 import com.wireguard.android.util.PathPreviewCardBinder
 import kotlinx.coroutines.launch
-import com.wireguard.android.util.closesOverrideSelection
-import com.wireguard.android.util.overrideMessage
 import com.wireguard.android.util.ScitraNotify
 
 class AllPathsFragment : BaseFragment() {
 
     private var paths: List<PathPreviewUiModel> = emptyList()
     private var selectedFingerprint: String? = null
-    private var canOverride = false
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -41,20 +37,12 @@ class AllPathsFragment : BaseFragment() {
         }
 
         val vm = ViewModelProvider(requireActivity())[FlowPathViewModel::class.java]
-        viewLifecycleOwner.lifecycleScope.launch {
-            vm.flowContext.collect {
-                canOverride = (it as? FlowContextState.Ready)?.canOverridePath == true
-                updateConfirmButton()
-            }
-        }
         lifecycleScope.launch {
             vm.pathSection.collect { section ->
                 if (section is com.wireguard.android.model.PathSectionState.Ready) {
                     paths = section.paths
-                    selectedFingerprint = selectedFingerprint?.takeIf { fp -> paths.any { it.fingerprint == fp } }
                     renderPaths()
                     renderContext(section)
-                    updateConfirmButton()
                 }
             }
         }
@@ -109,22 +97,20 @@ class AllPathsFragment : BaseFragment() {
 
     private fun updateConfirmButton() {
         val btn = view?.findViewById<TextView>(R.id.btn_use_selected_path)
-        btn?.visibility = if (canOverride) View.VISIBLE else View.GONE
         btn?.isEnabled = selectedFingerprint != null
         btn?.alpha = if (selectedFingerprint != null) 1.0f else 0.5f
     }
 
     private fun applyOverride() {
-        if (!canOverride) return
         val fingerprint = selectedFingerprint ?: return
         ViewModelProvider(requireActivity())[FlowPathViewModel::class.java].applyOverride(fingerprint) { result ->
-            val act = activity ?: return@applyOverride
-            val error = result.exceptionOrNull()
-            if (result.isSuccess || error.closesOverrideSelection()) act.onBackPressedDispatcher.onBackPressed()
             if (result.isFailure) {
-                error.overrideMessage(act)?.let { ScitraNotify.error(act.findViewById<View>(android.R.id.content), it) }
+                context?.let { ctx ->
+                    ScitraNotify.error(ctx, ctx.getString(R.string.override_path) + " failed: " + result.exceptionOrNull()?.message)
+                }
             }
         }
+        activity?.onBackPressedDispatcher?.onBackPressed()
     }
 
     private fun openPathDetails(path: PathPreviewUiModel) {

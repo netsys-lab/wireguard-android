@@ -28,8 +28,7 @@ extern char *wgInitScionWithBootstrapRetry(
         int logFullTopology,
         int logPacketBytes,
         int logPathBytes,
-        int logInternalStructs,
-        struct go_string bootstrapTrustJson
+        int logInternalStructs
 );
 extern char *wgGetScionStatus(int handle);
 extern char *wgGetSCIONInfo(int handle);
@@ -56,8 +55,7 @@ JNIEXPORT jstring JNICALL Java_com_wireguard_android_backend_GoBackend_wgInitSci
         jboolean logFullTopology,
         jboolean logPacketBytes,
         jboolean logPathBytes,
-        jboolean logInternalStructs,
-        jstring bootstrapTrustJson)
+        jboolean logInternalStructs)
 {
     const char *configDir_str = (*env)->GetStringUTFChars(env, configDir, 0);
     size_t configDir_len = (*env)->GetStringUTFLength(env, configDir);
@@ -79,9 +77,6 @@ JNIEXPORT jstring JNICALL Java_com_wireguard_android_backend_GoBackend_wgInitSci
 
     const char *logComponents_str = (*env)->GetStringUTFChars(env, logComponents, 0);
     size_t logComponents_len = (*env)->GetStringUTFLength(env, logComponents);
-
-    const char *bootstrapTrust_str = (*env)->GetStringUTFChars(env, bootstrapTrustJson, 0);
-    size_t bootstrapTrust_len = (*env)->GetStringUTFLength(env, bootstrapTrustJson);
 
     char *result = wgInitScionWithBootstrapRetry(
             handle,
@@ -116,9 +111,7 @@ JNIEXPORT jstring JNICALL Java_com_wireguard_android_backend_GoBackend_wgInitSci
             logFullTopology ? 1 : 0,
             logPacketBytes ? 1 : 0,
             logPathBytes ? 1 : 0,
-            logInternalStructs ? 1 : 0,
-            (struct go_string){.str = bootstrapTrust_str, .n = bootstrapTrust_len});
-    (*env)->ReleaseStringUTFChars(env, bootstrapTrustJson, bootstrapTrust_str);
+            logInternalStructs ? 1 : 0);
 
     (*env)->ReleaseStringUTFChars(env, configDir, configDir_str);
     (*env)->ReleaseStringUTFChars(env, interfaceName, interfaceName_str);

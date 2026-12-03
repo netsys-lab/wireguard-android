@@ -4,8 +4,6 @@ import com.wireguard.android.model.FlowContextState
 import com.wireguard.android.model.FlowPathDomain
 import com.wireguard.android.model.FlowPathState
 import com.wireguard.android.model.FlowDto
-import com.wireguard.android.model.flowProtocolName
-import com.wireguard.android.model.formatFlowEndpoint
 import com.wireguard.android.model.HopDetailUiModel
 import com.wireguard.android.model.OverrideState
 import com.wireguard.android.model.PathBadge
@@ -21,12 +19,12 @@ object FlowPathUiMapper {
     fun toFlowContext(flow: FlowDto): FlowContextState.Ready {
         return FlowContextState.Ready(
             flowId = flow.id,
-            protocol = flowProtocolName(flow.protocol),
+            protocol = protocolName(flow.protocol),
             ipVersion = flow.ipVersion,
-            endpointA = formatFlowEndpoint(flow.endpointA.address, flow.endpointA.port, flow.protocol),
-            endpointB = formatFlowEndpoint(flow.endpointB.address, flow.endpointB.port, flow.protocol),
-            localEndpoint = formatFlowEndpoint(flow.localIP, flow.localPort, flow.protocol),
-            remoteEndpoint = formatFlowEndpoint(flow.remoteIP, flow.remotePort, flow.protocol),
+            endpointA = formatEndpoint(flow.endpointA),
+            endpointB = formatEndpoint(flow.endpointB),
+            localEndpoint = formatHostPort(flow.localIP, flow.localPort),
+            remoteEndpoint = formatHostPort(flow.remoteIP, flow.remotePort),
             destinationIA = flow.dstIA,
             scionDstHost = flow.scionDstIP,
             scionDstPort = null,
@@ -40,7 +38,6 @@ object FlowPathUiMapper {
             rxRatePacketsPerSec = 0,
             lastActivity = parseInstant(flow.lastSeen),
             flowStatus = flow.status,
-            canOverridePath = flow.canOverridePath,
         )
     }
 
@@ -254,6 +251,18 @@ object FlowPathUiMapper {
         val intermediateCount = uniqueAsGroups.size - 2
         return "$source → $intermediateCount intermediate ASes → $dest"
     }
+
+    private fun protocolName(protocol: Int): String = when (protocol) {
+        6 -> "TCP"
+        17 -> "UDP"
+        else -> "Protocol $protocol"
+    }
+
+    private fun formatEndpoint(ep: com.wireguard.android.model.FlowEndpointDto): String =
+        "${ep.address}:${ep.port}"
+
+    private fun formatHostPort(host: String?, port: Int?): String =
+        if (host != null && port != null) "$host:$port" else host ?: ""
 
     private fun parseInstant(timestamp: String?): Instant? {
         if (timestamp == null) return null

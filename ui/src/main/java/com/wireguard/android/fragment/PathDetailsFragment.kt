@@ -18,8 +18,6 @@ import com.wireguard.android.model.PathBadge
 import com.wireguard.android.model.PathDetailsUiModel
 import com.wireguard.android.model.ObservableTunnel
 import kotlinx.coroutines.launch
-import com.wireguard.android.util.closesOverrideSelection
-import com.wireguard.android.util.overrideMessage
 import com.wireguard.android.util.ScitraNotify
 
 class PathDetailsFragment : BaseFragment() {
@@ -45,12 +43,6 @@ class PathDetailsFragment : BaseFragment() {
 
         val vm = ViewModelProvider(requireActivity())[FlowPathViewModel::class.java]
         val overrideBtn = view.findViewById<TextView>(R.id.btn_use_this_path)
-        lifecycleScope.launch {
-            vm.flowContext.collect { state ->
-                overrideBtn.visibility = if ((state as? com.wireguard.android.model.FlowContextState.Ready)?.canOverridePath == true)
-                    View.VISIBLE else View.GONE
-            }
-        }
         overrideBtn.setOnClickListener {
             val fp = fingerprint ?: return@setOnClickListener
             overrideBtn.isEnabled = false
@@ -65,10 +57,12 @@ class PathDetailsFragment : BaseFragment() {
                     }
                 } else {
                     overrideBtn.isEnabled = true
-                    val act = activity ?: return@applyOverride
-                    val error = result.exceptionOrNull()
-                    if (error.closesOverrideSelection()) act.onBackPressedDispatcher.onBackPressed()
-                    error.overrideMessage(act)?.let { ScitraNotify.error(act.findViewById<View>(android.R.id.content), it) }
+                    context?.let { ctx ->
+                        ScitraNotify.error(
+                            ctx,
+                            ctx.getString(R.string.override_path) + " failed: " + result.exceptionOrNull()?.message,
+                        )
+                    }
                 }
             }
         }
