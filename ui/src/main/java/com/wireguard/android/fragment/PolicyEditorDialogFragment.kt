@@ -10,6 +10,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ArrayAdapter
+import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.ImageButton
 import android.widget.ImageView
@@ -44,6 +45,7 @@ class PolicyEditorDialogFragment : DialogFragment() {
     private lateinit var layoutAclContainer: LinearLayout
     private lateinit var etSequence: EditText
 
+    private lateinit var cbOrderingRandom: CheckBox
     private lateinit var layoutOrderingContainer: LinearLayout
     private lateinit var tvOrderingEmpty: TextView
 
@@ -85,6 +87,7 @@ class PolicyEditorDialogFragment : DialogFragment() {
         layoutAclContainer = root.findViewById(R.id.layout_acl_container)
         etSequence = root.findViewById(R.id.et_sequence)
 
+        cbOrderingRandom = root.findViewById(R.id.cb_ordering_random)
         layoutOrderingContainer = root.findViewById(R.id.layout_ordering_container)
         tvOrderingEmpty = root.findViewById(R.id.tv_ordering_empty)
 
@@ -259,12 +262,18 @@ class PolicyEditorDialogFragment : DialogFragment() {
             // Ordering
             val ordArr = pObj.optJSONArray("ordering")
             activeOrdering.clear()
+            var hasRandom = false
             if (ordArr != null) {
                 for (i in 0 until ordArr.length()) {
                     val key = ordArr.getString(i).trim()
-                    if (key.isNotEmpty()) activeOrdering.add(key)
+                    if (key == "random") {
+                        hasRandom = true
+                    } else if (key.isNotEmpty()) {
+                        activeOrdering.add(key)
+                    }
                 }
             }
+            cbOrderingRandom.isChecked = hasRandom
             renderOrderingList()
 
         } catch (e: Exception) {
@@ -401,7 +410,6 @@ class PolicyEditorDialogFragment : DialogFragment() {
             "meta_latency_asc" to "Lowest Latency (meta_latency_asc)",
             "hops_asc" to "Fewest Hops (hops_asc)",
             "meta_bandwidth_desc" to "Highest Bandwidth (meta_bandwidth_desc)",
-            "random" to "Random Load Balancing (random)",
             "meta_latency_desc" to "Highest Latency (meta_latency_desc)",
             "hops_desc" to "Most Hops (hops_desc)",
             "meta_bandwidth_asc" to "Lowest Bandwidth (meta_bandwidth_asc)",
@@ -435,7 +443,6 @@ class PolicyEditorDialogFragment : DialogFragment() {
             "meta_bandwidth_asc" -> "Lowest Bandwidth"
             "hops_asc" -> "Fewest Hops"
             "hops_desc" -> "Most Hops"
-            "random" -> "Random Shuffle"
             else -> key
         }
     }
@@ -530,13 +537,18 @@ class PolicyEditorDialogFragment : DialogFragment() {
             }
         }
 
+        val finalOrdering = buildList {
+            if (cbOrderingRandom.isChecked) add("random")
+            addAll(activeOrdering)
+        }
+
         val entry = ScitraPolicyEntry(
             extends = extendsVal,
             failover = failoverVal,
             acl = aclList,
             sequence = seq,
             requirements = reqs,
-            ordering = activeOrdering.toList(),
+            ordering = finalOrdering,
             selector = selectorVal,
         )
 

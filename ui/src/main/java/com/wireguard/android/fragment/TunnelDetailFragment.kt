@@ -163,6 +163,7 @@ class TunnelDetailFragment : BaseFragment() {
 
         binding.btnManagePolicies.setOnClickListener { openPolicyManager() }
         binding.cardPolicyOverview.setOnClickListener { openPolicyManager() }
+        updateScionFlowsVisibility(binding)
     }
 
     override fun onDestroyView() {
@@ -190,13 +191,21 @@ class TunnelDetailFragment : BaseFragment() {
         binding.tunnel = newTunnel
         if (newTunnel == null) {
             binding.config = null
+            updateScionFlowsVisibility(binding)
         } else {
+            binding.config = null
+            updateScionFlowsVisibility(binding)
             lifecycleScope.launch {
                 try {
                     val config = newTunnel.getConfigAsync()
                     binding.config = config
                 } catch (_: Throwable) {
                     binding.config = null
+                }
+                val currentBinding = this@TunnelDetailFragment.binding ?: return@launch
+                updateScionFlowsVisibility(currentBinding)
+                if (isScionTunnel(currentBinding)) {
+                    updateFlows()
                 }
             }
         }
@@ -289,8 +298,8 @@ class TunnelDetailFragment : BaseFragment() {
 
     fun onFlowItemClicked(flow: FlowDto) {
         FlowLog.d("[FLOW-DEBUG] [TunnelDetail] onFlowItemClicked: flow id=${flow.id}, egressKind='${flow.egressKind}', enum=${flow.egressKindEnum}, isSCION=${flow.isSCION}")
-        if (flow.egressKindEnum != FlowEgressKind.SCION) {
-            FlowLog.w("[FLOW-DEBUG] [TunnelDetail] onFlowItemClicked: IGNORED because flow is NOT SCION (${flow.egressKindEnum})")
+        if (!isScionTunnel() || flow.egressKindEnum != FlowEgressKind.SCION) {
+            FlowLog.w("[FLOW-DEBUG] [TunnelDetail] onFlowItemClicked: IGNORED because flow is NOT SCION (${flow.egressKindEnum}) or tunnel is IP-only")
             return
         }
         val tunnel = binding?.tunnel ?: run {
@@ -427,12 +436,30 @@ class TunnelDetailFragment : BaseFragment() {
         }
     }
 
+    private fun isScionTunnel(binding: TunnelDetailFragmentBinding? = this.binding): Boolean =
+        binding?.config?.`interface`?.tunnelMode?.isScion == true
+
+    private fun updateScionFlowsVisibility(binding: TunnelDetailFragmentBinding) {
+        val showScion = isScionTunnel(binding)
+        binding.flowsSection.visibility = if (showScion) View.VISIBLE else View.GONE
+        if (!showScion) {
+            binding.tvSwitchFlowView.visibility = View.GONE
+        }
+    }
+
     // ─── Flow Polling ──────────────────────────────────────
 
     private suspend fun updateFlows() {
         val binding = binding ?: return
         val tunnel = binding.tunnel ?: return
         if (!isResumed) return
+        if (!isScionTunnel(binding)) {
+            updateScionFlowsVisibility(binding)
+            lastAllFlows = emptyList()
+            lastFlowCount = -1
+            return
+        }
+        binding.flowsSection.visibility = View.VISIBLE
         if (tunnel.state != Tunnel.State.UP) {
             FlowLog.d("[FLOW-DEBUG] [TunnelDetail] updateFlows: tunnel state is ${tunnel.state} (not UP)")
             if (lastFlowCount != -1) {
@@ -478,6 +505,11 @@ class TunnelDetailFragment : BaseFragment() {
 
     private fun renderFilteredFlows(flows: List<FlowDto>) {
         val binding = binding ?: return
+        if (!isScionTunnel(binding)) {
+            updateScionFlowsVisibility(binding)
+            return
+        }
+        binding.flowsSection.visibility = View.VISIBLE
         binding.tvSwitchFlowView.visibility = View.VISIBLE
         updateFilterButton(binding)
 
