@@ -25,7 +25,6 @@ sealed interface FlowContextState {
         val rxRatePacketsPerSec: Long,
         val lastActivity: Instant?,
         val flowStatus: String,
-        val canOverridePath: Boolean = false,
     ) : FlowContextState
     data class Error(val message: String) : FlowContextState
 }

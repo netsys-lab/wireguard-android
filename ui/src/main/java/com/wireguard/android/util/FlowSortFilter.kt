@@ -2,7 +2,6 @@ package com.wireguard.android.util
 
 import com.wireguard.android.model.FlowDto
 import com.wireguard.android.model.FlowEgressKind
-import com.wireguard.android.model.flowProtocolName
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -38,13 +37,11 @@ object FlowSortFilter {
         calculator: FlowRateCalculator,
         statusColorMap: Map<String, Int>,
     ): List<FlowRowData> {
-        calculator.retainFlows(flows.mapTo(mutableSetOf()) { it.id })
         if (flows.isEmpty()) return emptyList()
 
         val ratesMap = mutableMapOf<Long, FlowRates>()
-        val now = System.nanoTime() / 1_000_000
         for (f in flows) {
-            ratesMap[f.id] = calculator.push(f, now)
+            ratesMap[f.id] = calculator.push(f)
         }
 
         return flows.map { f ->
@@ -52,7 +49,11 @@ object FlowSortFilter {
             val statusUpper = f.status.uppercase(java.util.Locale.ROOT)
             val dotColor = statusColorMap[statusUpper] ?: statusColorMap["UNKNOWN"] ?: android.R.color.darker_gray
             val scionBadge = f.egressKindEnum == FlowEgressKind.SCION
-            val protoLabel = flowProtocolName(f.protocol)
+            val protoLabel = when (f.protocol) {
+                6 -> "TCP"
+                17 -> "UDP"
+                else -> "P${f.protocol}"
+            }
 
             FlowRowData(
                 flow = f,

@@ -24,7 +24,6 @@ import com.wireguard.android.configStore.FileConfigStore
 import com.wireguard.android.model.TunnelManager
 import com.wireguard.android.updater.Updater
 import com.wireguard.android.util.RootShell
-import com.wireguard.android.util.BootstrapTrustDialogs
 import com.wireguard.android.util.ToolsInstaller
 import com.wireguard.android.util.UserKnobs
 import com.wireguard.android.util.applicationScope
@@ -89,8 +88,6 @@ class Application : android.app.Application() {
     override fun onCreate() {
         Log.i(TAG, USER_AGENT)
         super.onCreate()
-        val bootstrapDialogs = BootstrapTrustDialogs()
-        registerActivityLifecycleCallbacks(bootstrapDialogs)
         rootShell = RootShell(applicationContext)
         toolsInstaller = ToolsInstaller(applicationContext, rootShell)
         preferencesDataStore = PreferenceDataStoreFactory.create { applicationContext.preferencesDataStoreFile("settings") }
@@ -112,12 +109,8 @@ class Application : android.app.Application() {
         tunnelManager.onCreate()
         coroutineScope.launch(Dispatchers.IO) {
             try {
-                val selected = determineBackend()
-                coroutineScope.launch {
-                    if (selected is GoBackend) bootstrapDialogs.bind(selected)
-                    backend = selected
-                    futureBackend.complete(selected)
-                }
+                backend = determineBackend()
+                futureBackend.complete(backend!!)
             } catch (e: Throwable) {
                 Log.e(TAG, Log.getStackTraceString(e))
             }

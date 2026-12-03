@@ -13,7 +13,6 @@ const (
 	ScenarioMultiFlow        = "multi_flow"
 	ScenarioHighLatency      = "high_latency"
 	ScenarioEmptyFlows       = "empty"
-	ScenarioFlowProtocols    = "protocols"
 )
 
 // MockEndpoint represents flow endpoints
@@ -24,29 +23,28 @@ type MockEndpoint struct {
 
 // MockFlowDTO represents an active or tracked flow
 type MockFlowDTO struct {
-	ID           int64        `json:"id"`
-	IPVersion    int          `json:"ipVersion"`
-	Protocol     int          `json:"protocol"`
-	EndpointA    MockEndpoint `json:"endpointA"`
-	EndpointB    MockEndpoint `json:"endpointB"`
-	Status       string       `json:"status"`
-	TxPackets    int64        `json:"txPackets"`
-	TxBytes      int64        `json:"txBytes"`
-	RxPackets    int64        `json:"rxPackets"`
-	RxBytes      int64        `json:"rxBytes"`
-	EgressKind   string       `json:"egressKind"`
-	TrafficClass int          `json:"trafficClass"`
-	SrcIA        string       `json:"srcIA,omitempty"`
-	DstIA        string       `json:"dstIA,omitempty"`
-	CreatedAt    string       `json:"createdAt,omitempty"`
-	LastSeen     string       `json:"lastSeen,omitempty"`
-	LocalIP      string       `json:"localIP,omitempty"`
-	LocalPort    int          `json:"localPort,omitempty"`
-	RemoteIP     string       `json:"remoteIP,omitempty"`
-	RemotePort   int          `json:"remotePort,omitempty"`
-	ScionDstIP   string       `json:"scionDstIP,omitempty"`
-	PackageName  string       `json:"packageName,omitempty"`
-	OwnerUID     int          `json:"ownerUid,omitempty"`
+	ID          int64        `json:"id"`
+	IPVersion   int          `json:"ipVersion"`
+	Protocol    int          `json:"protocol"`
+	EndpointA   MockEndpoint `json:"endpointA"`
+	EndpointB   MockEndpoint `json:"endpointB"`
+	Status      string       `json:"status"`
+	TxPackets   int64        `json:"txPackets"`
+	TxBytes     int64        `json:"txBytes"`
+	RxPackets   int64        `json:"rxPackets"`
+	RxBytes     int64        `json:"rxBytes"`
+	EgressKind  string       `json:"egressKind"`
+	SrcIA       string       `json:"srcIA,omitempty"`
+	DstIA       string       `json:"dstIA,omitempty"`
+	CreatedAt   string       `json:"createdAt,omitempty"`
+	LastSeen    string       `json:"lastSeen,omitempty"`
+	LocalIP     string       `json:"localIP,omitempty"`
+	LocalPort   int          `json:"localPort,omitempty"`
+	RemoteIP    string       `json:"remoteIP,omitempty"`
+	RemotePort  int          `json:"remotePort,omitempty"`
+	ScionDstIP  string       `json:"scionDstIP,omitempty"`
+	PackageName string       `json:"packageName,omitempty"`
+	OwnerUID    int          `json:"ownerUid,omitempty"`
 }
 
 // MockFlowListResponse represents the response for wgGetFlows
@@ -88,16 +86,16 @@ type MockFlowPathDTO struct {
 
 // MockFlowPathsResponse represents the response for wgGetFlowPaths
 type MockFlowPathsResponse struct {
-	FlowID                int64             `json:"flowId"`
-	State                 string            `json:"state"` // "ready", "pending", "empty", "error"
-	Paths                 []MockFlowPathDTO `json:"paths"`
-	Error                 string            `json:"error,omitempty"`
-	PolicyName            string            `json:"policyName,omitempty"`
-	PolicyMode            string            `json:"policyMode,omitempty"`
-	PolicyFallbackApplied bool              `json:"policyFallbackApplied"`
-	OverrideState         string            `json:"overrideState,omitempty"` // "active", "stale"
-	OverrideFingerprint   string            `json:"overrideFingerprint,omitempty"`
-	EffectiveFingerprint  string            `json:"effectiveFingerprint,omitempty"`
+	FlowID                 int64             `json:"flowId"`
+	State                  string            `json:"state"` // "ready", "pending", "empty", "error"
+	Paths                  []MockFlowPathDTO `json:"paths"`
+	Error                  string            `json:"error,omitempty"`
+	PolicyName             string            `json:"policyName,omitempty"`
+	PolicyMode             string            `json:"policyMode,omitempty"`
+	PolicyFallbackApplied  bool              `json:"policyFallbackApplied"`
+	OverrideState          string            `json:"overrideState,omitempty"` // "active", "stale"
+	OverrideFingerprint    string            `json:"overrideFingerprint,omitempty"`
+	EffectiveFingerprint   string            `json:"effectiveFingerprint,omitempty"`
 }
 
 // MockSCIONInfo represents local SCION configuration
@@ -121,11 +119,11 @@ type MockScionPathSnapshotItem struct {
 
 // MockScionIaPairSnapshot represents an ISD-AS pair snapshot
 type MockScionIaPairSnapshot struct {
-	SrcIa               string                      `json:"srcIa"`
-	DstIa               string                      `json:"dstIa"`
-	SelectedFingerprint string                      `json:"selectedFingerprint,omitempty"`
-	AvailablePathsCount int                         `json:"availablePathsCount"`
-	Paths               []MockScionPathSnapshotItem `json:"paths"`
+	SrcIa                string                      `json:"srcIa"`
+	DstIa                string                      `json:"dstIa"`
+	SelectedFingerprint  string                      `json:"selectedFingerprint,omitempty"`
+	AvailablePathsCount  int                         `json:"availablePathsCount"`
+	Paths                []MockScionPathSnapshotItem `json:"paths"`
 }
 
 // MockScionPathCacheSnapshot represents the full snapshot JSON

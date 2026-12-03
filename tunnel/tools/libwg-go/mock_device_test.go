@@ -246,33 +246,21 @@ func TestMockDevice_OverrideAllCandidates(t *testing.T) {
 	}
 }
 
-func TestMockDevice_UnknownOverridePreservesPolicyWinner(t *testing.T) {
+func TestMockDevice_UnknownOverrideFallback(t *testing.T) {
 	mock := NewMockDevice(ScenarioDefaultMultiPath)
-	if err := mock.SetFlowPathOverride(1, "fp_non_existent_xyz"); err == nil || err.Error() != "unknown_fingerprint" {
-		t.Fatalf("expected unknown_fingerprint, got %v", err)
+	if err := mock.SetFlowPathOverride(1, "fp_non_existent_xyz"); err != nil {
+		t.Fatalf("Failed to set override: %v", err)
 	}
 	raw := mock.SCIONPathsForFlowJSON(1)
 	var resp MockFlowPathsResponse
 	if err := json.Unmarshal([]byte(raw), &resp); err != nil {
 		t.Fatalf("Failed to parse JSON: %v", err)
 	}
-	if resp.OverrideState == "active" || resp.OverrideState == "stale" {
-		t.Errorf("Expected no override for unknown fingerprint, got %s", resp.OverrideState)
+	// Since fp_non_existent_xyz is not in paths, overrideState should be stale and effective should fall back to policyWinner
+	if resp.OverrideState != "stale" {
+		t.Errorf("Expected stale override state for unknown fingerprint, got %s", resp.OverrideState)
 	}
 	if resp.EffectiveFingerprint != "fp_zurich_direct" {
 		t.Errorf("Expected effective fingerprint fallback to fp_zurich_direct, got %s", resp.EffectiveFingerprint)
-	}
-}
-
-func TestMockDevice_OverrideEligibility(t *testing.T) {
-	mock := NewMockDevice(ScenarioFlowProtocols)
-	for id, want := range map[int64]string{3: "not_scion_flow", 6: "not_mapped_flow", 999: "flow_not_found"} {
-		if err := mock.SetFlowPathOverride(id, "fp_zurich_direct"); err == nil || err.Error() != want {
-			t.Errorf("flow %d: got %v, want %s", id, err, want)
-		}
-	}
-	pending := NewMockDevice(ScenarioPendingDiscovery)
-	if err := pending.SetFlowPathOverride(1, "fp_zurich_direct"); err == nil || err.Error() != "scion_state_unavailable" {
-		t.Errorf("pending flow: got %v, want scion_state_unavailable", err)
 	}
 }

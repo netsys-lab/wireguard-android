@@ -61,13 +61,15 @@ class FlowAppResolver(private val context: Context) {
         resolveGroup(FlowOwnerClassifier.classify(flow))
 
     suspend fun groupFlowsByApp(
-        rows: List<FlowRowData>
+        flows: List<FlowDto>,
+        calculator: FlowRateCalculator,
+        statusColorMap: Map<String, Int>
     ): List<FlowAppGroup> {
-        val flows = rows.map { it.flow }
         FlowLog.d("[FLOW-DEBUG] [AppResolver] groupFlowsByApp called with ${flows.size} flows")
         if (flows.isEmpty()) return emptyList()
 
-        val rowDataByFlowId = rows.associateBy { it.flow.id }
+        val rowDataList = FlowSortFilter.computeRowData(flows, calculator, statusColorMap)
+        val rowDataByFlowId = rowDataList.associateBy { it.flow.id }
 
         val grouped = linkedMapOf<String, Pair<AppFlowInfo, MutableList<FlowDto>>>()
         for (flow in flows) {

@@ -272,8 +272,8 @@ object PathPolicyParser {
             }
 
             matcher.protocol?.let { proto ->
-                if (proto.isNotEmpty() && proto.lowercase() !in listOf("tcp", "udp", "scmp")) {
-                    issues.add("Matcher #$indexNum: Protocol '$proto' is invalid. Must be 'tcp', 'udp' or 'scmp'.")
+                if (proto != "tcp" && proto != "udp") {
+                    issues.add("Matcher #$indexNum: Protocol '$proto' is invalid. Must be 'tcp' or 'udp'.")
                 }
             }
 
@@ -321,21 +321,6 @@ object PathPolicyParser {
             entry.requirements.minMetaBw?.let {
                 if (it < 0) issues.add("Policy '$name': min_meta_bw cannot be negative.")
             }
-        }
-
-        val checked = mutableSetOf<String>()
-        for (start in definedPolicyNames) {
-            val chain = linkedSetOf<String>()
-            var next: String? = start
-            while (next != null && next !in checked) {
-                if (!chain.add(next)) {
-                    val cycle = chain.dropWhile { it != next } + next
-                    if (cycle.size > 2) issues.add("Policy '$next': Failover cycle ${cycle.joinToString(" → ")}.")
-                    break
-                }
-                next = config.policies[next]?.failover
-            }
-            checked.addAll(chain)
         }
 
         return issues
