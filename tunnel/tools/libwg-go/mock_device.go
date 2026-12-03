@@ -168,100 +168,114 @@ func (m *MockDevice) FlowSnapshotsJSON() string {
 
 	flows := []MockFlowDTO{
 		{
-			ID:         1,
-			IPVersion:  4,
-			Protocol:   6, // TCP (HTTPS)
-			EndpointA:  MockEndpoint{Address: "192.168.1.100", Port: 51234},
-			EndpointB:  MockEndpoint{Address: "198.51.100.10", Port: 443},
-			Status:     "active",
-			TxPackets:  scionTx1 / 1200,
-			TxBytes:    scionTx1,
-			RxPackets:  scionRx1 / 1400,
-			RxBytes:    scionRx1,
-			EgressKind: "scion",
-			SrcIA:      m.localIA,
-			DstIA:      "64-1:0:12",
-			CreatedAt:  m.startTime.Format(time.RFC3339),
-			LastSeen:   time.Now().Format(time.RFC3339),
-			LocalIP:    "192.168.1.100",
-			LocalPort:  51234,
-			RemoteIP:   "198.51.100.10",
-			RemotePort: 443,
-			ScionDstIP: "198.51.100.10",
-			PackageName: "com.android.chrome",
-			OwnerUID:    10042,
+			ID:           1,
+			IPVersion:    4,
+			Protocol:     6, // TCP (HTTPS)
+			EndpointA:    MockEndpoint{Address: "192.168.1.100", Port: 51234},
+			EndpointB:    MockEndpoint{Address: "198.51.100.10", Port: 443},
+			Status:       "active",
+			TxPackets:    scionTx1 / 1200,
+			TxBytes:      scionTx1,
+			RxPackets:    scionRx1 / 1400,
+			RxBytes:      scionRx1,
+			EgressKind:   "scion",
+			TrafficClass: 1,
+			SrcIA:        m.localIA,
+			DstIA:        "64-1:0:12",
+			CreatedAt:    m.startTime.Format(time.RFC3339),
+			LastSeen:     time.Now().Format(time.RFC3339),
+			LocalIP:      "192.168.1.100",
+			LocalPort:    51234,
+			RemoteIP:     "198.51.100.10",
+			RemotePort:   443,
+			ScionDstIP:   "198.51.100.10",
+			PackageName:  "com.android.chrome",
+			OwnerUID:     10042,
 		},
 		{
-			ID:         2,
-			IPVersion:  4,
-			Protocol:   6, // TCP (Matrix / Sync)
-			EndpointA:  MockEndpoint{Address: "192.168.1.100", Port: 54321},
-			EndpointB:  MockEndpoint{Address: "198.51.100.25", Port: 8448},
-			Status:     "active",
-			TxPackets:  scionTx2 / 800,
-			TxBytes:    scionTx2,
-			RxPackets:  scionRx2 / 1100,
-			RxBytes:    scionRx2,
-			EgressKind: "scion",
-			SrcIA:      m.localIA,
-			DstIA:      "64-3:0:88",
-			CreatedAt:  m.startTime.Format(time.RFC3339),
-			LastSeen:   time.Now().Format(time.RFC3339),
-			LocalIP:    "192.168.1.100",
-			LocalPort:  54321,
-			RemoteIP:   "198.51.100.25",
-			RemotePort: 8448,
-			ScionDstIP: "198.51.100.25",
-			PackageName: "org.matrix.android",
-			OwnerUID:    10088,
+			ID:           2,
+			IPVersion:    4,
+			Protocol:     6, // TCP (Matrix / Sync)
+			EndpointA:    MockEndpoint{Address: "192.168.1.100", Port: 54321},
+			EndpointB:    MockEndpoint{Address: "198.51.100.25", Port: 8448},
+			Status:       "active",
+			TxPackets:    scionTx2 / 800,
+			TxBytes:      scionTx2,
+			RxPackets:    scionRx2 / 1100,
+			RxBytes:      scionRx2,
+			EgressKind:   "scion",
+			TrafficClass: 1,
+			SrcIA:        m.localIA,
+			DstIA:        "64-3:0:88",
+			CreatedAt:    m.startTime.Format(time.RFC3339),
+			LastSeen:     time.Now().Format(time.RFC3339),
+			LocalIP:      "192.168.1.100",
+			LocalPort:    54321,
+			RemoteIP:     "198.51.100.25",
+			RemotePort:   8448,
+			ScionDstIP:   "198.51.100.25",
+			PackageName:  "org.matrix.android",
+			OwnerUID:     10088,
 		},
 		{
-			ID:         4,
-			IPVersion:  4,
-			Protocol:   6, // TCP (Cloud High-Speed Backup)
-			EndpointA:  MockEndpoint{Address: "192.168.1.100", Port: 52110},
-			EndpointB:  MockEndpoint{Address: "198.51.100.50", Port: 9000},
-			Status:     "active",
-			TxPackets:  scionTx4 / 1400,
-			TxBytes:    scionTx4,
-			RxPackets:  scionRx4 / 1400,
-			RxBytes:    scionRx4,
-			EgressKind: "scion",
-			SrcIA:      m.localIA,
-			DstIA:      "64-2:0:50",
-			CreatedAt:  m.startTime.Format(time.RFC3339),
-			LastSeen:   time.Now().Format(time.RFC3339),
-			LocalIP:    "192.168.1.100",
-			LocalPort:  52110,
-			RemoteIP:   "198.51.100.50",
-			RemotePort: 9000,
-			ScionDstIP: "198.51.100.50",
-			PackageName: "com.google.android.youtube",
-			OwnerUID:    10125,
+			ID:           4,
+			IPVersion:    4,
+			Protocol:     6, // TCP (Cloud High-Speed Backup)
+			EndpointA:    MockEndpoint{Address: "192.168.1.100", Port: 52110},
+			EndpointB:    MockEndpoint{Address: "198.51.100.50", Port: 9000},
+			Status:       "active",
+			TxPackets:    scionTx4 / 1400,
+			TxBytes:      scionTx4,
+			RxPackets:    scionRx4 / 1400,
+			RxBytes:      scionRx4,
+			EgressKind:   "scion",
+			TrafficClass: 1,
+			SrcIA:        m.localIA,
+			DstIA:        "64-2:0:50",
+			CreatedAt:    m.startTime.Format(time.RFC3339),
+			LastSeen:     time.Now().Format(time.RFC3339),
+			LocalIP:      "192.168.1.100",
+			LocalPort:    52110,
+			RemoteIP:     "198.51.100.50",
+			RemotePort:   9000,
+			ScionDstIP:   "198.51.100.50",
+			PackageName:  "com.google.android.youtube",
+			OwnerUID:     10125,
 		},
 		{
-			ID:         3,
-			IPVersion:  4,
-			Protocol:   17, // UDP (DNS / WireGuard)
-			EndpointA:  MockEndpoint{Address: "192.168.1.100", Port: 53535},
-			EndpointB:  MockEndpoint{Address: "1.1.1.1", Port: 53},
-			Status:     "active",
-			TxPackets:  ipTx / 250,
-			TxBytes:    ipTx,
-			RxPackets:  ipRx / 350,
-			RxBytes:    ipRx,
-			EgressKind: "ip",
-			CreatedAt:  m.startTime.Format(time.RFC3339),
-			LastSeen:   time.Now().Format(time.RFC3339),
-			LocalIP:    "192.168.1.100",
-			LocalPort:  53535,
-			RemoteIP:   "1.1.1.1",
-			RemotePort: 53,
+			ID:          3,
+			IPVersion:   4,
+			Protocol:    17, // UDP (DNS / WireGuard)
+			EndpointA:   MockEndpoint{Address: "192.168.1.100", Port: 53535},
+			EndpointB:   MockEndpoint{Address: "1.1.1.1", Port: 53},
+			Status:      "active",
+			TxPackets:   ipTx / 250,
+			TxBytes:     ipTx,
+			RxPackets:   ipRx / 350,
+			RxBytes:     ipRx,
+			EgressKind:  "ip",
+			CreatedAt:   m.startTime.Format(time.RFC3339),
+			LastSeen:    time.Now().Format(time.RFC3339),
+			LocalIP:     "192.168.1.100",
+			LocalPort:   53535,
+			RemoteIP:    "1.1.1.1",
+			RemotePort:  53,
 			PackageName: "com.wireguard.android",
 			OwnerUID:    10001,
 		},
 	}
 
+	if m.scenario == ScenarioFlowProtocols {
+		ping := flows[3]
+		ping.ID, ping.Protocol = 5, 1
+		ping.EndpointA.Port, ping.EndpointB.Port = 42, 42
+		ping.LocalPort, ping.RemotePort = 42, 42
+		native := flows[0]
+		native.ID, native.Protocol, native.TrafficClass = 6, 202, 2
+		native.EndpointA.Port, native.EndpointB.Port = 19, 19
+		native.LocalPort, native.RemotePort = 19, 19
+		flows = append(flows, ping, native)
+	}
 	resp := MockFlowListResponse{Flows: flows}
 	data, _ := json.Marshal(resp)
 	return string(data)
@@ -602,15 +616,47 @@ func (m *MockDevice) SCIONPathsForFlowJSON(flowID int64) string {
 
 // SetFlowPathOverride updates active path override
 func (m *MockDevice) SetFlowPathOverride(flowID int64, fingerprint string) error {
-	m.mu.Lock()
-	defer m.mu.Unlock()
-
 	if fingerprint == "" {
 		return fmt.Errorf("empty fingerprint")
 	}
-	m.activeOverrides[flowID] = fingerprint
-	m.overrideTimestamp[flowID] = time.Now()
-	return nil
+	var response MockFlowListResponse
+	if err := json.Unmarshal([]byte(m.FlowSnapshotsJSON()), &response); err != nil {
+		return err
+	}
+	for _, current := range response.Flows {
+		if current.ID != flowID {
+			continue
+		}
+		if current.EgressKind != "scion" {
+			return fmt.Errorf("not_scion_flow")
+		}
+		if current.TrafficClass != 1 {
+			return fmt.Errorf("not_mapped_flow")
+		}
+		return m.overrideKnownPath(flowID, fingerprint)
+	}
+	return fmt.Errorf("flow_not_found")
+}
+
+func (m *MockDevice) overrideKnownPath(flowID int64, fingerprint string) error {
+	var paths MockFlowPathsResponse
+	if err := json.Unmarshal([]byte(m.SCIONPathsForFlowJSON(flowID)), &paths); err != nil {
+		return err
+	}
+	if paths.State == "pending" {
+		return fmt.Errorf("scion_state_unavailable")
+	}
+	for _, path := range paths.Paths {
+		if path.Fingerprint != fingerprint {
+			continue
+		}
+		m.mu.Lock()
+		defer m.mu.Unlock()
+		m.activeOverrides[flowID] = fingerprint
+		m.overrideTimestamp[flowID] = time.Now()
+		return nil
+	}
+	return fmt.Errorf("unknown_fingerprint")
 }
 
 // ClearFlowPathOverride clears path override for flow

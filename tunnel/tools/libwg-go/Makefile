@@ -20,7 +20,7 @@ export GOARCH := $(NDK_GO_ARCH_MAP_$(ANDROID_ARCH_NAME))
 export GOOS := android
 export CGO_ENABLED := 1
 
-GO_VERSION := 1.24.3
+GO_VERSION := 1.26.4
 UNAME_S := $(shell uname -s | tr '[:upper:]' '[:lower:]')
 UNAME_M := $(shell uname -m)
 
@@ -41,10 +41,10 @@ ifeq ($(GO_HOSTOS),windows)
 else
   GO_ARCHIVE := go$(GO_VERSION).$(GO_PLATFORM).tar.gz
 endif
-GO_HASH_darwin-amd64 := 13e6fe3fcf65689d77d40e633de1e31c6febbdbcb846eb05fc2434ed2213e92b
-GO_HASH_darwin-arm64 := 64a3fa22142f627e78fac3018ce3d4aeace68b743eff0afda8aae0411df5e4fb
-GO_HASH_linux-amd64 := 3333f6ea53afa971e9078895eaa4ac7204a8c6b5c68c10e6bc9a33e8e391bdd8
-GO_HASH_windows-amd64 := BE9787CB08998B1860FE3513E48A5FE5B96302D358A321B58E651184FA9638B3
+GO_HASH_darwin-amd64 := 05dc9b5f9997744520aaebb3d5deaa7c755371aebbfb7f97c2511a9f3367538d
+GO_HASH_darwin-arm64 := b62ad2b6d7d2464f12a5bcad7ff47f19d08325773b5efd21610e445a05a9bf53
+GO_HASH_linux-amd64 := 1153d3d50e0ac764b447adfe05c2bcf08e889d42a02e0fe0259bd47f6733ad7f
+GO_HASH_windows-amd64 := 3ca8fb4630b07c419cbdd51f754e31363cfcfb83b3a5354d9e895c90be2cc345
 
 
 default: $(DESTDIR)/libwg-go.so
@@ -76,7 +76,7 @@ $(BUILDDIR)/go-$(GO_VERSION)/.prepared: $(GRADLE_USER_HOME)/caches/golang/$(GO_A
 	"
 
 $(DESTDIR)/libwg-go.so: export PATH := $(BUILDDIR)/go-$(GO_VERSION)/bin/:$(PATH)
-$(DESTDIR)/libwg-go.so: $(BUILDDIR)/go-$(GO_VERSION)/.prepared go.mod api-android.go jni.c $(wildcard wireguard-go/*.go wireguard-go/*/*.go wireguard-go/*/*/*.go)
+$(DESTDIR)/libwg-go.so: $(BUILDDIR)/go-$(GO_VERSION)/.prepared go.mod $(filter-out %_test.go,$(wildcard *.go)) jni.c $(wildcard wireguard-go/*.go wireguard-go/*/*.go wireguard-go/*/*/*.go)
 	"$(BUILDDIR)/go-$(GO_VERSION)/bin/go" build -tags linux -ldflags="-X golang.zx2c4.com/wireguard/ipc.socketDirectory=/data/data/$(ANDROID_PACKAGE_NAME)/cache/wireguard -buildid=" -v -trimpath -buildvcs=false -o "$@" -buildmode c-shared
 
 .DELETE_ON_ERROR:

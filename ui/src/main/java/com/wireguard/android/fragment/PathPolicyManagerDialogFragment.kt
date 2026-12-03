@@ -21,12 +21,14 @@ import androidx.appcompat.app.AlertDialog
 import androidx.core.os.bundleOf
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.setFragmentResult
+import androidx.lifecycle.lifecycleScope
 import com.wireguard.android.R
 import com.wireguard.android.model.ScitraMatcher
 import com.wireguard.android.model.ScitraPolicyConfig
 import com.wireguard.android.model.ScitraPolicyEntry
 import com.wireguard.android.model.ScitraRequirements
 import com.wireguard.android.util.PathPolicyParser
+import kotlinx.coroutines.launch
 import org.json.JSONObject
 import java.io.BufferedReader
 import java.io.InputStreamReader
@@ -637,6 +639,7 @@ class PathPolicyManagerDialogFragment : DialogFragment() {
         // Semantic validation check
         val issues = PathPolicyParser.validateConfig(config)
         if (issues.isNotEmpty()) {
+            markPolicyError(issues.first())
             val ctx = context ?: return
             AlertDialog.Builder(ctx)
                 .setTitle("Invalid Policy Configuration")
@@ -647,17 +650,53 @@ class PathPolicyManagerDialogFragment : DialogFragment() {
         }
 
         val jsonString = PathPolicyParser.serializeConfig(config, 2)
-        val tunnelName = arguments?.getString(KEY_TUNNEL_NAME)
-
-        setFragmentResult(
-            REQUEST_KEY_POLICY,
-            bundleOf(
-                KEY_RESULT_JSON to jsonString,
-                KEY_RESULT_TUNNEL_NAME to tunnelName
+        lifecycleScope.launch {
+            try {
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    val backend = com.wireguard.android.Application.getBackend()
+                    if (backend is com.wireguard.android.backend.GoBackend) backend.validatePolicy(jsonString)
+                }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                markPolicyError(e.message.orEmpty())
+                context?.let {
+                    AlertDialog.Builder(it)
+                        .setTitle(R.string.policy_not_applied)
+                        .setMessage(e.message)
+                        .setPositiveButton(android.R.string.ok, null)
+                        .show()
+                }
+                return@launch
+            }
+            setFragmentResult(
+                REQUEST_KEY_POLICY,
+                bundleOf(
+                    KEY_RESULT_JSON to jsonString,
+                    KEY_RESULT_TUNNEL_NAME to arguments?.getString(KEY_TUNNEL_NAME)
+                )
             )
-        )
+            dismiss()
+        }
+    }
 
-        dismiss()
+    private fun markPolicyError(text: String) {
+        val matcherLabels = (0 until layoutMatchersContainer.childCount).map { index ->
+            layoutMatchersContainer.getChildAt(index).findViewById<TextView>(R.id.tv_matcher_rank)
+        }
+        val policyLabels = (0 until layoutPoliciesContainer.childCount).map { index ->
+            layoutPoliciesContainer.getChildAt(index).findViewById<TextView>(R.id.tv_policy_entry_name)
+        }
+        (matcherLabels + policyLabels + tvDefaultPolicySummary).forEach { it.error = null }
+        val matcherIndex = Regex("""matcher\[(\d+)]""").find(text)?.groupValues?.get(1)?.toIntOrNull()
+            ?: Regex("""Matcher #(\d+)""").find(text)?.groupValues?.get(1)?.toIntOrNull()?.minus(1)
+        val label = if (matcherIndex != null) {
+            matcherLabels.getOrNull(matcherIndex)
+        } else {
+            val name = Regex("""[Pp]olicy ["']([^"']+)["']:""").find(text)?.groupValues?.get(1)
+            if (name == "default") tvDefaultPolicySummary else policyLabels.firstOrNull { it.text.toString() == name }
+        }
+        label?.error = text
     }
 
     // =========================================================================

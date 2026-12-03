@@ -15,6 +15,8 @@ import com.wireguard.android.model.PathSectionState
 import com.wireguard.android.util.CandidateSelector
 import com.wireguard.android.util.FlowPathRepository
 import com.wireguard.android.util.FlowPathUiMapper
+import com.wireguard.android.util.FlowOverrideError
+import com.wireguard.android.util.FlowRateCalculator
 import com.wireguard.android.util.FlowRepository
 import com.wireguard.android.util.FlowLog
 import kotlinx.coroutines.Job
@@ -36,8 +38,7 @@ class FlowPathViewModel(
     private var _tunnel: Tunnel = tunnel
     private var _flowId: Long = flowId
 
-    private var previousFlowDto: FlowDto? = null
-    private var previousPollTime: Long = 0L
+    private val flowRateCalculator = FlowRateCalculator()
     private var flowContextLoaded = false
     private var pathsLoaded = false
 
@@ -61,8 +62,7 @@ class FlowPathViewModel(
         if (_tunnel == tunnel && _flowId == flowId) return
         _tunnel = tunnel
         _flowId = flowId
-        previousFlowDto = null
-        previousPollTime = 0L
+        flowRateCalculator.reset()
         flowContextLoaded = false
         pathsLoaded = false
         lastDomainState = null
@@ -88,22 +88,13 @@ class FlowPathViewModel(
             if (!flowContextLoaded) _flowContext.value = FlowContextState.Loading
             flowRepository.getFlowById(_tunnel, _flowId).onSuccess { flow ->
                 FlowLog.d("[FLOW-DEBUG] [FlowPathVM] loadFlowContext: loaded flowId=${flow.id}, egressKind=${flow.egressKind}, txBytes=${flow.txBytes}, rxBytes=${flow.rxBytes}")
-                val now = System.currentTimeMillis()
-                val prev = previousFlowDto
-                val prevTime = previousPollTime
-                previousFlowDto = flow
-                previousPollTime = now
-                val state = if (prev != null && prevTime > 0) {
-                    val dt = ((now - prevTime) / 1000).coerceAtLeast(1)
-                    FlowPathUiMapper.toFlowContext(flow).copy(
-                        txRateBitsPerSec = (flow.txBytes - prev.txBytes) * 8 / dt,
-                        rxRateBitsPerSec = (flow.rxBytes - prev.rxBytes) * 8 / dt,
-                        txRatePacketsPerSec = (flow.txPackets - prev.txPackets) / dt,
-                        rxRatePacketsPerSec = (flow.rxPackets - prev.rxPackets) / dt,
-                    )
-                } else {
-                    FlowPathUiMapper.toFlowContext(flow)
-                }
+                val rates = flowRateCalculator.push(flow)
+                val state = FlowPathUiMapper.toFlowContext(flow).copy(
+                    txRateBitsPerSec = rates.txBitsPerSec.toLong(),
+                    rxRateBitsPerSec = rates.rxBitsPerSec.toLong(),
+                    txRatePacketsPerSec = rates.txPktsPerSec.toLong(),
+                    rxRatePacketsPerSec = rates.rxPktsPerSec.toLong(),
+                )
                 flowContextLoaded = true
                 _flowContext.value = state
             }.onFailure { e ->
@@ -195,9 +186,9 @@ class FlowPathViewModel(
     fun applyOverride(fingerprint: String, onComplete: ((Result<Unit>) -> Unit)? = null) {
         viewModelScope.launch {
             val result = flowPathRepository.setOverride(_tunnel, _flowId, fingerprint)
-            result.onSuccess {
-                loadPaths()
-            }
+            val code = (result.exceptionOrNull() as? FlowOverrideError)?.code
+            if (result.isSuccess || code == "unknown_fingerprint") loadPaths()
+            if (code == "flow_not_found") loadFlowContext()
             onComplete?.invoke(result)
         }
     }
