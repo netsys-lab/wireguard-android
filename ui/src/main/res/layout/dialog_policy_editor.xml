@@ -438,6 +438,16 @@
                     android:textSize="12sp"
                     android:layout_marginBottom="12dp" />
 
+                <CheckBox
+                    android:id="@+id/cb_ordering_random"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Random Shuffle"
+                    android:textColor="@color/scitra_on_surface"
+                    android:textSize="13sp"
+                    app:buttonTint="@color/scitra_primary"
+                    android:layout_marginBottom="10dp" />
+
                 <!-- Empty State -->
                 <TextView
                     android:id="@+id/tv_ordering_empty"
