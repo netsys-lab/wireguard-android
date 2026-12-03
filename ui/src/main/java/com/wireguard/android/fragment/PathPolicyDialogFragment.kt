@@ -240,8 +240,8 @@ class PathPolicyDialogFragment : DialogFragment() {
         val chipTcp = root.findViewById<TextView>(R.id.chip_tcp)
         val chipUdp = root.findViewById<TextView>(R.id.chip_udp)
         val chipBoth = root.findViewById<TextView>(R.id.chip_both)
-        val chips = listOf(chipTcp, chipUdp, chipBoth)
-        val values = listOf("tcp", "udp", "")
+        val chips = listOf(chipTcp, chipUdp, root.findViewById<TextView>(R.id.chip_scmp), chipBoth)
+        val values = listOf("tcp", "udp", "scmp", "")
 
         fun selectChip(index: Int) {
             selectedProtocol = values[index]
@@ -260,8 +260,7 @@ class PathPolicyDialogFragment : DialogFragment() {
             chip.setOnClickListener { selectChip(i) }
         }
 
-        // Default to "Both"
-        selectChip(2)
+        selectChip(values.lastIndex)
     }
 
     // ========== APP FILTER ==========
@@ -940,13 +939,14 @@ class PathPolicyDialogFragment : DialogFragment() {
         val chipTcp = root.findViewById<TextView>(R.id.chip_tcp)
         val chipUdp = root.findViewById<TextView>(R.id.chip_udp)
         val chipBoth = root.findViewById<TextView>(R.id.chip_both)
-        val chips = listOf(chipTcp, chipUdp, chipBoth)
+        val chips = listOf(chipTcp, chipUdp, root.findViewById<TextView>(R.id.chip_scmp), chipBoth)
         val ctx = requireContext()
 
         val index = when (protocol.lowercase()) {
             "tcp" -> 0
             "udp" -> 1
-            else -> 2
+            "scmp" -> 2
+            else -> 3
         }
 
         chips.forEachIndexed { i, chip ->

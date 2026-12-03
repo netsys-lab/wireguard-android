@@ -6,6 +6,7 @@ package com.wireguard.android.fragment
 
 import android.content.Context
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Bundle
 import android.text.InputType
 import android.util.Log
@@ -19,8 +20,10 @@ import android.view.WindowManager
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AlertDialog
 import androidx.core.os.BundleCompat
 import androidx.core.view.MenuProvider
+import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -30,6 +33,7 @@ import com.journeyapps.barcodescanner.ScanOptions
 import com.wireguard.android.Application
 import com.wireguard.android.R
 import com.wireguard.android.backend.Tunnel
+import com.wireguard.android.backend.BootstrapTrust
 import com.wireguard.android.databinding.TunnelEditorFragmentBinding
 import com.wireguard.android.model.ObservableTunnel
 import com.wireguard.android.util.AdminKnobs
@@ -40,7 +44,10 @@ import com.wireguard.android.util.ScionTunnelHelper
 import com.wireguard.android.util.ScitraNotify
 import com.wireguard.android.viewmodel.ConfigProxy
 import com.wireguard.config.Config
+import com.wireguard.config.Interface.TunnelMode
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.json.JSONObject
 
 /**
@@ -50,6 +57,7 @@ class TunnelEditorFragment : BaseFragment(), MenuProvider {
     private var haveShownKeys = false
     private var binding: TunnelEditorFragmentBinding? = null
     private var tunnel: ObservableTunnel? = null
+    private var bootstrapHttpDialog: AlertDialog? = null
 
     private val qrScanLauncher = registerForActivityResult(ScanContract()) { result ->
         val rawContents = result.contents
@@ -183,6 +191,7 @@ class TunnelEditorFragment : BaseFragment(), MenuProvider {
         }
         // Wichtig: bootstrapUrl und pathPolicy NICHT lÃ¶schen!
         refreshPeerBindings()
+        refreshBootstrapHttpStatus()
     }
 
     private fun onConfigLoaded(config: Config) {
@@ -239,7 +248,9 @@ class TunnelEditorFragment : BaseFragment(), MenuProvider {
                 if (!it.isNullOrBlank()) {
                     bootstrapUrlLayout.error = null
                 }
+                refreshBootstrapHttpStatus()
             }
+            bootstrapHttpRevoke.setOnClickListener { confirmBootstrapHttpRevocation() }
         }
         return binding?.root
     }
@@ -267,10 +278,50 @@ class TunnelEditorFragment : BaseFragment(), MenuProvider {
     }
 
     override fun onDestroyView() {
+        bootstrapHttpDialog?.dismiss()
+        bootstrapHttpDialog = null
         activity?.window?.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
         binding = null
         super.onDestroyView()
     }
+
+    override fun onResume() {
+        super.onResume()
+        refreshBootstrapHttpStatus()
+    }
+
+    private fun refreshBootstrapHttpStatus() {
+        val binding = binding ?: return
+        val address = binding.bootstrapUrlText.text.toString().trim()
+        val show = isScionMode && isHttpBootstrap(address)
+        binding.bootstrapHttpControls.isVisible = show
+        if (!show) return
+
+        val allowed = BootstrapTrust.HTTP in BootstrapTrust(requireContext()).exceptions(address)
+        binding.bootstrapHttpStatus.setText(
+            if (allowed) R.string.bootstrap_http_allowed else R.string.bootstrap_http_blocked
+        )
+        binding.bootstrapHttpRevoke.isVisible = allowed
+    }
+
+    private fun confirmBootstrapHttpRevocation() {
+        val binding = binding ?: return
+        val address = binding.bootstrapUrlText.text.toString().trim()
+        if (!isScionMode || !isHttpBootstrap(address) || bootstrapHttpDialog?.isShowing == true) return
+
+        val trust = BootstrapTrust(requireContext())
+        bootstrapHttpDialog = AlertDialog.Builder(requireContext())
+            .setTitle(R.string.bootstrap_revoke_exception)
+            .setMessage(getString(R.string.bootstrap_revoke_details, address))
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(R.string.bootstrap_revoke) { _, _ ->
+                trust.revoke(address, BootstrapTrust.HTTP)
+                refreshBootstrapHttpStatus()
+            }
+            .show()
+    }
+
+    private fun isHttpBootstrap(address: String) = Uri.parse(address).scheme.equals("http", ignoreCase = true)
 
     private fun onFinished() {
         // Hide the keyboard; it rarely goes away on its own.
@@ -327,6 +378,36 @@ class TunnelEditorFragment : BaseFragment(), MenuProvider {
             ScitraNotify.error(binding!!.mainContainer, error)
             return
         }
+        val bootstrapUrl = newConfig.`interface`.bootstrapUrl
+        if (newConfig.`interface`.tunnelMode == TunnelMode.SCION &&
+            isHttpBootstrap(bootstrapUrl)
+        ) {
+            val trust = BootstrapTrust(requireContext())
+            if (BootstrapTrust.HTTP !in trust.exceptions(bootstrapUrl)) {
+                if (bootstrapHttpDialog?.isShowing == true) return
+                bootstrapHttpDialog = AlertDialog.Builder(requireContext())
+                    .setTitle(R.string.bootstrap_http_save_title)
+                    .setMessage(getString(R.string.bootstrap_http_save_message, bootstrapUrl))
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .setPositiveButton(R.string.bootstrap_http_save_confirm) { _, _ ->
+                        viewLifecycleOwner.lifecycleScope.launch {
+                            if (withContext(Dispatchers.IO) { trust.allowHttp(bootstrapUrl) }) {
+                                refreshBootstrapHttpStatus()
+                                saveConfig(newConfig)
+                            } else {
+                                ScitraNotify.error(binding.mainContainer, R.string.bootstrap_http_save_failed)
+                            }
+                        }
+                    }
+                    .show()
+                return
+            }
+        }
+        saveConfig(newConfig)
+    }
+
+    private fun saveConfig(newConfig: Config) {
+        val binding = binding ?: return
         val activity = requireActivity()
         activity.lifecycleScope.launch {
             when {

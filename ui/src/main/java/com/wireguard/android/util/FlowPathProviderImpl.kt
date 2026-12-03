@@ -66,7 +66,8 @@ class FlowPathProviderImpl(private val backend: Backend) : FlowPathProvider {
                     val json = JSONObject(raw)
                     val err = json.optString("error", null)
                     if (err != null) {
-                        Result.failure(BackendException(BackendException.Reason.GO_ACTIVATION_ERROR_CODE, err))
+                        if (err == "empty fingerprint") android.util.Log.e(TAG, "Override was requested without a fingerprint")
+                        Result.failure(FlowOverrideError(err))
                     } else {
                         Result.success(Unit)
                     }

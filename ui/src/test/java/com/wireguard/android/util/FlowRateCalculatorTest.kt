@@ -8,6 +8,19 @@ import org.junit.Test
 class FlowRateCalculatorTest {
 
     @Test
+    fun `interleaved flows have independent Tx and Rx rates`() {
+        val calc = FlowRateCalculator()
+        calc.push(makeFlow(id = 1, txBytes = 100, rxBytes = 400, txPkts = 2, rxPkts = 5), now = 1000)
+        val secondBaseline = calc.push(makeFlow(id = 2, txBytes = 2000, rxBytes = 8000), now = 1000)
+        val rates = calc.push(makeFlow(id = 1, txBytes = 300, rxBytes = 1000, txPkts = 6, rxPkts = 17), now = 3000)
+        assertEquals(0.0, secondBaseline.combinedBitsPerSec, 0.001)
+        assertEquals(800.0, rates.txBitsPerSec, 0.001)
+        assertEquals(2400.0, rates.rxBitsPerSec, 0.001)
+        assertEquals(2.0, rates.txPktsPerSec, 0.001)
+        assertEquals(6.0, rates.rxPktsPerSec, 0.001)
+    }
+
+    @Test
     fun `first sample returns zero rates`() {
         val calc = FlowRateCalculator()
         val flow = makeFlow(id = 1, txBytes = 100, rxBytes = 200, txPkts = 10, rxPkts = 20)

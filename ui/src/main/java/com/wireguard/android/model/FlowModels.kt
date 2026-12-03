@@ -10,6 +10,21 @@ enum class FlowEgressKind {
     SCION,
 }
 
+internal fun flowProtocolName(protocol: Int): String = when (protocol) {
+    1 -> "ICMP"
+    6 -> "TCP"
+    17 -> "UDP"
+    58 -> "ICMPv6"
+    202 -> "SCMP"
+    else -> protocol.toString()
+}
+
+internal fun formatFlowEndpoint(host: String?, port: Int?, protocol: Int): String {
+    if (host == null || port == null) return host.orEmpty()
+    if (protocol == 1 || protocol == 58 || protocol == 202) return "$host · ID $port"
+    return if (':' in host) "[$host]:$port" else "$host:$port"
+}
+
 /**
  * Whether the owning app of a flow is known. Determined in the app process by
  * FlowOwnerTracker (tunnel module) and merged into [FlowDto] by RealFlowRepository.
@@ -64,6 +79,7 @@ data class FlowDto(
     val ownerStatus: FlowOwnerStatus = FlowOwnerStatus.UNSUPPORTED,
     /** Why the owner is unknown (e.g. "no_socket", "SecurityException"), for diagnostics. */
     val ownerReason: String? = null,
+    val trafficClass: Int? = null,
 ) {
     val egressKindEnum: FlowEgressKind get() = egressKind.toFlowEgressKind()
 
@@ -71,7 +87,7 @@ data class FlowDto(
         get() = when {
             egressKindEnum == FlowEgressKind.SCION && !dstIA.isNullOrEmpty() -> dstIA
             egressKindEnum == FlowEgressKind.SCION && scionDstIP != null -> scionDstIP
-            egressKindEnum == FlowEgressKind.IP && remoteIP != null -> formatHostPort(remoteIP, remotePort)
+            egressKindEnum == FlowEgressKind.IP && remoteIP != null -> formatFlowEndpoint(remoteIP, remotePort, protocol)
             egressKindEnum == FlowEgressKind.SCION -> null
             else -> null
         }
@@ -79,14 +95,17 @@ data class FlowDto(
     val displaySecondaryDestination: String?
         get() = when {
             egressKindEnum == FlowEgressKind.SCION && !dstIA.isNullOrEmpty() && scionDstIP != null ->
-                scionDstIP
+                if (protocol == 1 || protocol == 58 || protocol == 202)
+                    formatFlowEndpoint(scionDstIP, remotePort ?: endpointB.port, protocol)
+                else scionDstIP
             else -> null
         }
 
     val isSCION: Boolean get() = egressKindEnum == FlowEgressKind.SCION
+    val canOverridePath: Boolean get() = isSCION && (trafficClass == 1 ||
+            (trafficClass == null && listOf(remoteIP, endpointA.address, endpointB.address)
+                .any { it?.startsWith("fc00:", ignoreCase = true) == true }))
 
-    private fun formatHostPort(host: String, port: Int?): String =
-        if (port != null) "$host:$port" else host
 }
 
 data class SCIONInfoDto(
@@ -123,6 +142,7 @@ fun parseFlowListResponse(json: String): FlowListResponseDto {
                 rxPackets = f.optLong("rxPackets", 0),
                 rxBytes = f.optLong("rxBytes", 0),
                 egressKind = egressKind,
+                trafficClass = if (f.has("trafficClass") && !f.isNull("trafficClass")) f.getInt("trafficClass") else null,
                 srcIA = f.optString("srcIA", null)?.takeIf { it.isNotEmpty() },
                 dstIA = f.optString("dstIA", null)?.takeIf { it.isNotEmpty() },
                 createdAt = f.optString("createdAt", null),

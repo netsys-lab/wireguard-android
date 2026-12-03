@@ -9,6 +9,7 @@ import android.widget.TextView
 import androidx.core.content.ContextCompat
 import com.wireguard.android.R
 import com.wireguard.android.model.FlowEgressKind
+import com.wireguard.android.model.formatFlowEndpoint
 
 object FlowRowBinder {
 
@@ -39,7 +40,9 @@ object FlowRowBinder {
         val isSCION = data.flow.egressKindEnum == FlowEgressKind.SCION
         scionBadge.visibility = if (isSCION) View.VISIBLE else View.GONE
 
-        dstView.text = data.displayDestination ?: formatEndpoint(data.flow.endpointA)
+        val flow = data.flow
+        val endpoint = flow.endpointA
+        dstView.text = data.displayDestination ?: formatFlowEndpoint(endpoint.address, endpoint.port, flow.protocol)
         dstView.setTextColor(ContextCompat.getColor(context, R.color.scitra_on_surface))
 
         if (data.displaySecondary != null) {
@@ -50,10 +53,12 @@ object FlowRowBinder {
             secondaryDstView.visibility = View.GONE
         }
 
-        txView.text = FlowRateFormatter.formatDirectionRate(data.rates.txBitsPerSec, data.rates.txPktsPerSec)
+        txView.text = context.getString(R.string.flow_tx_totals, flow.txPackets, flow.txBytes,
+            FlowRateFormatter.formatDirectionRate(data.rates.txBitsPerSec, data.rates.txPktsPerSec))
         txView.setTextColor(ContextCompat.getColor(context, R.color.scitra_on_surface_variant))
 
-        rxView.text = FlowRateFormatter.formatDirectionRate(data.rates.rxBitsPerSec, data.rates.rxPktsPerSec)
+        rxView.text = context.getString(R.string.flow_rx_totals, flow.rxPackets, flow.rxBytes,
+            FlowRateFormatter.formatDirectionRate(data.rates.rxBitsPerSec, data.rates.rxPktsPerSec))
         rxView.setTextColor(ContextCompat.getColor(context, R.color.scitra_on_surface_variant))
 
         chevron.visibility = if (isSCION) View.VISIBLE else View.INVISIBLE
@@ -87,8 +92,4 @@ object FlowRowBinder {
         }
     }
 
-    private fun formatEndpoint(ep: com.wireguard.android.model.FlowEndpointDto): String {
-        val addr = ep.address
-        return if (addr.contains(":")) "[$addr]:${ep.port}" else "$addr:${ep.port}"
-    }
 }
