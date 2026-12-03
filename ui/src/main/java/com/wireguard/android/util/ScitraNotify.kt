@@ -4,30 +4,37 @@
  */
 package com.wireguard.android.util
 
+import android.app.Activity
 import android.content.Context
+import android.content.ContextWrapper
 import android.content.res.ColorStateList
-import android.graphics.Color
+import android.os.Handler
+import android.os.Looper
 import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
 import android.view.ViewGroup
+import android.view.animation.AccelerateInterpolator
+import android.view.animation.OvershootInterpolator
 import android.widget.FrameLayout
-import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.annotation.StringRes
-import androidx.coordinatorlayout.widget.CoordinatorLayout
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import com.google.android.material.button.MaterialButton
-import com.google.android.material.snackbar.Snackbar
 import com.wireguard.android.R
+import java.lang.ref.WeakReference
+import kotlin.math.abs
 
 /**
- * Modern notification utility for Scitra WireGuard providing customizable,
- * swipeable Bento-card style snackbars matching the app's modern design system.
+ * Sileo-inspired floating pill toast notification engine for Scitra WireGuard.
+ * Attaches directly to the active window content overlay with spring physics,
+ * instant replacement without queue lag, and multi-directional swipe-to-dismiss.
  */
 object ScitraNotify {
 
@@ -38,11 +45,15 @@ object ScitraNotify {
         WARNING
     }
 
-    enum class Duration(val length: Int) {
-        SHORT(Snackbar.LENGTH_SHORT),
-        LONG(Snackbar.LENGTH_LONG),
-        INDEFINITE(Snackbar.LENGTH_INDEFINITE)
+    enum class Duration(val millis: Long) {
+        SHORT(2400L),
+        LONG(3800L),
+        INDEFINITE(-1L)
     }
+
+    private val mainHandler = Handler(Looper.getMainLooper())
+    private var activeToastRef: WeakReference<View>? = null
+    private var activeDismissRunnable: Runnable? = null
 
     fun show(
         view: View,
@@ -52,50 +63,37 @@ object ScitraNotify {
         duration: Duration = Duration.LONG,
         actionText: CharSequence? = null,
         onAction: (() -> Unit)? = null
-    ): Snackbar {
-        val context = view.context
-        val snackbar = Snackbar.make(view, "", duration.length)
-        val snackbarLayout = snackbar.view as Snackbar.SnackbarLayout
+    ) {
+        val host = resolveHostContainer(view) ?: return
+        val context = host.context
 
-        // Strip default Snackbar chrome so only the unified card is visible
-        snackbarLayout.removeAllViews()
-        snackbarLayout.setBackgroundColor(Color.TRANSPARENT)
-        snackbarLayout.background = null
-        snackbarLayout.backgroundTintList = null
-        snackbarLayout.elevation = 0f
-        snackbarLayout.outlineProvider = null
-        snackbarLayout.clipChildren = false
-        snackbarLayout.clipToPadding = false
-        snackbarLayout.setPadding(0, 0, 0, 0)
-
-        // Inflate notification card view
-        val inflater = LayoutInflater.from(context)
-        val bentoView = inflater.inflate(R.layout.scitra_notification_bento, snackbarLayout, false)
-
-        val iconContainer = bentoView.findViewById<View>(R.id.notification_icon_container)
-        val iconView = bentoView.findViewById<ImageView>(R.id.notification_icon)
-        val titleView = bentoView.findViewById<TextView>(R.id.notification_title)
-        val messageView = bentoView.findViewById<TextView>(R.id.notification_message)
-        val btnAction = bentoView.findViewById<MaterialButton>(R.id.btn_action)
-        val btnClose = bentoView.findViewById<ImageButton>(R.id.btn_close)
-
-        // Set message text
-        messageView.text = message
-
-        // Determine title
-        val resolvedTitle = when {
-            title != null -> title
-            type == Type.SUCCESS -> context.getString(R.string.notification_title_success)
-            type == Type.ERROR -> context.getString(R.string.notification_title_error)
-            type == Type.WARNING -> context.getString(R.string.notification_title_warning)
-            else -> context.getString(R.string.notification_title_info)
+        // Cancel any pending dismiss and quickly clear existing toast
+        activeDismissRunnable?.let { mainHandler.removeCallbacks(it) }
+        activeDismissRunnable = null
+        activeToastRef?.get()?.let { existing ->
+            (existing.parent as? ViewGroup)?.removeView(existing)
         }
+        activeToastRef = null
 
-        if (resolvedTitle.isEmpty()) {
+        val inflater = LayoutInflater.from(context)
+        val pillView = inflater.inflate(R.layout.scitra_notification_bento, host, false)
+
+        val iconContainer = pillView.findViewById<View>(R.id.notification_icon_container)
+        val iconView = pillView.findViewById<ImageView>(R.id.notification_icon)
+        val titleView = pillView.findViewById<TextView>(R.id.notification_title)
+        val messageView = pillView.findViewById<TextView>(R.id.notification_message)
+        val btnAction = pillView.findViewById<MaterialButton>(R.id.btn_action)
+
+        // Compact single-line pill unless an explicit title is passed
+        if (title.isNullOrBlank()) {
             titleView.visibility = View.GONE
+            messageView.text = message
+            messageView.setTextColor(ContextCompat.getColor(context, R.color.scitra_notification_title))
         } else {
             titleView.visibility = View.VISIBLE
-            titleView.text = resolvedTitle
+            titleView.text = title
+            messageView.text = message
+            messageView.setTextColor(ContextCompat.getColor(context, R.color.scitra_notification_message))
         }
 
         // Configure semantic type colors and icons
@@ -106,113 +104,196 @@ object ScitraNotify {
             Type.INFO -> ContextCompat.getColor(context, R.color.scitra_primary) to R.drawable.ic_scitra_info
         }
 
-        iconContainer.backgroundTintList = ColorStateList.valueOf(ColorUtils.setAlphaComponent(accentColor, 36))
+        iconContainer.backgroundTintList = ColorStateList.valueOf(ColorUtils.setAlphaComponent(accentColor, 38))
         iconView.setImageResource(iconRes)
         iconView.imageTintList = ColorStateList.valueOf(accentColor)
 
-        // Action button
+        // Optional action button
         if (!actionText.isNullOrBlank() && onAction != null) {
             btnAction.visibility = View.VISIBLE
             btnAction.text = actionText
             btnAction.setTextColor(accentColor)
             btnAction.setOnClickListener {
                 onAction()
-                snackbar.dismiss()
+                dismissView(pillView)
             }
         } else {
             btnAction.visibility = View.GONE
         }
 
-        // Close button
-        btnClose.setOnClickListener {
-            snackbar.dismiss()
+        // Anchor bottom-center above system navigation bar / IME
+        val density = context.resources.displayMetrics.density
+        val baseBottomMargin = (20 * density).toInt()
+        val sideMargin = (20 * density).toInt()
+        val insetBottom = ViewCompat.getRootWindowInsets(host)
+            ?.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime())
+            ?.bottom ?: 0
+
+        val lp = FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.WRAP_CONTENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT,
+            Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
+        ).apply {
+            setMargins(sideMargin, 0, sideMargin, baseBottomMargin + insetBottom)
+        }
+        pillView.layoutParams = lp
+
+        host.addView(pillView)
+        activeToastRef = WeakReference(pillView)
+
+        // Sileo spring entrance
+        pillView.alpha = 0f
+        pillView.scaleX = 0.86f
+        pillView.scaleY = 0.86f
+        pillView.translationY = 24f * density
+        pillView.animate()
+            .alpha(1f)
+            .scaleX(1f)
+            .scaleY(1f)
+            .translationY(0f)
+            .setDuration(340L)
+            .setInterpolator(OvershootInterpolator(1.2f))
+            .start()
+
+        val dismissTask = Runnable { dismissView(pillView) }
+        if (duration.millis > 0L) {
+            activeDismissRunnable = dismissTask
+            mainHandler.postDelayed(dismissTask, duration.millis)
         }
 
-        snackbarLayout.addView(bentoView, 0)
-        snackbar.animationMode = Snackbar.ANIMATION_MODE_SLIDE
-
-        // Anchor the floating pill horizontally centered at the bottom of the screen
-        when (val lp = snackbarLayout.layoutParams) {
-            is CoordinatorLayout.LayoutParams -> {
-                lp.width = ViewGroup.LayoutParams.WRAP_CONTENT
-                lp.gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
-                snackbarLayout.layoutParams = lp
-            }
-            is FrameLayout.LayoutParams -> {
-                lp.width = ViewGroup.LayoutParams.WRAP_CONTENT
-                lp.gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
-                snackbarLayout.layoutParams = lp
-            }
-        }
-
-        // Ensure swipe-to-dismiss even when outside CoordinatorLayout
-        bentoView.post {
-            val lp = snackbarLayout.layoutParams
-            if (lp !is CoordinatorLayout.LayoutParams) {
-                attachFallbackSwipeDismiss(bentoView) {
-                    snackbar.dismiss()
+        attachSileoSwipeDismiss(
+            cardView = pillView,
+            onTouchStart = {
+                mainHandler.removeCallbacks(dismissTask)
+            },
+            onTouchEnd = {
+                if (duration.millis > 0L && activeToastRef?.get() === pillView) {
+                    activeDismissRunnable = dismissTask
+                    mainHandler.postDelayed(dismissTask, duration.millis)
+                }
+            },
+            onDismiss = {
+                mainHandler.removeCallbacks(dismissTask)
+                (pillView.parent as? ViewGroup)?.removeView(pillView)
+                if (activeToastRef?.get() === pillView) {
+                    activeToastRef = null
+                    activeDismissRunnable = null
                 }
             }
-        }
-
-        snackbar.show()
-        return snackbar
+        )
     }
 
-    private fun attachFallbackSwipeDismiss(cardView: View, onDismiss: () -> Unit) {
+    private fun dismissView(pillView: View) {
+        if (activeToastRef?.get() === pillView) {
+            activeToastRef = null
+            activeDismissRunnable = null
+        }
+        if (pillView.parent == null) return
+        val density = pillView.resources.displayMetrics.density
+        pillView.animate().cancel()
+        pillView.animate()
+            .alpha(0f)
+            .scaleX(0.90f)
+            .scaleY(0.90f)
+            .translationY(16f * density)
+            .setDuration(180L)
+            .setInterpolator(AccelerateInterpolator(1.4f))
+            .withEndAction {
+                (pillView.parent as? ViewGroup)?.removeView(pillView)
+            }
+            .start()
+    }
+
+    private fun resolveHostContainer(view: View): ViewGroup? {
+        val root = view.rootView
+        val content = root?.findViewById<ViewGroup>(android.R.id.content)
+        if (content != null) return content
+        return (root as? ViewGroup) ?: (view as? ViewGroup) ?: (view.parent as? ViewGroup)
+    }
+
+    private fun attachSileoSwipeDismiss(
+        cardView: View,
+        onTouchStart: () -> Unit,
+        onTouchEnd: () -> Unit,
+        onDismiss: () -> Unit
+    ) {
         var startX = 0f
         var startY = 0f
-        var isDragging = false
+        var dragMode = 0 // 0 = none, 1 = horizontal, 2 = downward
         val touchSlop = ViewConfiguration.get(cardView.context).scaledTouchSlop
+        val density = cardView.resources.displayMetrics.density
 
         cardView.setOnTouchListener { v, event ->
             when (event.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
                     startX = event.rawX
                     startY = event.rawY
-                    isDragging = false
-                    false
+                    dragMode = 0
+                    onTouchStart()
+                    v.animate().scaleX(0.97f).scaleY(0.97f).setDuration(90L).start()
+                    true
                 }
                 MotionEvent.ACTION_MOVE -> {
                     val dx = event.rawX - startX
                     val dy = event.rawY - startY
-                    if (!isDragging && Math.abs(dx) > touchSlop && Math.abs(dx) > Math.abs(dy)) {
-                        isDragging = true
-                        v.parent?.requestDisallowInterceptTouchEvent(true)
+                    if (dragMode == 0) {
+                        if (abs(dx) > touchSlop && abs(dx) >= abs(dy)) {
+                            dragMode = 1
+                            v.parent?.requestDisallowInterceptTouchEvent(true)
+                        } else if (dy > touchSlop && dy > abs(dx)) {
+                            dragMode = 2
+                            v.parent?.requestDisallowInterceptTouchEvent(true)
+                        }
                     }
-                    if (isDragging) {
-                        v.translationX = dx
-                        val fraction = (Math.abs(dx) / v.width).coerceIn(0f, 1f)
-                        v.alpha = 1f - fraction
-                        true
-                    } else {
-                        false
+                    when (dragMode) {
+                        1 -> {
+                            v.translationX = dx
+                            val fraction = (abs(dx) / (v.width.coerceAtLeast(1) * 0.8f)).coerceIn(0f, 1f)
+                            v.alpha = 1f - fraction
+                        }
+                        2 -> {
+                            val clampedDy = dy.coerceAtLeast(0f)
+                            v.translationY = clampedDy
+                            val fraction = (clampedDy / (80f * density)).coerceIn(0f, 1f)
+                            v.alpha = 1f - fraction
+                        }
                     }
+                    true
                 }
                 MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
-                    if (isDragging) {
-                        isDragging = false
-                        val dx = event.rawX - startX
-                        val threshold = v.width * 0.35f
-                        if (Math.abs(dx) > threshold) {
-                            val targetX = if (dx > 0) v.width.toFloat() * 1.2f else -v.width.toFloat() * 1.2f
-                            v.animate()
-                                .translationX(targetX)
-                                .alpha(0f)
-                                .setDuration(200)
-                                .withEndAction { onDismiss() }
-                                .start()
-                        } else {
-                            v.animate()
-                                .translationX(0f)
-                                .alpha(1f)
-                                .setDuration(200)
-                                .start()
-                        }
-                        true
+                    val dx = event.rawX - startX
+                    val dy = event.rawY - startY
+                    val dismissHoriz = dragMode == 1 && abs(dx) > v.width * 0.28f
+                    val dismissDown = dragMode == 2 && dy > 36f * density
+                    if (dismissHoriz) {
+                        val targetX = if (dx > 0) v.width * 1.2f else -v.width * 1.2f
+                        v.animate()
+                            .translationX(targetX)
+                            .alpha(0f)
+                            .setDuration(160L)
+                            .withEndAction { onDismiss() }
+                            .start()
+                    } else if (dismissDown) {
+                        v.animate()
+                            .translationY(64f * density)
+                            .alpha(0f)
+                            .setDuration(160L)
+                            .withEndAction { onDismiss() }
+                            .start()
                     } else {
-                        false
+                        dragMode = 0
+                        v.animate()
+                            .translationX(0f)
+                            .translationY(0f)
+                            .scaleX(1f)
+                            .scaleY(1f)
+                            .alpha(1f)
+                            .setDuration(240L)
+                            .setInterpolator(OvershootInterpolator(1.2f))
+                            .start()
+                        onTouchEnd()
                     }
+                    true
                 }
                 else -> false
             }
@@ -227,110 +308,110 @@ object ScitraNotify {
         duration: Duration = Duration.LONG,
         actionText: CharSequence? = null,
         onAction: (() -> Unit)? = null
-    ): Snackbar = show(view, view.context.getString(messageRes), type, title, duration, actionText, onAction)
+    ) = show(view, view.context.getString(messageRes), type, title, duration, actionText, onAction)
 
     fun success(
         view: View,
         message: CharSequence,
         title: CharSequence? = null,
         duration: Duration = Duration.LONG
-    ): Snackbar = show(view, message, Type.SUCCESS, title, duration)
+    ) = show(view, message, Type.SUCCESS, title, duration)
 
     fun success(
         view: View,
         @StringRes messageRes: Int,
         title: CharSequence? = null,
         duration: Duration = Duration.LONG
-    ): Snackbar = show(view, view.context.getString(messageRes), Type.SUCCESS, title, duration)
+    ) = show(view, view.context.getString(messageRes), Type.SUCCESS, title, duration)
 
     fun error(
         view: View,
         message: CharSequence,
         title: CharSequence? = null,
         duration: Duration = Duration.LONG
-    ): Snackbar = show(view, message, Type.ERROR, title, duration)
+    ) = show(view, message, Type.ERROR, title, duration)
 
     fun error(
         view: View,
         @StringRes messageRes: Int,
         title: CharSequence? = null,
         duration: Duration = Duration.LONG
-    ): Snackbar = show(view, view.context.getString(messageRes), Type.ERROR, title, duration)
+    ) = show(view, view.context.getString(messageRes), Type.ERROR, title, duration)
 
     fun info(
         view: View,
         message: CharSequence,
         title: CharSequence? = null,
         duration: Duration = Duration.LONG
-    ): Snackbar = show(view, message, Type.INFO, title, duration)
+    ) = show(view, message, Type.INFO, title, duration)
 
     fun info(
         view: View,
         @StringRes messageRes: Int,
         title: CharSequence? = null,
         duration: Duration = Duration.LONG
-    ): Snackbar = show(view, view.context.getString(messageRes), Type.INFO, title, duration)
+    ) = show(view, view.context.getString(messageRes), Type.INFO, title, duration)
 
     fun warning(
         view: View,
         message: CharSequence,
         title: CharSequence? = null,
         duration: Duration = Duration.LONG
-    ): Snackbar = show(view, message, Type.WARNING, title, duration)
+    ) = show(view, message, Type.WARNING, title, duration)
 
     fun warning(
         view: View,
         @StringRes messageRes: Int,
         title: CharSequence? = null,
         duration: Duration = Duration.LONG
-    ): Snackbar = show(view, view.context.getString(messageRes), Type.WARNING, title, duration)
+    ) = show(view, view.context.getString(messageRes), Type.WARNING, title, duration)
 
     // ── Context-accepting overloads ──────────────────────────────────────────
-    // Used when no View is in scope; resolves the root decor view via the
-    // Activity window so the snackbar still anchors correctly.
 
     private fun resolveView(ctx: Context): View? {
         var c: Context? = ctx
-        while (c is android.content.ContextWrapper) {
-            if (c is android.app.Activity) {
+        while (c is ContextWrapper) {
+            if (c is Activity) {
                 return c.window?.decorView?.findViewById(android.R.id.content)
             }
             c = c.baseContext
         }
-        return if (c is android.app.Activity) {
+        return if (c is Activity) {
             c.window?.decorView?.findViewById(android.R.id.content)
         } else {
             null
         }
     }
 
-    fun show(ctx: Context, message: CharSequence, type: Type = Type.INFO, title: CharSequence? = null, duration: Duration = Duration.LONG): Snackbar? =
+    fun show(ctx: Context, message: CharSequence, type: Type = Type.INFO, title: CharSequence? = null, duration: Duration = Duration.LONG) {
         resolveView(ctx)?.let { show(it, message, type, title, duration) }
+    }
 
-    fun show(ctx: Context, @StringRes messageRes: Int, type: Type = Type.INFO, title: CharSequence? = null, duration: Duration = Duration.LONG): Snackbar? =
+    fun show(ctx: Context, @StringRes messageRes: Int, type: Type = Type.INFO, title: CharSequence? = null, duration: Duration = Duration.LONG) {
         resolveView(ctx)?.let { show(it, ctx.getString(messageRes), type, title, duration) }
+    }
 
-    fun info(ctx: Context, message: CharSequence, title: CharSequence? = null, duration: Duration = Duration.LONG): Snackbar? =
+    fun info(ctx: Context, message: CharSequence, title: CharSequence? = null, duration: Duration = Duration.LONG) =
         show(ctx, message, Type.INFO, title, duration)
 
-    fun info(ctx: Context, @StringRes messageRes: Int, title: CharSequence? = null, duration: Duration = Duration.LONG): Snackbar? =
+    fun info(ctx: Context, @StringRes messageRes: Int, title: CharSequence? = null, duration: Duration = Duration.LONG) =
         show(ctx, messageRes, Type.INFO, title, duration)
 
-    fun success(ctx: Context, message: CharSequence, title: CharSequence? = null, duration: Duration = Duration.LONG): Snackbar? =
+    fun success(ctx: Context, message: CharSequence, title: CharSequence? = null, duration: Duration = Duration.LONG) =
         show(ctx, message, Type.SUCCESS, title, duration)
 
-    fun success(ctx: Context, @StringRes messageRes: Int, title: CharSequence? = null, duration: Duration = Duration.LONG): Snackbar? =
+    fun success(ctx: Context, @StringRes messageRes: Int, title: CharSequence? = null, duration: Duration = Duration.LONG) =
         show(ctx, messageRes, Type.SUCCESS, title, duration)
 
-    fun error(ctx: Context, message: CharSequence, title: CharSequence? = null, duration: Duration = Duration.LONG): Snackbar? =
+    fun error(ctx: Context, message: CharSequence, title: CharSequence? = null, duration: Duration = Duration.LONG) =
         show(ctx, message, Type.ERROR, title, duration)
 
-    fun error(ctx: Context, @StringRes messageRes: Int, title: CharSequence? = null, duration: Duration = Duration.LONG): Snackbar? =
+    fun error(ctx: Context, @StringRes messageRes: Int, title: CharSequence? = null, duration: Duration = Duration.LONG) =
         show(ctx, messageRes, Type.ERROR, title, duration)
 
-    fun warning(ctx: Context, message: CharSequence, title: CharSequence? = null, duration: Duration = Duration.LONG): Snackbar? =
+    fun warning(ctx: Context, message: CharSequence, title: CharSequence? = null, duration: Duration = Duration.LONG) =
         show(ctx, message, Type.WARNING, title, duration)
 
-    fun warning(ctx: Context, @StringRes messageRes: Int, title: CharSequence? = null, duration: Duration = Duration.LONG): Snackbar? =
+    fun warning(ctx: Context, @StringRes messageRes: Int, title: CharSequence? = null, duration: Duration = Duration.LONG) =
         show(ctx, messageRes, Type.WARNING, title, duration)
 }

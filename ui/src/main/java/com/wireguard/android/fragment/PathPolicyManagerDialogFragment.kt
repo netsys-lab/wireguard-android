@@ -1,5 +1,5 @@
-/*
- * Copyright © 2026 SCIONtra / WireGuard Project
+﻿/*
+ * Copyright Â© 2026 SCIONtra / WireGuard Project
  * SPDX-License-Identifier: Apache-2.0
  */
 package com.wireguard.android.fragment
@@ -719,3 +719,6 @@ class PathPolicyManagerDialogFragment : DialogFragment() {
         }
     }
 }
+
+
+

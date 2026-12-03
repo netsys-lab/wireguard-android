@@ -1,5 +1,5 @@
-/*
- * Copyright © 2017-2025 WireGuard LLC. All Rights Reserved.
+﻿/*
+ * Copyright Â© 2017-2025 WireGuard LLC. All Rights Reserved.
  * SPDX-License-Identifier: Apache-2.0
  */
 package com.wireguard.android.fragment
@@ -181,7 +181,7 @@ class TunnelEditorFragment : BaseFragment(), MenuProvider {
             binding.bootstrapUrlLayout.visibility = View.GONE
             binding.pathPolicyCard.visibility = View.GONE
         }
-        // Wichtig: bootstrapUrl und pathPolicy NICHT löschen!
+        // Wichtig: bootstrapUrl und pathPolicy NICHT lÃ¶schen!
         refreshPeerBindings()
     }
 
@@ -305,7 +305,7 @@ class TunnelEditorFragment : BaseFragment(), MenuProvider {
                 binding.bootstrapUrlLayout.error = null
             }
 
-            // PathPolicy-JSON vom Dialog übernehmen (SCION-Modus)
+            // PathPolicy-JSON vom Dialog Ã¼bernehmen (SCION-Modus)
             binding.config?.`interface`?.pathPolicy = pathPolicyJson
             // Ensure all peers contain fc00::/8 in SCION mode before resolving
             binding.config?.peers?.forEach { peer ->
@@ -443,7 +443,7 @@ class TunnelEditorFragment : BaseFragment(), MenuProvider {
                     val appNote = if (appMatchers > 0) " ($appMatchers app-specific)" else ""
                     summaryLines.add("Matchers: ${config.matchers.size}$appNote")
                 } else {
-                    summaryLines.add("Matchers: None (All traffic → Default policy)")
+                    summaryLines.add("Matchers: None (All traffic â†’ Default policy)")
                 }
 
                 config.legacyApps?.takeIf { it.packages.isNotEmpty() }?.let { apps ->
@@ -649,3 +649,5 @@ class TunnelEditorFragment : BaseFragment(), MenuProvider {
         }
     }
 }
+
+
