@@ -90,7 +90,14 @@ object FlowPathUiMapper {
     }
 
     fun toPreview(domain: FlowPathDomain, badges: List<PathBadge>): PathPreviewUiModel {
-        val compactRoute = deriveCompactRoute(domain.interfaces, domain.display)
+        val uniqueAsGroups = groupInterfacesByAs(domain.interfaces)
+        val compactRoute = deriveCompactRoute(uniqueAsGroups, domain.display)
+        val uniqueLinks = if (uniqueAsGroups.size > 1) uniqueAsGroups.size - 1 else domain.interAsLinks
+        val intermediateAsCount = if (uniqueAsGroups.isNotEmpty()) {
+            (uniqueAsGroups.size - 2).coerceAtLeast(0)
+        } else {
+            (uniqueLinks - 1).coerceAtLeast(0)
+        }
         val totalLatencyMs = domain.totalLatencyMicros?.let { it / 1000 }
         val bottleneckBps = domain.bottleneckBandwidthKbps?.let { it * 1000 }
         val expirySecs = domain.expiry?.let { expiry ->
@@ -105,11 +112,12 @@ object FlowPathUiMapper {
             compactRoute = compactRoute,
             totalLatencyMs = totalLatencyMs,
             bottleneckBandwidthBps = bottleneckBps,
-            interAsLinks = domain.interAsLinks,
+            interAsLinks = uniqueLinks,
             mtu = domain.mtu ?: 0,
             expirySeconds = expirySecs,
             isCurrent = false,
             isIntraAs = domain.isIntraAs,
+            intermediateAsCount = intermediateAsCount,
         )
     }
 
@@ -132,25 +140,29 @@ object FlowPathUiMapper {
         } ?: emptyList()
         val geoSummary = if (geoParts.isEmpty()) "" else geoParts.joinToString(" → ")
 
-        val hops = domain.interfaces.mapIndexed { index, isa ->
-            val latencyAtHop = domain.latencyMicros?.getOrNull(index)?.let { it / 1000.0 }
-            val bwAtHop = domain.bandwidthKbps?.getOrNull(index)?.let { it * 1000 }
-            val geoAtHop = domain.geo?.getOrNull(index)
-            val linkTypeAtHop = domain.linkType?.getOrNull(index)
-            val internalHopsAtHop = domain.internalHops?.getOrNull(index)
-            val notes = domain.notes?.getOrNull(index)
+        val uniqueAsGroups = groupInterfacesByAs(domain.interfaces)
+        val hops = uniqueAsGroups.mapIndexed { groupIndex, group ->
+            val latencyAtHop = group.indices.firstNotNullOfOrNull { domain.latencyMicros?.getOrNull(it) }?.let { it / 1000.0 }
+            val bwAtHop = group.indices.firstNotNullOfOrNull { domain.bandwidthKbps?.getOrNull(it) }?.let { it * 1000 }
+            val geoAtHop = group.indices.firstNotNullOfOrNull { domain.geo?.getOrNull(it) }
+            val linkTypeAtHop = group.indices.firstNotNullOfOrNull { domain.linkType?.getOrNull(it) }
+            val internalHopsAtHop = group.indices.firstNotNullOfOrNull { domain.internalHops?.getOrNull(it) }
+            val notes = group.indices.firstNotNullOfOrNull { domain.notes?.getOrNull(it) }
 
             val role = when {
-                index == 0 -> "Local AS"
-                index == domain.interfaces.size - 1 -> "Destination AS"
+                groupIndex == 0 -> "Local AS"
+                groupIndex == uniqueAsGroups.size - 1 -> "Destination AS"
                 else -> "Transit"
             }
 
+            val ingressIfId = if (groupIndex > 0) group.ifIds.firstOrNull() else null
+            val egressIfId = if (groupIndex < uniqueAsGroups.size - 1) group.ifIds.lastOrNull() else null
+
             HopDetailUiModel(
-                hopNumber = index + 1,
-                isa = isa,
-                ingressInterface = if (index > 0) index * 10 else null,
-                egressInterface = if (index < domain.interfaces.size - 1) (index + 1) * 10 else null,
+                hopNumber = groupIndex + 1,
+                isa = group.asId,
+                ingressInterface = ingressIfId,
+                egressInterface = egressIfId,
                 latencyMs = latencyAtHop,
                 bandwidthBps = bwAtHop,
                 internalHops = internalHopsAtHop,
@@ -168,14 +180,21 @@ object FlowPathUiMapper {
             it.latitude != null && it.latitude != 0.0 && it.longitude != null && it.longitude != 0.0
         } ?: emptyList()
 
+        val uniqueLinks = if (uniqueAsGroups.size > 1) uniqueAsGroups.size - 1 else domain.interAsLinks
+        val fullRoute = if (uniqueAsGroups.isNotEmpty()) {
+            uniqueAsGroups.joinToString(" → ") { it.asId }
+        } else {
+            domain.display ?: domain.fingerprint
+        }
+
         return PathDetailsUiModel(
             fingerprint = domain.fingerprint,
             badges = badges,
-            fullRoute = domain.display ?: domain.fingerprint,
+            fullRoute = fullRoute,
             selectionSource = source,
             latencyMs = totalLatencyMs,
             bandwidthBps = bottleneckBps,
-            interAsLinks = domain.interAsLinks,
+            interAsLinks = uniqueLinks,
             mtu = domain.mtu ?: 0,
             expirySeconds = expirySecs,
             geoSummary = geoSummary,
@@ -184,18 +203,52 @@ object FlowPathUiMapper {
         )
     }
 
+    private data class AsHopGroup(
+        val asId: String,
+        val ifIds: List<Int?>,
+        val indices: List<Int>,
+    )
+
+    private fun groupInterfacesByAs(interfaces: List<String>): List<AsHopGroup> {
+        if (interfaces.isEmpty()) return emptyList()
+        val result = mutableListOf<AsHopGroup>()
+        var currentAs: String? = null
+        var currentIfIds = mutableListOf<Int?>()
+        var currentIndices = mutableListOf<Int>()
+
+        interfaces.forEachIndexed { index, raw ->
+            val asId = raw.substringBefore('#').trim()
+            val ifId = if (raw.contains('#')) raw.substringAfter('#').trim().toIntOrNull() else null
+            if (asId == currentAs) {
+                currentIfIds.add(ifId)
+                currentIndices.add(index)
+            } else {
+                if (currentAs != null) {
+                    result.add(AsHopGroup(currentAs!!, currentIfIds, currentIndices))
+                }
+                currentAs = asId
+                currentIfIds = mutableListOf(ifId)
+                currentIndices = mutableListOf(index)
+            }
+        }
+        if (currentAs != null) {
+            result.add(AsHopGroup(currentAs!!, currentIfIds, currentIndices))
+        }
+        return result
+    }
+
     private fun overrideBadge(fingerprint: String, state: FlowPathState): List<PathBadge> {
         if (state.overrideFingerprint != fingerprint) return emptyList()
         if (state.overrideState == OverrideState.ACTIVE) return listOf(PathBadge.OVERRIDE)
         return emptyList()
     }
 
-    private fun deriveCompactRoute(interfaces: List<String>, display: String?): String {
-        if (interfaces.isEmpty()) return display ?: ""
-        if (interfaces.size <= 3) return display ?: interfaces.joinToString(" → ")
-        val source = interfaces.first()
-        val dest = interfaces.last()
-        val intermediateCount = interfaces.size - 2
+    private fun deriveCompactRoute(uniqueAsGroups: List<AsHopGroup>, display: String?): String {
+        if (uniqueAsGroups.isEmpty()) return display ?: ""
+        if (uniqueAsGroups.size <= 3) return uniqueAsGroups.joinToString(" → ") { it.asId }
+        val source = uniqueAsGroups.first().asId
+        val dest = uniqueAsGroups.last().asId
+        val intermediateCount = uniqueAsGroups.size - 2
         return "$source → $intermediateCount intermediate ASes → $dest"
     }
 

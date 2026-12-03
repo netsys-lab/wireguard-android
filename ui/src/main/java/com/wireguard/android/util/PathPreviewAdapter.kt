@@ -77,12 +77,12 @@ class PathPreviewAdapter(
             routeView.text = model.compactRoute
 
             // Route visual
-            if (model.interAsLinks > 1 && !model.isIntraAs) {
+            if (model.intermediateAsCount > 0 && !model.isIntraAs) {
                 routeVisual.visibility = View.VISIBLE
                 midLabel.text = context.resources.getQuantityString(
                     R.plurals.n_intermediate_ases,
-                    model.interAsLinks - 1,
-                    model.interAsLinks - 1,
+                    model.intermediateAsCount,
+                    model.intermediateAsCount,
                 )
             } else if (model.isIntraAs) {
                 routeVisual.visibility = View.VISIBLE

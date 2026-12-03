@@ -9,7 +9,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
-import android.widget.Toast
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import com.wireguard.android.R
@@ -19,6 +18,7 @@ import com.wireguard.android.model.PathBadge
 import com.wireguard.android.model.PathDetailsUiModel
 import com.wireguard.android.model.ObservableTunnel
 import kotlinx.coroutines.launch
+import com.wireguard.android.util.ScitraNotify
 
 class PathDetailsFragment : BaseFragment() {
 
@@ -42,12 +42,52 @@ class PathDetailsFragment : BaseFragment() {
         }
 
         val vm = ViewModelProvider(requireActivity())[FlowPathViewModel::class.java]
+        val overrideBtn = view.findViewById<TextView>(R.id.btn_use_this_path)
+        overrideBtn.setOnClickListener {
+            val fp = fingerprint ?: return@setOnClickListener
+            overrideBtn.isEnabled = false
+            vm.applyOverride(fp) { result ->
+                if (result.isSuccess) {
+                    activity?.let { act ->
+                        ScitraNotify.success(
+                            act.findViewById(android.R.id.content),
+                            getString(R.string.override_path_applied),
+                        )
+                        act.onBackPressedDispatcher.onBackPressed()
+                    }
+                } else {
+                    overrideBtn.isEnabled = true
+                    context?.let { ctx ->
+                        ScitraNotify.error(
+                            ctx,
+                            ctx.getString(R.string.override_path) + " failed: " + result.exceptionOrNull()?.message,
+                        )
+                    }
+                }
+            }
+        }
+
         lifecycleScope.launch {
             vm.selectPathDetails(fingerprint!!)
             vm.selectedPathDetails.collect { details ->
                 if (details != null) {
                     pathDetails = details
                     render(details)
+                }
+            }
+        }
+
+        lifecycleScope.launch {
+            vm.pathSection.collect { section ->
+                if (section is com.wireguard.android.model.PathSectionState.Ready) {
+                    val isActiveOverride =
+                        section.overrideState == com.wireguard.android.model.OverrideState.ACTIVE &&
+                            section.overrideFingerprint == fingerprint
+                    overrideBtn.isEnabled = !isActiveOverride
+                    overrideBtn.alpha = if (isActiveOverride) 0.5f else 1.0f
+                    overrideBtn.text = getString(
+                        if (isActiveOverride) R.string.per_flow_override_active else R.string.use_this_path
+                    )
                 }
             }
         }
@@ -131,7 +171,7 @@ class PathDetailsFragment : BaseFragment() {
             metaParts.add("egress interface ${hop.egressInterface}")
         }
         if (hop.ingressInterface != null && hop.egressInterface != null && hop.hopNumber > 1) {
-            metaParts.add("ingress ${hop.ingressInterface} · egress ${hop.egressInterface}")
+            metaParts.add("ingress ${hop.ingressInterface} Â· egress ${hop.egressInterface}")
         }
         if (hop.ingressInterface != null && hop.hopNumber == pathDetails?.hops?.size) {
             metaParts.add("ingress interface ${hop.ingressInterface}")
@@ -139,7 +179,7 @@ class PathDetailsFragment : BaseFragment() {
         if (hop.internalHops != null) {
             metaParts.add("${hop.internalHops} internal hops")
         }
-        node.findViewById<TextView>(R.id.arn_meta).text = metaParts.joinToString(" · ")
+        node.findViewById<TextView>(R.id.arn_meta).text = metaParts.joinToString(" Â· ")
         node.findViewById<TextView>(R.id.arn_role).text = when (hop.role) {
             "Local AS" -> "Local AS"
             "Destination AS" -> "Destination AS"
@@ -171,7 +211,7 @@ class PathDetailsFragment : BaseFragment() {
             role == "Destination AS" && hop.ingressInterface != null ->
                 hopItems.add("Ingress interface" to hop.ingressInterface.toString())
             role == "Transit" && hop.ingressInterface != null && hop.egressInterface != null ->
-                hopItems.add("Ingress / egress" to "${hop.ingressInterface} → ${hop.egressInterface}")
+                hopItems.add("Ingress / egress" to "${hop.ingressInterface} â†’ ${hop.egressInterface}")
         }
 
         if (hop.latencyMs != null) hopItems.add("Advertised latency" to "${hop.latencyMs} ms")
@@ -229,7 +269,7 @@ class PathDetailsFragment : BaseFragment() {
         val clipboard = requireContext().getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
         val clip = ClipData.newPlainText("path_fingerprint", text)
         clipboard.setPrimaryClip(clip)
-        Toast.makeText(requireContext(), getString(R.string.copied_to_clipboard, "Fingerprint"), Toast.LENGTH_SHORT).show()
+        ScitraNotify.info(requireActivity().findViewById(android.R.id.content), getString(R.string.copied_to_clipboard, "Fingerprint"))
     }
 
     override fun onSelectedTunnelChanged(oldTunnel: ObservableTunnel?, newTunnel: ObservableTunnel?) {}
@@ -246,3 +286,6 @@ class PathDetailsFragment : BaseFragment() {
         }
     }
 }
+
+
+
