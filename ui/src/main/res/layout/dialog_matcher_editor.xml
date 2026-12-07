@@ -336,29 +336,68 @@
                         android:focusable="true" />
                 </LinearLayout>
 
-                <!-- Destination Address -->
+                <!-- Destination ISD-AS -->
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Destination SCION Address"
+                    android:text="Destination ISD-AS"
                     android:textColor="@color/scitra_on_surface"
                     android:textSize="13sp"
                     android:textStyle="bold"
-                    android:layout_marginBottom="2dp" />
+                    android:layout_marginBottom="4dp" />
 
+                <EditText
+                    android:id="@+id/et_dest_isd_as"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:hint="any, e.g. 1-64514"
+                    android:background="@drawable/scitra_dashed_item_bg"
+                    android:paddingHorizontal="14dp"
+                    android:textColor="@color/scitra_on_surface"
+                    android:textColorHint="@color/scitra_on_surface_variant"
+                    android:textSize="14sp"
+                    android:singleLine="true"
+                    android:layout_marginBottom="12dp" />
+
+                <!-- Destination IP -->
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Format: [ISD-ASN,IP]:Port (optional, wildcards from right)"
-                    android:textColor="@color/scitra_on_surface_variant"
-                    android:textSize="11sp"
-                    android:layout_marginBottom="6dp" />
+                    android:text="Destination IP"
+                    android:textColor="@color/scitra_on_surface"
+                    android:textSize="13sp"
+                    android:textStyle="bold"
+                    android:layout_marginBottom="4dp" />
 
                 <EditText
-                    android:id="@+id/et_destination"
+                    android:id="@+id/et_dest_ip"
                     android:layout_width="match_parent"
                     android:layout_height="48dp"
-                    android:hint="e.g. [1-ff00:0:1,10.0.0.1]:443"
+                    android:hint="any"
+                    android:background="@drawable/scitra_dashed_item_bg"
+                    android:paddingHorizontal="14dp"
+                    android:textColor="@color/scitra_on_surface"
+                    android:textColorHint="@color/scitra_on_surface_variant"
+                    android:textSize="14sp"
+                    android:singleLine="true"
+                    android:layout_marginBottom="12dp" />
+
+                <!-- Destination Port -->
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Destination Port"
+                    android:textColor="@color/scitra_on_surface"
+                    android:textSize="13sp"
+                    android:textStyle="bold"
+                    android:layout_marginBottom="4dp" />
+
+                <EditText
+                    android:id="@+id/et_dest_port"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:hint="any"
+                    android:inputType="number"
                     android:background="@drawable/scitra_dashed_item_bg"
                     android:paddingHorizontal="14dp"
                     android:textColor="@color/scitra_on_surface"

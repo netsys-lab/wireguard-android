@@ -296,9 +296,9 @@ class PathPolicyManagerDialogFragment : DialogFragment() {
 
             if (defaultEntry.requirements.hasConstraints) {
                 val reqs = mutableListOf<String>()
-                defaultEntry.requirements.minMtu?.let { reqs.add("MTU â‰¥ $it") }
-                defaultEntry.requirements.maxMetaLat?.let { reqs.add("Lat â‰¤ ${it}ms") }
-                defaultEntry.requirements.minMetaBw?.let { reqs.add("BW â‰¥ $it kbps") }
+                defaultEntry.requirements.minMtu?.let { reqs.add("MTU $it") }
+                defaultEntry.requirements.maxMetaLat?.let { reqs.add("Lat ${it}ms") }
+                defaultEntry.requirements.minMetaBw?.let { reqs.add("BW $it kbps") }
                 parts.add(reqs.joinToString(", "))
             }
 

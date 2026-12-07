@@ -342,4 +342,31 @@ class PathPolicyParserTest {
         assertTrue(issues.any { it.contains("Cannot extend itself") })
         assertTrue(issues.any { it.contains("Failover targets unknown policy 'unknown_failover'") })
     }
+
+    @Test
+    fun `buildDestination treats empty fields as wildcards`() {
+        assertNull(PathPolicyParser.buildDestination("", "", ""))
+        assertNull(PathPolicyParser.buildDestination("0-0", "0", "0"))
+        assertEquals("1-64514", PathPolicyParser.buildDestination("1-64514", "", ""))
+        assertEquals("[0-0,10.0.0.1]:0", PathPolicyParser.buildDestination("", "10.0.0.1", ""))
+        assertEquals("[0-0,0]:443", PathPolicyParser.buildDestination("", "", "443"))
+        assertEquals("[1-64514,0]:443", PathPolicyParser.buildDestination("1-64514", "", "443"))
+        assertEquals("[1-64514,10.0.0.1]:0", PathPolicyParser.buildDestination("1-64514", "10.0.0.1", ""))
+        assertEquals("[1-ff00:0:1,10.0.0.1]:443", PathPolicyParser.buildDestination("1-ff00:0:1", "10.0.0.1", "443"))
+        assertEquals("[0-0,2001:db8::1]:8443", PathPolicyParser.buildDestination("", "2001:db8::1", "8443"))
+    }
+
+    @Test
+    fun `parseDestination splits components and displays wildcards as empty`() {
+        assertEquals(PathPolicyParser.DestinationParts("", "", ""), PathPolicyParser.parseDestination(null))
+        assertEquals(PathPolicyParser.DestinationParts("", "", ""), PathPolicyParser.parseDestination(""))
+        assertEquals(PathPolicyParser.DestinationParts("", "", ""), PathPolicyParser.parseDestination("[0-0,0]:0"))
+        assertEquals(PathPolicyParser.DestinationParts("", "", ""), PathPolicyParser.parseDestination("0-0"))
+        assertEquals(PathPolicyParser.DestinationParts("2-ff00:0:110", "", ""), PathPolicyParser.parseDestination("2-ff00:0:110"))
+        assertEquals(PathPolicyParser.DestinationParts("", "10.0.0.1", ""), PathPolicyParser.parseDestination("[0-0,10.0.0.1]:0"))
+        assertEquals(PathPolicyParser.DestinationParts("", "10.0.0.1", ""), PathPolicyParser.parseDestination("0-0,10.0.0.1"))
+        assertEquals(PathPolicyParser.DestinationParts("", "", "443"), PathPolicyParser.parseDestination("[0-0,0]:443"))
+        assertEquals(PathPolicyParser.DestinationParts("1-ff00:0:1", "10.0.0.1", "443"), PathPolicyParser.parseDestination("[1-ff00:0:1,10.0.0.1]:443"))
+        assertEquals(PathPolicyParser.DestinationParts("1-ff00:0:1", "2001:db8::1", "8443"), PathPolicyParser.parseDestination("[1-ff00:0:1,2001:db8::1]:8443"))
+    }
 }

@@ -214,6 +214,83 @@ object PathPolicyParser {
         }
     }
 
+    data class DestinationParts(
+        val isdAs: String = "",
+        val ip: String = "",
+        val port: String = "",
+    )
+
+    /**
+     * Builds a SCION destination address string from separate ISD-AS, IP, and Port inputs.
+     * Empty or wildcard inputs (`0-0` for ISD-AS, `0` for IP/Port) are treated as wildcards.
+     * Returns null when all three components are empty/wildcard.
+     */
+    fun buildDestination(isdAs: String?, ip: String?, port: String?): String? {
+        val cleanIsdAs = isdAs?.trim().orEmpty().let { if (it == "0-0" || it == "0") "" else it }
+        val cleanIp = ip?.trim().orEmpty().let { if (it == "0") "" else it }
+        val cleanPort = port?.trim().orEmpty().let { if (it == "0") "" else it }
+
+        if (cleanIsdAs.isEmpty() && cleanIp.isEmpty() && cleanPort.isEmpty()) {
+            return null
+        }
+
+        if (cleanIp.isEmpty() && cleanPort.isEmpty()) {
+            return cleanIsdAs
+        }
+
+        val effectiveIsdAs = cleanIsdAs.ifEmpty { "0-0" }
+        val effectiveIp = cleanIp.ifEmpty { "0" }
+        val effectivePort = cleanPort.ifEmpty { "0" }
+        return "[$effectiveIsdAs,$effectiveIp]:$effectivePort"
+    }
+
+    /**
+     * Splits a SCION destination address string into ISD-AS, IP, and Port components,
+     * normalizing wildcard values (`0-0` or `0`) to empty strings.
+     */
+    fun parseDestination(destination: String?): DestinationParts {
+        val raw = destination?.trim().orEmpty()
+        if (raw.isEmpty()) return DestinationParts()
+
+        var iaPart = ""
+        var ipPart = ""
+        var portPart = ""
+
+        if (raw.startsWith("[")) {
+            val closeIdx = raw.lastIndexOf(']')
+            if (closeIdx > 0) {
+                val inner = raw.substring(1, closeIdx).trim()
+                val rest = raw.substring(closeIdx + 1).trim()
+                if (rest.startsWith(":")) {
+                    portPart = rest.substring(1).trim()
+                }
+                val commaIdx = inner.indexOf(',')
+                if (commaIdx >= 0) {
+                    iaPart = inner.substring(0, commaIdx).trim()
+                    ipPart = inner.substring(commaIdx + 1).trim()
+                } else {
+                    iaPart = inner
+                }
+            } else {
+                iaPart = raw
+            }
+        } else {
+            val commaIdx = raw.indexOf(',')
+            if (commaIdx >= 0) {
+                iaPart = raw.substring(0, commaIdx).trim()
+                ipPart = raw.substring(commaIdx + 1).trim()
+            } else {
+                iaPart = raw
+            }
+        }
+
+        return DestinationParts(
+            isdAs = if (iaPart == "0-0" || iaPart == "0") "" else iaPart,
+            ip = if (ipPart == "0") "" else ipPart,
+            port = if (portPart == "0") "" else portPart,
+        )
+    }
+
     /**
      * Parses a single ScitraMatcher from a JSONObject.
      */

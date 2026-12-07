@@ -1,4 +1,4 @@
-﻿/*
+/*
  * Copyright Â© 2026 SCIONtra / WireGuard Project
  * SPDX-License-Identifier: Apache-2.0
  */
@@ -21,6 +21,7 @@ import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.setFragmentResult
 import com.wireguard.android.R
 import com.wireguard.android.model.ScitraMatcher
+import com.wireguard.android.util.PathPolicyParser
 import com.wireguard.android.widget.ScitraDropdownAdapter
 import org.json.JSONObject
 import com.wireguard.android.util.ScitraNotify
@@ -41,7 +42,9 @@ class MatcherEditorDialogFragment : DialogFragment() {
     private lateinit var chipProtoUdp: TextView
     private lateinit var chipProtoScmp: TextView
 
-    private lateinit var etDestination: EditText
+    private lateinit var etDestIsdAs: EditText
+    private lateinit var etDestIp: EditText
+    private lateinit var etDestPort: EditText
     private lateinit var etSource: EditText
     private lateinit var etTrafficClass: EditText
     private lateinit var btnSaveMatcher: View
@@ -84,7 +87,9 @@ class MatcherEditorDialogFragment : DialogFragment() {
         chipProtoUdp = root.findViewById(R.id.chip_proto_udp)
         chipProtoScmp = root.findViewById(R.id.chip_proto_scmp)
 
-        etDestination = root.findViewById(R.id.et_destination)
+        etDestIsdAs = root.findViewById(R.id.et_dest_isd_as)
+        etDestIp = root.findViewById(R.id.et_dest_ip)
+        etDestPort = root.findViewById(R.id.et_dest_port)
         etSource = root.findViewById(R.id.et_source)
         etTrafficClass = root.findViewById(R.id.et_traffic_class)
         btnSaveMatcher = root.findViewById(R.id.btn_save_matcher)
@@ -267,7 +272,12 @@ class MatcherEditorDialogFragment : DialogFragment() {
             if (src.isNotEmpty()) etSource.setText(src)
 
             val dest = obj.optString("destination", "")
-            if (dest.isNotEmpty()) etDestination.setText(dest)
+            if (dest.isNotEmpty()) {
+                val parts = PathPolicyParser.parseDestination(dest)
+                if (parts.isdAs.isNotEmpty()) etDestIsdAs.setText(parts.isdAs)
+                if (parts.ip.isNotEmpty()) etDestIp.setText(parts.ip)
+                if (parts.port.isNotEmpty()) etDestPort.setText(parts.port)
+            }
 
             if (obj.has("traffic_class")) {
                 etTrafficClass.setText(obj.getInt("traffic_class").toString())
@@ -309,8 +319,20 @@ class MatcherEditorDialogFragment : DialogFragment() {
             return
         }
 
+        val destIsdAs = etDestIsdAs.text.toString().trim()
+        val destIp = etDestIp.text.toString().trim()
+        val destPortStr = etDestPort.text.toString().trim()
+        if (destPortStr.isNotEmpty()) {
+            val portNum = destPortStr.toIntOrNull()
+            if (portNum == null || portNum !in 0..65535) {
+                etDestPort.error = "Destination port must be between 0 and 65535"
+                etDestPort.requestFocus()
+                return
+            }
+        }
+
         val source = etSource.text.toString().trim().takeIf { it.isNotEmpty() }
-        val dest = etDestination.text.toString().trim().takeIf { it.isNotEmpty() }
+        val dest = PathPolicyParser.buildDestination(destIsdAs, destIp, destPortStr)
         val proto = selectedProtocol.lowercase().takeIf { it.isNotEmpty() }
 
         val matcher = ScitraMatcher(
