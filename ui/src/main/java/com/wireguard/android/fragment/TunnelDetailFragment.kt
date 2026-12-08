@@ -14,7 +14,9 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentTransaction
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import com.wireguard.android.Application
 import com.wireguard.android.R
 import com.wireguard.android.backend.GoBackend
@@ -54,7 +56,6 @@ import java.util.Locale
 class TunnelDetailFragment : BaseFragment() {
     private var binding: TunnelDetailFragmentBinding? = null
     private var lastState = Tunnel.State.TOGGLE
-    private var timerActive = true
 
     // Simple connection timer
     private var connectedSinceMillis: Long = 0L
@@ -151,6 +152,18 @@ class TunnelDetailFragment : BaseFragment() {
         binding.btnManagePolicies.setOnClickListener { openPolicyManager() }
         binding.cardPolicyOverview.setOnClickListener { openPolicyManager() }
         updateScionFlowsVisibility(binding)
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                while (true) {
+                    updateStats()
+                    updateTimer()
+                    updateSCIONInfo()
+                    updateFlows()
+                    delay(1000)
+                }
+            }
+        }
     }
 
     override fun onDestroyView() {
@@ -161,16 +174,6 @@ class TunnelDetailFragment : BaseFragment() {
     override fun onResume() {
         super.onResume()
         updateMockToggle()
-        timerActive = true
-        lifecycleScope.launch {
-            while (timerActive) {
-                updateStats()
-                updateTimer()
-                updateSCIONInfo()
-                updateFlows()
-                delay(1000)
-            }
-        }
     }
 
     override fun onSelectedTunnelChanged(oldTunnel: ObservableTunnel?, newTunnel: ObservableTunnel?) {
@@ -211,11 +214,6 @@ class TunnelDetailFragment : BaseFragment() {
         selectedGroupKey = null
         lifecycleScope.launch { updateStats() }
         updatePolicyOverview(newTunnel)
-    }
-
-    override fun onStop() {
-        timerActive = false
-        super.onStop()
     }
 
     override fun onViewStateRestored(savedInstanceState: Bundle?) {
