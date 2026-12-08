@@ -100,14 +100,21 @@ class SettingsActivity : AppCompatActivity() {
                 startActivity(Intent(requireContext(), LogViewerActivity::class.java))
                 true
             }
-            preferenceManager.findPreference<Preference>("debug_packet_sender")?.setOnPreferenceClickListener {
-                startActivity(Intent(requireContext(), DebugPacketActivity::class.java))
-                true
-            }
-            preferenceManager.findPreference<Preference>("mock_scenario_settings")?.setOnPreferenceClickListener {
-                val sheet = com.wireguard.android.fragment.MockScenarioBottomSheet.newInstance()
-                sheet.show(parentFragmentManager, com.wireguard.android.fragment.MockScenarioBottomSheet.TAG)
-                true
+            val debugPacketSender = preferenceManager.findPreference<Preference>("debug_packet_sender")
+            val mockScenarioSettings = preferenceManager.findPreference<Preference>("mock_scenario_settings")
+            if (!com.wireguard.android.BuildConfig.DEBUG) {
+                debugPacketSender?.parent?.removePreference(debugPacketSender)
+                mockScenarioSettings?.parent?.removePreference(mockScenarioSettings)
+            } else {
+                debugPacketSender?.setOnPreferenceClickListener {
+                    startActivity(Intent(requireContext(), DebugPacketActivity::class.java))
+                    true
+                }
+                mockScenarioSettings?.setOnPreferenceClickListener {
+                    val sheet = com.wireguard.android.fragment.MockScenarioBottomSheet.newInstance()
+                    sheet.show(parentFragmentManager, com.wireguard.android.fragment.MockScenarioBottomSheet.TAG)
+                    true
+                }
             }
             val kernelModuleEnabler = preferenceManager.findPreference<Preference>("kernel_module_enabler")
             if (WgQuickBackend.hasKernelSupport()) {

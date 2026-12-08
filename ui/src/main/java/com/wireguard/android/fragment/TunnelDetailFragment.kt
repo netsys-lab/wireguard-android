@@ -742,6 +742,7 @@ class TunnelDetailFragment : BaseFragment() {
     // ─── Mock / Live Mode Toggle ─────────────────────────────
 
     fun setMockMode(enableMock: Boolean) {
+        if (!com.wireguard.android.BuildConfig.DEBUG) return
         val wasMock = GoBackend.isMockMode()
         if (enableMock) {
             // When switching to Mock, present the centered informative dialog
@@ -765,6 +766,7 @@ class TunnelDetailFragment : BaseFragment() {
     }
 
     fun showMockScenarioSheet() {
+        if (!com.wireguard.android.BuildConfig.DEBUG) return
         val dialog = MockScenarioDialogFragment.newInstance()
         dialog.onScenarioChanged = {
             updateMockToggle()
@@ -788,6 +790,12 @@ class TunnelDetailFragment : BaseFragment() {
 
     private fun updateMockToggle() {
         val binding = binding ?: return
+        if (!com.wireguard.android.BuildConfig.DEBUG) {
+            binding.tabMock.visibility = View.GONE
+            binding.tabLive.visibility = View.GONE
+            binding.mockModeSelector.visibility = View.GONE
+            return
+        }
         val isMock = GoBackend.isMockMode()
         val context = context ?: return
 

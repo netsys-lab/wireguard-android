@@ -133,6 +133,7 @@ public final class GoBackend implements Backend {
     }
 
     public static void setMockMode(final boolean enabled, @Nullable final String scenario) {
+        if (!BuildConfig.DEBUG) return;
         isMockMode = enabled;
         currentMockScenario = scenario != null ? scenario : "default";
         wgSetMockMode(enabled, currentMockScenario);
@@ -178,7 +179,7 @@ public final class GoBackend implements Backend {
      * This gives a path like /data/data/com.wireguard.android.debug/files/scion/
      */
     public String getScionConfigDir() {
-        File scionDir = new File(context.getFilesDir(), "scion");
+        final File scionDir = new File(context.getFilesDir(), "scion");
         scionDir.mkdirs();
         return scionDir.getAbsolutePath();
     }
@@ -194,7 +195,7 @@ public final class GoBackend implements Backend {
             return "no tunnel running";
         return wgInitScion(currentTunnelHandle, configDir, currentTunnel != null ? currentTunnel.getName() : "");
     }
-    public String getScionStatus() {
+    @Override public String getScionStatus() {
         if (currentTunnelHandle == -1)
             return "{}";
         return wgGetScionStatus(currentTunnelHandle);
@@ -236,7 +237,7 @@ public final class GoBackend implements Backend {
         }
         if (flowId < 0)
             return "{\"error\":\"invalid_flow_id\"}";
-        if (fingerprint == null || fingerprint.isEmpty())
+        if (fingerprint.isEmpty())
             return "{\"error\":\"empty_fingerprint\"}";
         android.util.Log.d(TAG, "[FLOW-DEBUG] [GoBackend] setFlowPathOverride: flowId=" + flowId + ", fingerprint=" + fingerprint);
         return wgSetFlowPathOverride(currentTunnelHandle, flowId, fingerprint);

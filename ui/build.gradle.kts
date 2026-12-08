@@ -48,8 +48,14 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
         isCoreLibraryDesugaringEnabled = true
     }
+    signingConfigs {
+        create("release") {
+            initWith(getByName("debug"))
+        }
+    }
     buildTypes {
-        release {
+        getByName("release") {
+            signingConfig = signingConfigs.getByName("release")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles("proguard-android-optimize.txt")
@@ -109,7 +115,6 @@ dependencies {
     implementation(libs.zxing.android.embedded)
     implementation(libs.kotlinx.coroutines.android)
     testImplementation(libs.junit)
-    testImplementation(libs.kotlinx.coroutines.android)
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.10.2")
     coreLibraryDesugaring(libs.desugarJdkLibs)
 }
