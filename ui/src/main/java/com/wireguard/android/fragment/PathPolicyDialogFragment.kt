@@ -1,5 +1,5 @@
 /*
- * Copyright Â© 2017-2025 WireGuard LLC. All Rights Reserved.
+ * Copyright © 2017-2025 WireGuard LLC. All Rights Reserved.
  * SPDX-License-Identifier: Apache-2.0
  */
 package com.wireguard.android.fragment
@@ -350,7 +350,7 @@ class PathPolicyDialogFragment : DialogFragment() {
     private fun updateAppCount() {
         val count = selectedPackages.size
         val mode = if (isAppExcludeMode) "excluded" else "included"
-        tvAppCount.text = if (count == 0) "No apps selected â€” policy applies to all apps"
+        tvAppCount.text = if (count == 0) "No apps selected — policy applies to all apps"
         else "$count app${if (count != 1) "s" else ""} $mode"
     }
 
@@ -454,7 +454,7 @@ class PathPolicyDialogFragment : DialogFragment() {
             stepDots.add(dot)
             column.addView(dot)
 
-            // Label â€” look up from steps list using the ViewFlipper index
+            // Label — look up from steps list using the ViewFlipper index
             val label = TextView(ctx).apply {
                 text = steps[flipperIndex].shortLabel
                 textSize = 9f
@@ -548,9 +548,9 @@ class PathPolicyDialogFragment : DialogFragment() {
         val flipperIndex = activeSteps[currentStep]
         val info = steps[flipperIndex]
         if (isEditMode) {
-            tvStepBadge.text = "â— EDITING POLICY â€¢ STEP ${currentStep + 1} OF ${activeSteps.size}"
+            tvStepBadge.text = "● EDITING POLICY • STEP ${currentStep + 1} OF ${activeSteps.size}"
         } else {
-            tvStepBadge.text = "â— STEP ${currentStep + 1} OF ${activeSteps.size}"
+            tvStepBadge.text = "● STEP ${currentStep + 1} OF ${activeSteps.size}"
         }
         tvStepTitle.text = info.title
         tvStepSubtitle.text = info.subtitle
@@ -570,7 +570,7 @@ class PathPolicyDialogFragment : DialogFragment() {
         if (currentStep == activeSteps.size - 1) {
             next?.text = "Save Policy"
         } else {
-            next?.text = "Next  â†’"
+            next?.text = "Next  →"
         }
 
         if (isEditMode) {
@@ -665,7 +665,7 @@ class PathPolicyDialogFragment : DialogFragment() {
             val chipAsc = card.findViewById<TextView>(R.id.chip_asc)
             val chipDesc = card.findViewById<TextView>(R.id.chip_desc)
 
-            // For "Random", hide Asc/Desc â€” it's a toggle
+            // For "Random", hide Asc/Desc — it's a toggle
             if (key == "random") {
                 chipAsc.visibility = View.GONE
                 chipDesc.visibility = View.GONE
@@ -776,7 +776,7 @@ class PathPolicyDialogFragment : DialogFragment() {
                     populatePolicyFields(root, policies.getJSONObject(firstKey))
                 }
             } else {
-                // No matchers â€” just load the first policy
+                // No matchers — just load the first policy
                 val policies = rootObj.optJSONObject("policies")
                 if (policies != null && policies.keys().hasNext()) {
                     val root = view ?: return
@@ -804,7 +804,7 @@ class PathPolicyDialogFragment : DialogFragment() {
                 appAdapter?.notifyDataSetChanged()
             }
 
-            // Auto-detect advanced fields â€” if the JSON has ACL, ordering,
+            // Auto-detect advanced fields — if the JSON has ACL, ordering,
             // requirements, extends, failover, or sequence, enable advanced mode
             val policiesForAutoDetect = rootObj.optJSONObject("policies")
             if (policiesForAutoDetect != null) {
@@ -1063,7 +1063,7 @@ class PathPolicyDialogFragment : DialogFragment() {
             // Validation
             val policyName = view?.findViewById<EditText>(R.id.et_policy_name)?.text.toString().trim()
             if (policyName.isNotEmpty()) {
-                tvValidationIcon.text = "âœ“"
+                tvValidationIcon.text = "✓"
                 tvValidationIcon.setTextColor(requireContext().getColor(R.color.scitra_success))
                 tvValidationTitle.text = "Validation Passed"
                 tvValidationTitle.setTextColor(requireContext().getColor(R.color.scitra_success))
@@ -1077,7 +1077,7 @@ class PathPolicyDialogFragment : DialogFragment() {
             }
         } catch (e: Exception) {
             tvJsonPreview.text = "Error generating JSON: ${e.message}"
-            tvValidationIcon.text = "âœ•"
+            tvValidationIcon.text = "✕"
             tvValidationIcon.setTextColor(requireContext().getColor(R.color.md_theme_dark_error))
             tvValidationTitle.text = "Validation Failed"
             tvValidationTitle.setTextColor(requireContext().getColor(R.color.md_theme_dark_error))

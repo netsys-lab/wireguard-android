@@ -70,7 +70,7 @@ class AllPathsFragment : BaseFragment() {
         val view = view ?: return
         val ctx = ViewModelProvider(requireActivity())[FlowPathViewModel::class.java].flowContext.value
         val destination = if (ctx is com.wireguard.android.model.FlowContextState.Ready) {
-            "${ctx.destinationIA ?: ""} Â· ${ctx.remoteEndpoint}"
+            "${ctx.destinationIA ?: ""} · ${ctx.remoteEndpoint}"
         } else ""
         view.findViewById<TextView>(R.id.ap_context_destination).text = destination
         view.findViewById<TextView>(R.id.ap_context_policy).text = section.policyName ?: section.policyState.name

@@ -177,7 +177,7 @@ class PathDetailsFragment : BaseFragment() {
             metaParts.add("egress interface ${hop.egressInterface}")
         }
         if (hop.ingressInterface != null && hop.egressInterface != null && hop.hopNumber > 1) {
-            metaParts.add("ingress ${hop.ingressInterface} Â· egress ${hop.egressInterface}")
+            metaParts.add("ingress ${hop.ingressInterface} · egress ${hop.egressInterface}")
         }
         if (hop.ingressInterface != null && hop.hopNumber == pathDetails?.hops?.size) {
             metaParts.add("ingress interface ${hop.ingressInterface}")
@@ -185,7 +185,7 @@ class PathDetailsFragment : BaseFragment() {
         if (hop.internalHops != null) {
             metaParts.add("${hop.internalHops} internal hops")
         }
-        node.findViewById<TextView>(R.id.arn_meta).text = metaParts.joinToString(" Â· ")
+        node.findViewById<TextView>(R.id.arn_meta).text = metaParts.joinToString(" · ")
         node.findViewById<TextView>(R.id.arn_role).text = when (hop.role) {
             "Local AS" -> "Local AS"
             "Destination AS" -> "Destination AS"
@@ -217,7 +217,7 @@ class PathDetailsFragment : BaseFragment() {
             role == "Destination AS" && hop.ingressInterface != null ->
                 hopItems.add("Ingress interface" to hop.ingressInterface.toString())
             role == "Transit" && hop.ingressInterface != null && hop.egressInterface != null ->
-                hopItems.add("Ingress / egress" to "${hop.ingressInterface} â†’ ${hop.egressInterface}")
+                hopItems.add("Ingress / egress" to "${hop.ingressInterface} → ${hop.egressInterface}")
         }
 
         if (hop.latencyMs != null) hopItems.add("Advertised latency" to "${hop.latencyMs} ms")

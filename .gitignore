@@ -18,3 +18,4 @@ gradlew.bat
 maint/
 gradle/scion-logging.local.properties
 /wireguard-go 
+/graphify-out/

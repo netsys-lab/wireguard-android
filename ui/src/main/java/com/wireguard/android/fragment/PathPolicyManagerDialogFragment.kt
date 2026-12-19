@@ -1,5 +1,5 @@
 ﻿/*
- * Copyright Â© 2026 SCIONtra / WireGuard Project
+ * Copyright © 2026 SCIONtra / WireGuard Project
  * SPDX-License-Identifier: Apache-2.0
  */
 package com.wireguard.android.fragment
@@ -306,7 +306,7 @@ class PathPolicyManagerDialogFragment : DialogFragment() {
                 parts.add("${defaultEntry.acl.size} ACL rule(s)")
             }
 
-            tvDefaultPolicySummary.text = parts.joinToString(" â€¢ ")
+            tvDefaultPolicySummary.text = parts.joinToString(" • ")
         } else {
             tvDefaultPolicySummary.text = "Implicit empty policy (evaluates all reachable candidate paths)"
         }
@@ -340,11 +340,11 @@ class PathPolicyManagerDialogFragment : DialogFragment() {
 
             val displayPolicy = sanitizeName(m.policy) ?: m.policy
             tvRank.text = "#${i + 1}"
-            tvPolicyChip.text = "â†’ Policy: $displayPolicy"
+            tvPolicyChip.text = "→ Policy: $displayPolicy"
 
             // Target scope line
             if (!m.appName.isNullOrBlank()) {
-                tvApp.text = "ðŸ“± App: ${m.appName}"
+                tvApp.text = "📱 App: ${m.appName}"
                 tvApp.visibility = View.VISIBLE
             } else {
                 val criteria = mutableListOf<String>()
@@ -354,7 +354,7 @@ class PathPolicyManagerDialogFragment : DialogFragment() {
                 if (m.trafficClass != null) criteria.add("DSCP: ${m.trafficClass}")
 
                 if (criteria.isNotEmpty()) {
-                    tvApp.text = "ðŸŒ ${criteria.joinToString(" â€¢ ")}"
+                    tvApp.text = "🌐 ${criteria.joinToString(" • ")}"
                     tvApp.visibility = View.VISIBLE
                 } else {
                     tvApp.visibility = View.GONE
@@ -643,7 +643,7 @@ class PathPolicyManagerDialogFragment : DialogFragment() {
             val ctx = context ?: return
             AlertDialog.Builder(ctx)
                 .setTitle("Invalid Policy Configuration")
-                .setMessage("Please resolve the following issue(s) before applying:\n\nâ€¢ " + issues.joinToString("\nâ€¢ "))
+                .setMessage("Please resolve the following issue(s) before applying:\n\n• " + issues.joinToString("\n• "))
                 .setPositiveButton("OK", null)
                 .show()
             return
