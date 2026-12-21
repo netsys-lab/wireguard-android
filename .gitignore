@@ -19,3 +19,8 @@ maint/
 gradle/scion-logging.local.properties
 /wireguard-go 
 /graphify-out/
+CLAUDE.md
+CLAUDE.local.md
+.claude/
+.graphifyignore
+scripts/graphify_refresh.py
