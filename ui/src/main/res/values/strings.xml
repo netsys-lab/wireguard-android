@@ -419,25 +419,20 @@
     <string name="flow_state_error">Error</string>
 
     <!-- Path Policy -->
-    <string name="configure_path_policy">Configure Path Policy</string>
     <string name="override_path">Override Path</string>
     <string name="restore_automatic_selection">Restore Automatic Selection</string>
     <string name="per_flow_override_active">Per-flow override active</string>
     <string name="policy_fallback_notice">Policy engine is in fallback mode</string>
     <string name="error_loading_paths">Could not load paths</string>
     <string name="override_notice">Overriding a path affects only this flow. The configured automatic policy remains available and can be restored at any time.</string>
-    <string name="policy_details_title">Path Policy</string>
     <string name="policy_overview_section">Policy Overview</string>
     <string name="policy_traffic_matcher_section">Traffic Matcher</string>
     <string name="policy_app_filter_section">Application Scope</string>
     <string name="policy_rules_section">Routing Constraints &amp; ACL</string>
     <string name="policy_ordering_section">Prioritization Pipeline</string>
     <string name="policy_json_spec_section">Policy Specification</string>
-    <string name="view_policy_details">Open Policy Library →</string>
     <string name="reset_to_default_policy">Reset to Default Policy</string>
     <string name="policy_reset_success">Path policy reset to default</string>
-    <string name="policy_updated_success">Path policy configured successfully</string>
-    <string name="edit_path_policy">Edit Path Policy</string>
     <string name="edit_current_policy">Edit Policy Rules &amp; Priorities</string>
     <string name="manage_policies_and_matchers">Manage Matchers &amp; Policies</string>
     <string name="edit_policy_short">Edit</string>
@@ -510,12 +505,7 @@
     </plurals>
 
     <!-- SCION Path Policy Cards -->
-    <string name="policy_management_title">Policy Library</string>
-    <string name="policy_card_configure">Configure →</string>
-    <string name="policy_card_saved_toast">Policy applied</string>
     <string name="policy_card_save_error">Failed to save path policies</string>
-    <string name="policy_library_title">Policy Library</string>
-    <string name="policy_library_no_tunnel">No SCION tunnel configured to manage policies</string>
 
     <!-- Bootstrap URL QR Scanner -->
     <string name="bootstrap_url">Bootstrap URL</string>
@@ -576,5 +566,43 @@
     <string name="notification_title_info">Info</string>
     <string name="notification_title_warning">Warning</string>
     <string name="notification_close">Close notification</string>
+
+    <!-- Tunnel detail redesign -->
+    <string name="edit_tunnel">Edit tunnel</string>
+    <string name="show_technical_details">Show technical details</string>
+    <string name="hide_technical_details">Hide technical details</string>
+    <string name="path_routing_title">PATH ROUTING</string>
+    <string name="path_routing_manager_title">Path Routing</string>
+    <string name="path_routing_open">Open Path Routing</string>
+    <string name="path_routing_desc">Route apps and traffic over specific SCION paths using matchers and policies.</string>
+    <string name="path_routing_status_default">Default only</string>
+    <string name="path_routing_status_custom">Custom</string>
+    <string name="path_routing_applied">Path routing applied</string>
+    <string name="path_routing_no_tunnel">No SCION tunnel to set up path routing for</string>
+    <string name="default_policy_title">Default policy</string>
+    <string name="default_policy_subtitle">All other traffic · allowed through</string>
+    <string name="default_policy_explain_title">Default policy</string>
+    <string name="default_policy_explain">Traffic that does not match any of your matchers uses the default policy.\n\nIt lets all of this traffic through over any available SCION path, so nothing is blocked when no matcher applies.\n\nThe default policy cannot be edited. To route specific traffic differently, add a matcher and assign it a policy from your library.</string>
+    <string name="default_policy_explain_order">Path order: %1$s</string>
+    <string name="stat_download">down</string>
+    <string name="stat_upload">up</string>
+    <string name="stat_uptime">uptime</string>
+    <string name="flows_summary_totals">TX %1$s · RX %2$s</string>
+    <plurals name="flows_summary_apps">
+        <item quantity="one">%d app</item>
+        <item quantity="other">%d apps</item>
+    </plurals>
+    <plurals name="flows_summary_flows">
+        <item quantity="one">%d flow</item>
+        <item quantity="other">%d flows</item>
+    </plurals>
+    <plurals name="policy_active_matchers">
+        <item quantity="one">%d active matcher</item>
+        <item quantity="other">%d active matchers</item>
+    </plurals>
+    <plurals name="policy_count">
+        <item quantity="one">%d policy</item>
+        <item quantity="other">%d policies</item>
+    </plurals>
 </resources>
 

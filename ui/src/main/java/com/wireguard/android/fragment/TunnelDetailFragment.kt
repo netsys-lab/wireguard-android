@@ -30,6 +30,8 @@ import com.wireguard.android.model.ObservableTunnel
 import com.wireguard.android.model.SCIONInfoDto
 import com.wireguard.android.model.parseSCIONInfo
 import com.wireguard.android.util.FlowRateCalculator
+import com.wireguard.android.util.FlowRateFormatter
+import com.wireguard.android.util.PathRoutingLauncher
 import com.wireguard.android.util.applySystemBarPadding
 import com.wireguard.android.util.FlowRepository
 import com.wireguard.android.util.RealFlowRepository
@@ -88,6 +90,9 @@ class TunnelDetailFragment : BaseFragment() {
     // SCION info
     private var lastSCIONInfo: SCIONInfoDto? = null
 
+    // Technical details (local IA, addresses, BR, totals) are collapsed by default.
+    private var technicalDetailsExpanded: Boolean = false
+
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
@@ -103,7 +108,6 @@ class TunnelDetailFragment : BaseFragment() {
         super.onViewCreated(view, savedInstanceState)
         view.applySystemBarPadding(left = true, top = true, right = true)
         view.findViewById<View>(R.id.detail_scroll).applySystemBarPadding(bottom = true)
-        view.findViewById<View>(R.id.detail_bottom_bar).applySystemBarPadding(bottom = true)
         val binding = binding ?: return
         binding.fragment = this
         val resolver = FlowAppResolver(requireContext())
@@ -125,11 +129,11 @@ class TunnelDetailFragment : BaseFragment() {
 
         // Path Policy Manager interaction
         childFragmentManager.setFragmentResultListener(
-            PathPolicyManagerDialogFragment.REQUEST_KEY_POLICY,
+            PathRoutingDialogFragment.REQUEST_KEY_PATH_ROUTING,
             viewLifecycleOwner
         ) { _, bundle ->
-            val json = bundle.getString(PathPolicyManagerDialogFragment.KEY_RESULT_JSON) ?: return@setFragmentResultListener
-            val targetName = bundle.getString(PathPolicyManagerDialogFragment.KEY_RESULT_TUNNEL_NAME)
+            val json = bundle.getString(PathRoutingDialogFragment.KEY_RESULT_JSON) ?: return@setFragmentResultListener
+            val targetName = bundle.getString(PathRoutingDialogFragment.KEY_RESULT_TUNNEL_NAME)
             val tunnel = selectedTunnel ?: return@setFragmentResultListener
             if (targetName != null && targetName != tunnel.name) return@setFragmentResultListener
             lifecycleScope.launch {
@@ -139,11 +143,11 @@ class TunnelDetailFragment : BaseFragment() {
                     if (!isAdded) return@launch
                     val v = binding?.root ?: view
                     if (v != null) {
-                        ScitraNotify.success(v, R.string.policy_card_saved_toast)
+                        ScitraNotify.success(v, R.string.path_routing_applied)
                     } else {
-                        ScitraNotify.info(ctx, R.string.policy_card_saved_toast)
+                        ScitraNotify.info(ctx, R.string.path_routing_applied)
                     }
-                    updatePolicyOverview(tunnel)
+                    updatePathRoutingSummary(tunnel)
                     updateFlows()
                 } catch (t: kotlinx.coroutines.CancellationException) {
                     throw t
@@ -153,8 +157,7 @@ class TunnelDetailFragment : BaseFragment() {
             }
         }
 
-        binding.btnManagePolicies.setOnClickListener { openPolicyManager() }
-        binding.cardPolicyOverview.setOnClickListener { openPolicyManager() }
+        binding.cardPathRouting.setOnClickListener { openPathRouting() }
         updateScionFlowsVisibility(binding)
 
         viewLifecycleOwner.lifecycleScope.launch {
@@ -216,8 +219,13 @@ class TunnelDetailFragment : BaseFragment() {
         lastFlowPollTime = 0L
         showAllFlows = false
         selectedGroupKey = null
+        lastSCIONInfo = null
+        technicalDetailsExpanded = false
+        applyTechnicalDetailsVisibility(binding)
+        binding.throughputSparkline.clear()
+        binding.flowsSummary.visibility = View.GONE
         lifecycleScope.launch { updateStats() }
-        updatePolicyOverview(newTunnel)
+        updatePathRoutingSummary(newTunnel)
     }
 
     override fun onViewStateRestored(savedInstanceState: Bundle?) {
@@ -260,29 +268,21 @@ class TunnelDetailFragment : BaseFragment() {
         renderFilteredFlows(lastAllFlows)
     }
 
-    private fun openPolicyManager() {
+    private fun openPathRouting() {
         val tunnel = selectedTunnel ?: return
-        lifecycleScope.launch {
-            val rawJson = TunnelPolicyHelper.getPolicyJson(tunnel)
-            if (!isAdded || isStateSaved) return@launch
-            val dialog = PathPolicyManagerDialogFragment.newInstance(rawJson, tunnelName = tunnel.name)
-            dialog.show(childFragmentManager, PathPolicyManagerDialogFragment.TAG)
-        }
+        PathRoutingLauncher.open(this, tunnel)
     }
 
-    private fun updatePolicyOverview(tunnel: ObservableTunnel?) {
+    private fun updatePathRoutingSummary(tunnel: ObservableTunnel?) {
         val b = binding ?: return
         if (tunnel == null) return
         lifecycleScope.launch {
             val summary = TunnelPolicyHelper.getPolicySummary(tunnel)
             val currentBinding = binding ?: return@launch
-            currentBinding.tvPolicyMatchersSummary.text = summary.matchersSummary
-            currentBinding.tvPolicyLibrarySummary.text = if (summary.customPolicyCount > 0) {
-                "Library: ${summary.customPolicyCount} custom policies"
-            } else {
-                "Library: default policy only"
-            }
-            currentBinding.badgePolicyCount.text = "${summary.policyNames.size} " + if (summary.policyNames.size == 1) "Policy" else "Policies"
+            val res = currentBinding.root.resources
+            val text = PathRoutingLauncher.summaryText(res, summary.matcherCount, summary.customPolicyCount)
+            currentBinding.tvPathRoutingSummary.text = text
+            currentBinding.cardPathRouting.contentDescription = PathRoutingLauncher.entryContentDescription(res, text)
         }
     }
 
@@ -316,20 +316,24 @@ class TunnelDetailFragment : BaseFragment() {
         renderFilteredFlows(lastAllFlows)
     }
 
-    // ─── Tunnel State ───────────────────────────────────────
+    // ─── Technical details ──────────────────────────────────
 
-    fun setTunnelState(checked: Boolean) {
-        val tunnel = binding?.tunnel ?: return
-        val state = if (checked) Tunnel.State.UP else Tunnel.State.DOWN
-        lifecycleScope.launch {
-            try {
-                tunnel.setStateAsync(state)
-            } catch (e: Throwable) {
-                val msg = com.wireguard.android.util.ErrorMessages[e]
-                (binding?.root ?: view)?.let { ScitraNotify.error(it, msg) }
-                    ?: context?.let { ScitraNotify.error(it, msg) }
-            }
-        }
+    fun onToggleTechnicalDetails(@Suppress("UNUSED_PARAMETER") view: View) {
+        technicalDetailsExpanded = !technicalDetailsExpanded
+        val binding = binding ?: return
+        applyTechnicalDetailsVisibility(binding)
+    }
+
+    private fun applyTechnicalDetailsVisibility(binding: TunnelDetailFragmentBinding) {
+        val available = lastSCIONInfo != null
+        binding.btnTechInfo.visibility = if (available) View.VISIBLE else View.GONE
+        binding.scionInfoSection.visibility =
+            if (available && technicalDetailsExpanded) View.VISIBLE else View.GONE
+        binding.btnTechInfo.contentDescription = getString(
+            if (technicalDetailsExpanded) R.string.hide_technical_details else R.string.show_technical_details
+        )
+        val tint = if (technicalDetailsExpanded) R.color.scitra_primary else R.color.scitra_on_surface_variant
+        binding.btnTechInfo.setColorFilter(ContextCompat.getColor(binding.root.context, tint))
     }
 
     // ─── Timer ──────────────────────────────────────────────
@@ -364,22 +368,15 @@ class TunnelDetailFragment : BaseFragment() {
         lastState = state
 
         if (state != Tunnel.State.UP) {
-            binding.downloadSpeed.text = "↓ 0.0 B/s"
-            binding.uploadSpeed.text = "↑ 0.0 B/s"
-            binding.hubWifiIcon.setColorFilter(androidx.core.content.ContextCompat.getColor(requireContext(), R.color.scitra_outline))
-            
-            // Animate shadow off
-            binding.hubContainer.animate().translationZ(0f).setDuration(300).start()
-            
+            showRates(binding, 0.0, 0.0)
+            binding.throughputSparkline.clear()
+            binding.statusIcon.setColorFilter(ContextCompat.getColor(requireContext(), R.color.scitra_outline))
             lastRxBytes = 0L
             lastTxBytes = 0L
             lastStatsTimeMillis = 0L
             return
         } else {
-            binding.hubWifiIcon.setColorFilter(androidx.core.content.ContextCompat.getColor(requireContext(), R.color.scitra_primary))
-            
-            // Animate shadow on (light glow effect)
-            binding.hubContainer.animate().translationZ(24f).setDuration(300).start()
+            binding.statusIcon.setColorFilter(ContextCompat.getColor(requireContext(), R.color.scitra_primary))
         }
 
         try {
@@ -394,15 +391,15 @@ class TunnelDetailFragment : BaseFragment() {
                 totalTx += peerStats.txBytes
             }
 
-            // Calculate speed (bytes per second)
+            // Same conversion and formatter as the per-app rates (bits/s, SI prefixes).
             val now = android.os.SystemClock.elapsedRealtime()
             if (lastStatsTimeMillis > 0) {
-                val timeDelta = (now - lastStatsTimeMillis) / 1000.0
-                if (timeDelta > 0) {
-                    val rxSpeed = (totalRx - lastRxBytes) / timeDelta
-                    val txSpeed = (totalTx - lastTxBytes) / timeDelta
-                    binding.downloadSpeed.text = "↓ ${formatSpeed(rxSpeed)}"
-                    binding.uploadSpeed.text = "↑ ${formatSpeed(txSpeed)}"
+                val elapsedMs = now - lastStatsTimeMillis
+                if (elapsedMs > 0) {
+                    val rxBps = FlowRateFormatter.bitsPerSecond(totalRx - lastRxBytes, elapsedMs)
+                    val txBps = FlowRateFormatter.bitsPerSecond(totalTx - lastTxBytes, elapsedMs)
+                    showRates(binding, rxBps, txBps)
+                    binding.throughputSparkline.push(rxBps, txBps)
                 }
             }
             lastRxBytes = totalRx
@@ -414,13 +411,34 @@ class TunnelDetailFragment : BaseFragment() {
         }
     }
 
-    private fun formatSpeed(bytesPerSecond: Double): String {
-        return when {
-            bytesPerSecond < 0 -> "0.0 B/s"
-            bytesPerSecond < 1024 -> String.format(Locale.US, "%.1f B/s", bytesPerSecond)
-            bytesPerSecond < 1024 * 1024 -> String.format(Locale.US, "%.1f KB/s", bytesPerSecond / 1024)
-            else -> String.format(Locale.US, "%.1f MB/s", bytesPerSecond / (1024 * 1024))
-        }
+    /** Fills the download/upload stat tiles (number + "unit arrow label"). */
+    private fun showRates(binding: TunnelDetailFragmentBinding, downBps: Double, upBps: Double) {
+        bindRateTile(binding.downloadSpeed, binding.downloadUnit, downBps, DOWN_ARROW, R.string.stat_download)
+        bindRateTile(binding.uploadSpeed, binding.uploadUnit, upBps, UP_ARROW, R.string.stat_upload)
+    }
+
+    private fun bindRateTile(valueView: TextView, unitView: TextView, bps: Double, arrow: String, labelRes: Int) {
+        val (value, unit) = FlowRateFormatter.formatBitsPerSecParts(bps)
+        val label = getString(labelRes)
+        valueView.text = value
+        unitView.text = "$unit $arrow $label"
+        valueView.contentDescription = "$label $value $unit"
+        unitView.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+    }
+
+    /** "3 apps · 3 flows · TX 4.1 MB · RX 9.8 MB" (apps part omitted at flow level). */
+    private fun showFlowsSummary(binding: TunnelDetailFragmentBinding, appCount: Int?, flows: List<FlowDto>) {
+        val res = binding.root.resources
+        val parts = mutableListOf<String>()
+        if (appCount != null) parts += res.getQuantityString(R.plurals.flows_summary_apps, appCount, appCount)
+        parts += res.getQuantityString(R.plurals.flows_summary_flows, flows.size, flows.size)
+        parts += res.getString(
+            R.string.flows_summary_totals,
+            FlowRateFormatter.formatTotalBytes(flows.sumOf { it.txBytes }),
+            FlowRateFormatter.formatTotalBytes(flows.sumOf { it.rxBytes }),
+        )
+        binding.flowsSummary.text = parts.joinToString(" · ")
+        binding.flowsSummary.visibility = View.VISIBLE
     }
 
     private fun isScionTunnel(binding: TunnelDetailFragmentBinding? = this.binding): Boolean =
@@ -574,6 +592,7 @@ class TunnelDetailFragment : BaseFragment() {
                     }
                     appsContainer.addView(rowView)
                 }
+                showFlowsSummary(binding, appGroups.size, filtered)
                 lastFlowCount = appGroups.size
             } else {
                 // Level 2: Flow drill-down for selected app
@@ -619,6 +638,7 @@ class TunnelDetailFragment : BaseFragment() {
                     }
                     flowsContainer.addView(row)
                 }
+                showFlowsSummary(binding, null, matchedFlows)
                 lastFlowCount = sorted.size
             }
         }
@@ -648,6 +668,7 @@ class TunnelDetailFragment : BaseFragment() {
         binding.appsContainer.removeAllViews()
         binding.flowsContainer.removeAllViews()
         binding.tvSwitchFlowView.visibility = View.GONE
+        binding.flowsSummary.visibility = View.GONE
         val activeContainer = if (selectedGroupKey == null) {
             binding.appBreadcrumbBar.visibility = View.GONE
             binding.appsContainer.visibility = View.VISIBLE
@@ -683,29 +704,15 @@ class TunnelDetailFragment : BaseFragment() {
         }
     }
 
-    private fun formatBytesCompact(bytes: Long): String {
-        return when {
-            bytes < 0 -> "0B"
-            bytes < 1024 -> "${bytes}B"
-            bytes < 1024 * 1024 -> String.format(Locale.US, "%.1fK", bytes / 1024.0)
-            bytes < 1024L * 1024 * 1024 -> String.format(Locale.US, "%.1fM", bytes / (1024.0 * 1024.0))
-            bytes < 1024L * 1024 * 1024 * 1024 -> String.format(Locale.US, "%.1fG", bytes / (1024.0 * 1024.0 * 1024.0))
-            else -> String.format(Locale.US, "%.1fT", bytes / (1024.0 * 1024.0 * 1024.0 * 1024.0))
-        }
-    }
-
     // ─── SCION Info Polling ────────────────────────────────
 
     private suspend fun updateSCIONInfo() {
         val binding = binding ?: return
         val tunnel = binding.tunnel ?: return
         if (!isResumed) return
-        if (tunnel.state != Tunnel.State.UP) {
-            binding.scionInfoSection.visibility = View.GONE
-            return
-        }
-        if (binding.config?.`interface`?.tunnelMode?.isScion != true) {
-            binding.scionInfoSection.visibility = View.GONE
+        if (tunnel.state != Tunnel.State.UP || binding.config?.`interface`?.tunnelMode?.isScion != true) {
+            lastSCIONInfo = null
+            applyTechnicalDetailsVisibility(binding)
             return
         }
 
@@ -714,8 +721,8 @@ class TunnelDetailFragment : BaseFragment() {
             val raw = withContext(Dispatchers.IO) { backend.getSCIONInfo() }
             val info = parseSCIONInfo(raw)
             lastSCIONInfo = info
+            applyTechnicalDetailsVisibility(binding)
 
-            binding.scionInfoSection.visibility = View.VISIBLE
             binding.scionLocalIa.text = info.localIA
 
             val bindParts = mutableListOf<String>()
@@ -737,9 +744,11 @@ class TunnelDetailFragment : BaseFragment() {
                 totalTx += f.txBytes
                 totalRx += f.rxBytes
             }
-            binding.scionFlowTotals.text = "TX ${formatBytesCompact(totalTx)} · RX ${formatBytesCompact(totalRx)}"
+            binding.scionFlowTotals.text =
+                "TX ${FlowRateFormatter.formatTotalBytes(totalTx)} · RX ${FlowRateFormatter.formatTotalBytes(totalRx)}"
         } catch (_: Exception) {
-            binding.scionInfoSection.visibility = View.GONE
+            lastSCIONInfo = null
+            applyTechnicalDetailsVisibility(binding)
         }
     }
 
@@ -818,5 +827,7 @@ class TunnelDetailFragment : BaseFragment() {
 
     companion object {
         private const val TAG = "WireGuard/TunnelDetailFragment"
+        private const val DOWN_ARROW = "↓"
+        private const val UP_ARROW = "↑"
     }
 }

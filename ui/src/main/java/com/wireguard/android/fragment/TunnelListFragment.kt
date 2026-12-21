@@ -38,6 +38,7 @@ import com.wireguard.android.model.ObservableTunnel
 import com.wireguard.android.updater.SnackbarUpdateShower
 import com.wireguard.android.util.ErrorMessages
 import com.wireguard.android.util.applySystemBarPadding
+import com.wireguard.android.util.PathRoutingLauncher
 import com.wireguard.android.util.QrCodeFromFileScanner
 import com.wireguard.android.util.ScitraNotify
 import com.wireguard.android.util.TunnelImporter
@@ -185,13 +186,13 @@ class TunnelListFragment : BaseFragment() {
             }
         }
 
-        // Path Policy Manager interaction
+        // Path Routing result
         childFragmentManager.setFragmentResultListener(
-            PathPolicyManagerDialogFragment.REQUEST_KEY_POLICY,
+            PathRoutingDialogFragment.REQUEST_KEY_PATH_ROUTING,
             viewLifecycleOwner
         ) { _, bundle ->
-            val json = bundle.getString(PathPolicyManagerDialogFragment.KEY_RESULT_JSON) ?: return@setFragmentResultListener
-            val targetName = bundle.getString(PathPolicyManagerDialogFragment.KEY_RESULT_TUNNEL_NAME)
+            val json = bundle.getString(PathRoutingDialogFragment.KEY_RESULT_JSON) ?: return@setFragmentResultListener
+            val targetName = bundle.getString(PathRoutingDialogFragment.KEY_RESULT_TUNNEL_NAME)
             val targetTunnel = if (targetName != null) {
                 scionTunnels.firstOrNull { it.name == targetName } ?: getActiveOrPrimaryScionTunnel()
             } else {
@@ -205,9 +206,9 @@ class TunnelListFragment : BaseFragment() {
                     if (!isAdded) return@launch
                     val binding = binding
                     if (binding != null) {
-                        ScitraNotify.success(binding.mainContainer, R.string.policy_card_saved_toast)
+                        ScitraNotify.success(binding.mainContainer, R.string.path_routing_applied)
                     } else {
-                        ScitraNotify.info(ctx, R.string.policy_card_saved_toast)
+                        ScitraNotify.info(ctx, R.string.path_routing_applied)
                     }
                 } catch (t: kotlinx.coroutines.CancellationException) {
                     throw t
@@ -256,8 +257,9 @@ class TunnelListFragment : BaseFragment() {
             btnSettings.setOnClickListener {
                 startActivity(Intent(requireActivity(), com.wireguard.android.activity.SettingsActivity::class.java))
             }
-            TooltipCompat.setTooltipText(btnPolicyLibrary, getString(R.string.policy_library_title))
-            btnPolicyLibrary.setOnClickListener { openPolicyLibrary() }
+            btnPathRouting.contentDescription = getString(R.string.path_routing_open)
+            TooltipCompat.setTooltipText(btnPathRouting, getString(R.string.path_routing_manager_title))
+            btnPathRouting.setOnClickListener { openPathRouting() }
 
             executePendingBindings()
             snackbarUpdateShower.attach(mainContainer, null)
@@ -337,28 +339,19 @@ class TunnelListFragment : BaseFragment() {
             ?: scionTunnels.firstOrNull()
     }
 
-    private fun openPolicyLibrary() {
+    private fun openPathRouting() {
         val tunnel = getActiveOrPrimaryScionTunnel()
         if (tunnel == null) {
             val binding = binding
             if (binding != null) {
-                ScitraNotify.warning(binding.mainContainer, R.string.policy_library_no_tunnel)
+                ScitraNotify.warning(binding.mainContainer, R.string.path_routing_no_tunnel)
             } else {
                 val ctx = context ?: return
-                ScitraNotify.info(ctx, R.string.policy_library_no_tunnel)
+                ScitraNotify.info(ctx, R.string.path_routing_no_tunnel)
             }
             return
         }
-        lifecycleScope.launch {
-            val rawJson = TunnelPolicyHelper.getPolicyJson(tunnel)
-            if (!isAdded || isStateSaved) return@launch
-            val dialog = PathPolicyManagerDialogFragment.newInstance(
-                rawJson,
-                scrollToLibrary = true,
-                tunnelName = tunnel.name
-            )
-            dialog.show(childFragmentManager, PathPolicyManagerDialogFragment.TAG)
-        }
+        PathRoutingLauncher.open(this, tunnel)
     }
 
     override fun onViewStateRestored(savedInstanceState: Bundle?) {

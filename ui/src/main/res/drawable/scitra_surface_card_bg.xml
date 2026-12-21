@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Shared card surface for the tunnel detail screen: status card, policy card and app rows.
+     Change the look of all three here (and via the card_* dimens), not per layout. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@color/scitra_surface" />
+    <corners android:radius="@dimen/card_corner_radius" />
+    <stroke
+        android:width="@dimen/card_stroke_width"
+        android:color="@color/scitra_outline_variant" />
+</shape>

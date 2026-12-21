@@ -380,15 +380,19 @@
                     </androidx.constraintlayout.widget.ConstraintLayout>
                 </com.google.android.material.card.MaterialCardView>
 
-                <!-- Path Policy Card -->
+                <!-- Path Routing card (tap anywhere = open Path Routing) -->
                 <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/path_policy_card"
+                    android:id="@+id/card_path_routing"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="@dimen/spacing_s"
                     android:layout_marginTop="@dimen/spacing_s"
                     android:layout_marginEnd="@dimen/spacing_s"
-                    android:layout_marginBottom="@dimen/spacing_l">
+                    android:layout_marginBottom="@dimen/spacing_l"
+                    android:clickable="true"
+                    android:contentDescription="@string/path_routing_open"
+                    android:focusable="true"
+                    android:onClick="@{fragment::onOpenPathRouting}">
 
                     <androidx.constraintlayout.widget.ConstraintLayout
                         android:layout_width="match_parent"
@@ -396,84 +400,79 @@
                         android:padding="@dimen/spacing_l">
 
                         <com.google.android.material.textview.MaterialTextView
-                            android:id="@+id/path_policy_title"
-                            android:layout_width="wrap_content"
+                            android:id="@+id/path_routing_title"
+                            android:layout_width="0dp"
                             android:layout_height="wrap_content"
-                            android:text="POLICY LIBRARY"
-                            android:textAllCaps="true"
+                            android:layout_marginEnd="@dimen/spacing_s"
+                            android:text="@string/path_routing_title"
                             android:letterSpacing="0.1"
                             android:textColor="@color/scitra_primary"
-                            android:drawableStart="@drawable/ic_policy_book"
+                            android:drawableStart="@drawable/ic_path_routing"
                             android:drawablePadding="@dimen/spacing_s"
                             app:drawableTint="@color/scitra_primary"
                             android:textAppearance="?attr/textAppearanceTitleMedium"
                             android:textStyle="bold"
+                            android:accessibilityHeading="true"
                             app:layout_constraintStart_toStartOf="parent"
+                            app:layout_constraintEnd_toStartOf="@id/path_routing_status"
+                            app:layout_constraintHorizontal_bias="0"
                             app:layout_constraintTop_toTopOf="parent" />
 
                         <TextView
-                            android:id="@+id/path_policy_status_badge"
+                            android:id="@+id/path_routing_status"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Not Configured"
+                            android:layout_marginEnd="@dimen/spacing_s"
+                            android:text="@string/path_routing_status_default"
                             android:textSize="@dimen/text_label_small"
                             android:textStyle="bold"
                             android:textColor="@color/scitra_on_surface_variant"
                             android:background="@drawable/scitra_chip_unselected"
                             android:paddingHorizontal="@dimen/spacing_m"
                             android:paddingVertical="@dimen/spacing_xs"
+                            app:layout_constraintEnd_toStartOf="@id/path_routing_chevron"
+                            app:layout_constraintTop_toTopOf="@id/path_routing_title"
+                            app:layout_constraintBottom_toBottomOf="@id/path_routing_title" />
+
+                        <ImageView
+                            android:id="@+id/path_routing_chevron"
+                            android:layout_width="14dp"
+                            android:layout_height="14dp"
+                            android:importantForAccessibility="no"
+                            android:scaleType="centerInside"
+                            android:src="@drawable/ic_chevron_right"
+                            app:tint="@color/scitra_on_surface_variant"
                             app:layout_constraintEnd_toEndOf="parent"
-                            app:layout_constraintTop_toTopOf="parent" />
+                            app:layout_constraintTop_toTopOf="@id/path_routing_title"
+                            app:layout_constraintBottom_toBottomOf="@id/path_routing_title" />
 
                         <TextView
-                            android:id="@+id/path_policy_desc"
+                            android:id="@+id/path_routing_desc"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="@dimen/spacing_m"
-                            android:text="Configure custom path routing rules, app-specific paths, failovers, and requirements for this SCION tunnel."
+                            android:text="@string/path_routing_desc"
                             android:textColor="@color/scitra_on_surface_variant"
                             android:textSize="@dimen/text_body"
                             app:layout_constraintStart_toStartOf="parent"
                             app:layout_constraintEnd_toEndOf="parent"
-                            app:layout_constraintTop_toBottomOf="@id/path_policy_title" />
+                            app:layout_constraintTop_toBottomOf="@id/path_routing_title" />
 
                         <TextView
-                            android:id="@+id/path_policy_summary"
+                            android:id="@+id/path_routing_summary"
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="@dimen/spacing_m"
                             android:visibility="gone"
-                            android:textColor="@color/scitra_success"
+                            android:textColor="@color/scitra_on_surface"
                             android:textSize="@dimen/text_label"
-                            android:fontFamily="monospace"
-                            android:background="@drawable/scitra_json_preview_bg"
-                            android:padding="@dimen/spacing_m"
+                            android:textStyle="bold"
                             app:layout_constraintStart_toStartOf="parent"
                             app:layout_constraintEnd_toEndOf="parent"
-                            app:layout_constraintTop_toBottomOf="@id/path_policy_desc"
-                            tools:text="Policies: default\nMatchers: 1 (udp)\nApps: 4 excluded" />
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btn_configure_path_policy"
-                            android:layout_width="match_parent"
-                            android:layout_height="52dp"
-                            android:layout_marginTop="@dimen/spacing_l"
-                            android:text="Open Policy Library"
-                            android:textAllCaps="false"
-                            android:textColor="@color/scitra_on_primary"
-                            android:textSize="@dimen/text_body"
-                            android:textStyle="bold"
-                            android:backgroundTint="@color/scitra_primary"
-                            app:icon="@drawable/ic_action_edit"
-                            app:iconTint="@color/scitra_on_primary"
-                            app:iconGravity="textStart"
-                            app:iconPadding="8dp"
-                            app:cornerRadius="@dimen/corner_xl"
-                            android:onClick="@{fragment::onRequestConfigurePathPolicy}"
-                            app:layout_constraintTop_toBottomOf="@id/path_policy_summary"
+                            app:layout_constraintTop_toBottomOf="@id/path_routing_desc"
                             app:layout_constraintBottom_toBottomOf="parent"
-                            app:layout_constraintStart_toStartOf="parent"
-                            app:layout_constraintEnd_toEndOf="parent" />
+                            tools:text="1 active matcher · 2 policies"
+                            tools:visibility="visible" />
 
                     </androidx.constraintlayout.widget.ConstraintLayout>
                 </com.google.android.material.card.MaterialCardView>

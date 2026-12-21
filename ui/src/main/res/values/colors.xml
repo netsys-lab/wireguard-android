@@ -83,6 +83,9 @@
     <color name="scitra_outline_variant">#D1D5DB</color>
     <color name="scitra_outline">#9CA3AF</color>
     <color name="scitra_secondary">#5A6577</color>
+    <!-- Throughput series (status card tiles + sparkline). -->
+    <color name="throughput_down">@color/scitra_primary</color>
+    <color name="throughput_up">#0E8C85</color>
 
     <!-- Status Colors -->
     <color name="status_active">#10B981</color>

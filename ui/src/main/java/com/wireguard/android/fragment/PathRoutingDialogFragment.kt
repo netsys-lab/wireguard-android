@@ -35,10 +35,15 @@ import java.io.InputStreamReader
 import java.nio.charset.StandardCharsets
 import com.wireguard.android.util.ScitraNotify
 
-class PathPolicyManagerDialogFragment : DialogFragment() {
+/**
+ * "Path Routing": the single screen for SCION matchers, the policy library and the
+ * read-only default policy. Open it only through [com.wireguard.android.util.PathRoutingLauncher]
+ * so every entry point (tunnel list, editor, detail, flow details) behaves the same.
+ */
+class PathRoutingDialogFragment : DialogFragment() {
 
     private lateinit var tvDefaultPolicySummary: TextView
-    private lateinit var btnEditDefaultPolicy: View
+    private lateinit var cardDefaultPolicy: View
 
     private lateinit var tvMatchersSectionTitle: TextView
     private lateinit var btnAddMatcher: View
@@ -125,10 +130,10 @@ class PathPolicyManagerDialogFragment : DialogFragment() {
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        val root = inflater.inflate(R.layout.dialog_path_policy_manager, container, false)
+        val root = inflater.inflate(R.layout.dialog_path_routing, container, false)
 
         tvDefaultPolicySummary = root.findViewById(R.id.tv_default_policy_summary)
-        btnEditDefaultPolicy = root.findViewById(R.id.btn_edit_default_policy)
+        cardDefaultPolicy = root.findViewById(R.id.card_default_policy)
 
         tvMatchersSectionTitle = root.findViewById(R.id.tv_matchers_section_title)
         btnAddMatcher = root.findViewById(R.id.btn_add_matcher)
@@ -150,18 +155,8 @@ class PathPolicyManagerDialogFragment : DialogFragment() {
         root.findViewById<View>(R.id.btn_import_policy).setOnClickListener { fileImportLauncher.launch("application/json") }
         root.findViewById<View>(R.id.btn_export_policy).setOnClickListener { fileExportLauncher.launch("scitra-policy.json") }
 
-        // Edit Default Policy
-        btnEditDefaultPolicy.setOnClickListener {
-            if (!isAdded || isStateSaved) return@setOnClickListener
-            val defaultEntry = policiesMap["default"] ?: ScitraPolicyEntry()
-            val dialog = PolicyEditorDialogFragment.newInstance(
-                originalPolicyName = "default",
-                policyEntry = defaultEntry,
-                existingPolicies = policiesMap.keys.toList(),
-                isDefault = true
-            )
-            dialog.show(childFragmentManager, PolicyEditorDialogFragment.TAG)
-        }
+        // Default policy is read-only: tapping explains what it does.
+        cardDefaultPolicy.setOnClickListener { showDefaultPolicyExplanation() }
 
         // Add Matcher Button
         btnAddMatcher.setOnClickListener {
@@ -193,17 +188,6 @@ class PathPolicyManagerDialogFragment : DialogFragment() {
         }
 
         renderAll()
-
-        val scrollToLibrary = arguments?.getBoolean(KEY_SCROLL_TO_LIBRARY, false) ?: false
-        if (scrollToLibrary) {
-            val scrollView = root.findViewById<android.widget.ScrollView>(R.id.scroll_policy_hub)
-            val target = root.findViewById<View>(R.id.section_policy_library)
-            if (scrollView != null && target != null) {
-                scrollView.post {
-                    scrollView.smoothScrollTo(0, target.top)
-                }
-            }
-        }
 
         return root
     }
@@ -284,32 +268,33 @@ class PathPolicyManagerDialogFragment : DialogFragment() {
     }
 
     private fun renderDefaultPolicyCard() {
+        tvDefaultPolicySummary.setText(R.string.default_policy_subtitle)
+        tvDefaultPolicySummary.error = null
+    }
+
+    /** Explains the catch-all default policy; it is intentionally not editable from here. */
+    private fun showDefaultPolicyExplanation() {
+        val ctx = context ?: return
+        val message = StringBuilder(getString(R.string.default_policy_explain))
         val defaultEntry = policiesMap["default"]
         if (defaultEntry != null) {
-            val parts = mutableListOf<String>()
             if (defaultEntry.ordering.isNotEmpty()) {
-                val ordNames = defaultEntry.ordering.map { keyToReadable(it) }
-                parts.add("Ordering: ${ordNames.joinToString(", ")}")
-            } else {
-                parts.add("Ordering: Daemon default")
+                val order = defaultEntry.ordering.joinToString(", ") { keyToReadable(it) }
+                message.append("\n\n").append(getString(R.string.default_policy_explain_order, order))
             }
-
             if (defaultEntry.requirements.hasConstraints) {
                 val reqs = mutableListOf<String>()
                 defaultEntry.requirements.minMtu?.let { reqs.add("MTU $it") }
                 defaultEntry.requirements.maxMetaLat?.let { reqs.add("Lat ${it}ms") }
                 defaultEntry.requirements.minMetaBw?.let { reqs.add("BW $it kbps") }
-                parts.add(reqs.joinToString(", "))
+                message.append("\n").append(reqs.joinToString(", "))
             }
-
-            if (defaultEntry.acl.isNotEmpty()) {
-                parts.add("${defaultEntry.acl.size} ACL rule(s)")
-            }
-
-            tvDefaultPolicySummary.text = parts.joinToString(" • ")
-        } else {
-            tvDefaultPolicySummary.text = "Implicit empty policy (evaluates all reachable candidate paths)"
         }
+        AlertDialog.Builder(ctx)
+            .setTitle(R.string.default_policy_explain_title)
+            .setMessage(message)
+            .setPositiveButton(android.R.string.ok, null)
+            .show()
     }
 
     private fun renderMatchersList() {
@@ -670,7 +655,7 @@ class PathPolicyManagerDialogFragment : DialogFragment() {
                 return@launch
             }
             setFragmentResult(
-                REQUEST_KEY_POLICY,
+                REQUEST_KEY_PATH_ROUTING,
                 bundleOf(
                     KEY_RESULT_JSON to jsonString,
                     KEY_RESULT_TUNNEL_NAME to arguments?.getString(KEY_TUNNEL_NAME)
@@ -735,29 +720,23 @@ class PathPolicyManagerDialogFragment : DialogFragment() {
     }
 
     companion object {
-        const val TAG = "PathPolicyManagerDialogFragment"
-        const val REQUEST_KEY_POLICY = "request_key_policy"
+        const val TAG = "PathRoutingDialogFragment"
+        const val REQUEST_KEY_PATH_ROUTING = "request_key_path_routing"
         const val KEY_RESULT_JSON = "key_result_json"
         const val KEY_RESULT_TUNNEL_NAME = "key_result_tunnel_name"
         const val KEY_POLICY_JSON = "key_policy_json"
         const val KEY_SAVED_DRAFT_JSON = "key_saved_draft_json"
         const val KEY_TUNNEL_NAME = "key_tunnel_name"
-        const val KEY_SCROLL_TO_LIBRARY = "key_scroll_to_library"
 
         fun newInstance(
             currentPolicyJson: String,
-            scrollToLibrary: Boolean = false,
             tunnelName: String? = null
-        ): PathPolicyManagerDialogFragment {
+        ): PathRoutingDialogFragment {
             val args = Bundle().apply {
                 putString(KEY_POLICY_JSON, currentPolicyJson)
-                putBoolean(KEY_SCROLL_TO_LIBRARY, scrollToLibrary)
                 putString(KEY_TUNNEL_NAME, tunnelName)
             }
-            return PathPolicyManagerDialogFragment().apply { arguments = args }
+            return PathRoutingDialogFragment().apply { arguments = args }
         }
     }
 }
-
-
-

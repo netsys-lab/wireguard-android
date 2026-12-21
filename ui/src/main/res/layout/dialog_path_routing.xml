@@ -33,7 +33,7 @@
             android:layout_centerVertical="true"
             android:layout_toEndOf="@id/btn_close_manager"
             android:layout_marginStart="@dimen/spacing_m"
-            android:text="Path Policies"
+            android:text="@string/path_routing_manager_title"
             android:textColor="@color/scitra_on_surface"
             android:textSize="@dimen/text_title"
             android:textStyle="bold" />
@@ -99,96 +99,6 @@
             android:paddingHorizontal="@dimen/spacing_xl"
             android:paddingBottom="@dimen/spacing_xxl">
 
-            <!-- Intro Header -->
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="SCION Path Routing Hub"
-                android:textColor="@color/scitra_primary"
-                android:textSize="@dimen/text_label"
-                android:textStyle="bold"
-                android:letterSpacing="0.08"
-                android:layout_marginTop="@dimen/spacing_xs" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Configure matchers to filter traffic and route flows to specific path policies."
-                android:textColor="@color/scitra_on_surface_variant"
-                android:textSize="@dimen/text_body"
-                android:layout_marginTop="@dimen/spacing_xxs"
-                android:layout_marginBottom="@dimen/spacing_l" />
-
-            <!-- ============================================== -->
-            <!-- 1. DEFAULT FALLBACK POLICY CARD -->
-            <!-- ============================================== -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:background="@drawable/scitra_selected_card_bg"
-                android:padding="@dimen/spacing_l"
-                android:layout_marginBottom="@dimen/spacing_xxl">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:gravity="center_vertical"
-                    android:layout_marginBottom="@dimen/spacing_s">
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="Default Fallback Policy"
-                        android:textColor="@color/scitra_on_surface"
-                        android:textSize="@dimen/text_body_large"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="22dp"
-                        android:gravity="center"
-                        android:background="@drawable/scitra_badge_chip_bg"
-                        android:paddingHorizontal="@dimen/spacing_s"
-                        android:text="CATCH-ALL"
-                        android:textColor="@color/scitra_on_primary_container"
-                        android:textSize="@dimen/text_label_small"
-                        android:textStyle="bold" />
-                </LinearLayout>
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="Applied automatically to candidate paths when no matcher rule triggers."
-                    android:textColor="@color/scitra_on_surface_variant"
-                    android:textSize="@dimen/text_label"
-                    android:layout_marginBottom="@dimen/spacing_s" />
-
-                <!-- Summary Info -->
-                <TextView
-                    android:id="@+id/tv_default_policy_summary"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="Ordering: meta_latency_asc, hops_asc • Allow all transit ASes"
-                    android:textColor="@color/scitra_primary"
-                    android:textSize="@dimen/text_label"
-                    android:textStyle="bold"
-                    android:layout_marginBottom="@dimen/spacing_m" />
-
-                <androidx.appcompat.widget.AppCompatButton
-                    android:id="@+id/btn_edit_default_policy"
-                    android:layout_width="match_parent"
-                    android:layout_height="38dp"
-                    android:background="@drawable/scitra_btn_outline_bg"
-                    android:text="Edit Default Policy"
-                    android:textAllCaps="false"
-                    android:textColor="@color/scitra_primary"
-                    android:textSize="@dimen/text_body"
-                    android:textStyle="bold" />
-            </LinearLayout>
-
             <!-- ============================================== -->
             <!-- 2. TRAFFIC MATCHERS SECTION -->
             <!-- ============================================== -->
@@ -197,6 +107,7 @@
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
                 android:gravity="center_vertical"
+                android:layout_marginTop="@dimen/spacing_xs"
                 android:layout_marginBottom="@dimen/spacing_xs">
 
                 <TextView
@@ -236,7 +147,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="center"
-                android:text="No custom matchers defined.\nAll traffic will route through the Default Fallback Policy."
+                android:text="No custom matchers defined.\nAll traffic uses the default policy."
                 android:textColor="@color/scitra_outline"
                 android:textSize="@dimen/text_label"
                 android:background="@drawable/scitra_dashed_item_bg"
@@ -312,6 +223,63 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical" />
+
+            <!-- ============================================== -->
+            <!-- 4. DEFAULT POLICY (read-only, tap for explanation) -->
+            <!-- ============================================== -->
+            <LinearLayout
+                android:id="@+id/card_default_policy"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_xl"
+                android:background="@drawable/scitra_surface_card_bg"
+                android:clickable="true"
+                android:focusable="true"
+                android:foreground="?android:attr/selectableItemBackground"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="@dimen/card_padding_horizontal"
+                android:paddingVertical="@dimen/spacing_s">
+
+                <ImageView
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
+                    android:layout_marginEnd="@dimen/spacing_s"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_path_routing"
+                    app:tint="@color/scitra_on_surface_variant" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/default_policy_title"
+                        android:textColor="@color/scitra_on_surface"
+                        android:textSize="@dimen/text_label"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tv_default_policy_summary"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/default_policy_subtitle"
+                        android:textColor="@color/scitra_on_surface_variant"
+                        android:textSize="@dimen/text_label_small" />
+                </LinearLayout>
+
+                <ImageView
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
+                    android:layout_marginStart="@dimen/spacing_s"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_scitra_info"
+                    app:tint="@color/scitra_on_surface_variant" />
+            </LinearLayout>
 
         </LinearLayout>
     </ScrollView>

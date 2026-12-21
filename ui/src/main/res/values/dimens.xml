@@ -36,4 +36,16 @@
     <dimen name="corner_l">16dp</dimen>
     <dimen name="corner_xl">28dp</dimen>
     <dimen name="corner_full">100dp</dimen>
+
+    <!-- Shared card tokens (status card, policy card, app rows on the tunnel detail screen). -->
+    <dimen name="card_corner_radius">@dimen/corner_l</dimen>
+    <dimen name="card_stroke_width">1dp</dimen>
+    <dimen name="card_padding_horizontal">@dimen/spacing_m</dimen>
+    <dimen name="card_padding_vertical">@dimen/spacing_m</dimen>
+    <dimen name="card_gap">@dimen/spacing_s</dimen>
+    <dimen name="top_bar_icon_size">40dp</dimen>
+    <dimen name="status_icon_size">40dp</dimen>
+    <dimen name="stat_tile_gap">@dimen/spacing_s</dimen>
+    <dimen name="stat_tile_padding">@dimen/spacing_s</dimen>
+    <dimen name="sparkline_height">44dp</dimen>
 </resources>

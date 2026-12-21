@@ -99,7 +99,7 @@
                             android:letterSpacing="0.1" />
 
                         <LinearLayout
-                            android:id="@+id/btn_policy_library"
+                            android:id="@+id/btn_path_routing"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_alignParentEnd="true"
@@ -115,17 +115,27 @@
                             <ImageView
                                 android:layout_width="14dp"
                                 android:layout_height="14dp"
-                                android:src="@drawable/ic_policy_book"
+                                android:src="@drawable/ic_path_routing"
                                 app:tint="@color/scitra_primary"
+                                android:importantForAccessibility="no"
                                 android:layout_marginEnd="@dimen/spacing_s" />
 
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="@string/policy_library_title"
+                                android:text="@string/path_routing_manager_title"
                                 android:textColor="@color/scitra_primary"
                                 android:textSize="@dimen/text_label"
                                 android:textStyle="bold" />
+
+                            <ImageView
+                                android:layout_width="12dp"
+                                android:layout_height="12dp"
+                                android:layout_marginStart="@dimen/spacing_xs"
+                                android:importantForAccessibility="no"
+                                android:scaleType="centerInside"
+                                android:src="@drawable/ic_chevron_right"
+                                app:tint="@color/scitra_primary" />
                         </LinearLayout>
                     </RelativeLayout>
 
