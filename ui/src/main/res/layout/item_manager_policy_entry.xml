@@ -1,71 +1,67 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Compact policy row: name, one-line summary, overflow menu. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:orientation="vertical"
-    android:background="@drawable/scitra_card_bg"
-    android:padding="@dimen/spacing_l"
-    android:clickable="true"
-    android:focusable="true"
-    android:foreground="?attr/selectableItemBackground"
-    android:layout_marginBottom="@dimen/spacing_s">
+    android:orientation="vertical">
 
-    <!-- Top Row: Name, Edit/Duplicate/Delete -->
     <LinearLayout
+        android:id="@+id/row_policy"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:minHeight="52dp"
         android:orientation="horizontal"
-        android:gravity="center_vertical">
+        android:gravity="center_vertical"
+        android:paddingStart="@dimen/spacing_l"
+        android:paddingEnd="@dimen/spacing_xxs"
+        android:background="?attr/selectableItemBackground"
+        android:clickable="true"
+        android:focusable="true">
 
-        <!-- Policy Name -->
         <TextView
             android:id="@+id/tv_policy_entry_name"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:maxWidth="160dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/scitra_on_surface"
+            android:textSize="@dimen/text_body"
+            android:textStyle="bold"
+            tools:text="test" />
+
+        <TextView
+            android:id="@+id/tv_policy_entry_summary"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="p1"
-            android:textColor="@color/scitra_on_surface"
-            android:textSize="@dimen/text_body_large"
-            android:textStyle="bold" />
+            android:layout_marginStart="@dimen/spacing_m"
+            android:gravity="end"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/scitra_on_surface_variant"
+            android:textSize="@dimen/text_label"
+            tools:text="1 matcher · Lowest Latency" />
 
-        <!-- Duplicate -->
         <ImageButton
-            android:id="@+id/btn_policy_duplicate"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
+            android:id="@+id/btn_policy_more"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:src="@drawable/ic_action_copy"
+            android:padding="@dimen/spacing_s"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_more_vert"
             app:tint="@color/scitra_on_surface_variant"
-            android:contentDescription="Duplicate policy"
-            android:padding="@dimen/spacing_xs"
-            android:scaleType="centerInside" />
-
-        <!-- Edit -->
-        <ImageButton
-            android:id="@+id/btn_policy_edit"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:src="@drawable/ic_action_edit"
-            app:tint="@color/scitra_primary"
-            android:contentDescription="Edit policy"
-            android:padding="@dimen/spacing_xs"
-            android:scaleType="centerInside"
-            android:layout_marginStart="@dimen/spacing_xs" />
-
-        <!-- Delete -->
-        <ImageButton
-            android:id="@+id/btn_policy_delete"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:src="@drawable/ic_action_delete"
-            app:tint="?attr/colorError"
-            android:contentDescription="Delete policy"
-            android:padding="@dimen/spacing_xs"
-            android:scaleType="centerInside"
-            android:layout_marginStart="@dimen/spacing_xs" />
+            android:contentDescription="@string/path_routing_more_actions" />
     </LinearLayout>
 
+    <View
+        android:id="@+id/divider_policy"
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginStart="@dimen/spacing_l"
+        android:layout_marginEnd="@dimen/spacing_l"
+        android:background="@color/scitra_outline_variant" />
 </LinearLayout>

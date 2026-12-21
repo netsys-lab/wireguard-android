@@ -619,5 +619,16 @@
         <item quantity="one">%d policy</item>
         <item quantity="other">%d policies</item>
     </plurals>
+    <string name="path_routing_drag_to_reorder">Drag to reorder</string>
+    <string name="path_routing_more_actions">More actions</string>
+    <string name="path_routing_move_up">Move up</string>
+    <string name="path_routing_move_down">Move down</string>
+    <string name="path_routing_duplicate">Duplicate</string>
+    <string name="path_routing_all_traffic">All traffic</string>
+    <string name="path_routing_policy_unused">Unused</string>
+    <string name="path_routing_policy_any_path">Any path</string>
+    <plurals name="path_routing_policy_used_by">
+        <item quantity="one">%d matcher</item>
+        <item quantity="other">%d matchers</item>
+    </plurals>
 </resources>
-

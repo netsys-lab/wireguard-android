@@ -155,11 +155,13 @@
                 android:layout_marginBottom="@dimen/spacing_m" />
 
             <!-- Matchers Container -->
-            <LinearLayout
+            <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/layout_matchers_container"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
+                android:background="@drawable/scitra_row_group_bg"
+                android:nestedScrollingEnabled="false"
+                android:overScrollMode="never"
                 android:layout_marginBottom="@dimen/spacing_xxl" />
 
             <!-- ============================================== -->
@@ -222,6 +224,7 @@
                 android:id="@+id/layout_policies_container"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:background="@drawable/scitra_row_group_bg"
                 android:orientation="vertical" />
 
             <!-- ============================================== -->

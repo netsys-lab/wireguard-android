@@ -1,114 +1,90 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Compact matcher row: drag handle, rank, match scope, target policy, overflow menu. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:orientation="vertical"
-    android:background="@drawable/scitra_card_bg"
-    android:padding="@dimen/spacing_l"
-    android:clickable="true"
-    android:focusable="true"
-    android:foreground="?attr/selectableItemBackground"
-    android:layout_marginBottom="@dimen/spacing_s">
+    android:orientation="vertical">
 
-    <!-- Top Row: Rank, Target Policy Badge, Up/Down/Edit/Delete -->
     <LinearLayout
+        android:id="@+id/row_matcher"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:minHeight="52dp"
         android:orientation="horizontal"
-        android:gravity="center_vertical">
+        android:gravity="center_vertical"
+        android:paddingStart="@dimen/spacing_xs"
+        android:paddingEnd="@dimen/spacing_xxs"
+        android:background="?attr/selectableItemBackground"
+        android:clickable="true"
+        android:focusable="true">
 
-        <!-- Rank Badge (#1, #2) -->
+        <ImageView
+            android:id="@+id/iv_matcher_drag_handle"
+            android:layout_width="36dp"
+            android:layout_height="40dp"
+            android:padding="@dimen/spacing_s"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_drag_handle"
+            app:tint="@color/scitra_outline"
+            android:contentDescription="@string/path_routing_drag_to_reorder" />
+
         <TextView
             android:id="@+id/tv_matcher_rank"
             android:layout_width="wrap_content"
-            android:layout_height="24dp"
+            android:layout_height="22dp"
+            android:minWidth="22dp"
             android:gravity="center"
             android:background="@drawable/scitra_badge_chip_bg"
-            android:paddingHorizontal="@dimen/spacing_s"
-            android:text="#1"
+            android:paddingHorizontal="@dimen/spacing_xs"
             android:textColor="@color/scitra_on_primary_container"
             android:textSize="@dimen/text_label_small"
-            android:textStyle="bold" />
+            android:textStyle="bold"
+            tools:text="1" />
 
-        <!-- Target Policy Chip -->
+        <TextView
+            android:id="@+id/tv_matcher_app"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="@dimen/spacing_m"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/scitra_on_surface"
+            android:textSize="@dimen/text_body"
+            tools:text="Camera, Chrome" />
+
         <TextView
             android:id="@+id/tv_matcher_target_policy"
-            android:layout_width="0dp"
-            android:layout_height="24dp"
-            android:layout_weight="1"
-            android:gravity="center_vertical"
-            android:background="@drawable/scitra_status_badge_bg"
-            android:paddingHorizontal="@dimen/spacing_m"
-            android:text="→ Policy: p1"
-            android:textColor="@color/scitra_on_success_container"
-            android:textSize="@dimen/text_label_small"
-            android:textStyle="bold"
-            android:maxLines="1"
-            android:ellipsize="end"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:maxWidth="120dp"
             android:layout_marginStart="@dimen/spacing_s"
-            android:layout_marginEnd="@dimen/spacing_s" />
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/scitra_primary"
+            android:textSize="@dimen/text_label"
+            android:textStyle="bold"
+            tools:text="→ test" />
 
-        <!-- Reorder Up -->
         <ImageButton
-            android:id="@+id/btn_matcher_up"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
+            android:id="@+id/btn_matcher_more"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:src="@drawable/ic_arrow_up"
-            app:tint="@color/scitra_on_surface"
-            android:contentDescription="Move up"
-            android:padding="@dimen/spacing_xs"
-            android:scaleType="centerInside" />
-
-        <!-- Reorder Down -->
-        <ImageButton
-            android:id="@+id/btn_matcher_down"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:src="@drawable/ic_arrow_down"
-            app:tint="@color/scitra_on_surface"
-            android:contentDescription="Move down"
-            android:padding="@dimen/spacing_xs"
-            android:scaleType="centerInside" />
-
-        <!-- Edit -->
-        <ImageButton
-            android:id="@+id/btn_matcher_edit"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:src="@drawable/ic_action_edit"
-            app:tint="@color/scitra_primary"
-            android:contentDescription="Edit matcher"
-            android:padding="@dimen/spacing_xs"
+            android:padding="@dimen/spacing_s"
             android:scaleType="centerInside"
-            android:layout_marginStart="@dimen/spacing_xxs" />
-
-        <!-- Delete -->
-        <ImageButton
-            android:id="@+id/btn_matcher_delete"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:src="@drawable/ic_action_delete"
-            app:tint="?attr/colorError"
-            android:contentDescription="Delete matcher"
-            android:padding="@dimen/spacing_xs"
-            android:scaleType="centerInside"
-            android:layout_marginStart="@dimen/spacing_xxs" />
+            android:src="@drawable/ic_more_vert"
+            app:tint="@color/scitra_on_surface_variant"
+            android:contentDescription="@string/path_routing_more_actions" />
     </LinearLayout>
 
-    <!-- App / Match Target Line -->
-    <TextView
-        android:id="@+id/tv_matcher_app"
+    <View
+        android:id="@+id/divider_matcher"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="App: com.example.app"
-        android:textColor="@color/scitra_on_surface"
-        android:textSize="@dimen/text_body"
-        android:textStyle="bold"
-        android:layout_marginTop="@dimen/spacing_s" />
-
+        android:layout_height="1dp"
+        android:layout_marginStart="@dimen/spacing_l"
+        android:layout_marginEnd="@dimen/spacing_l"
+        android:background="@color/scitra_outline_variant" />
 </LinearLayout>
