@@ -12,6 +12,7 @@ import androidx.lifecycle.lifecycleScope
 import com.wireguard.android.R
 import com.wireguard.android.viewmodel.FlowPathViewModel
 import com.wireguard.android.util.CandidateSelector
+import com.wireguard.android.util.applySystemBarPadding
 import com.wireguard.android.model.ObservableTunnel
 import com.wireguard.android.model.FlowContextState
 import com.wireguard.android.model.PathPreviewUiModel
@@ -40,6 +41,7 @@ class PathOverrideFragment : BaseFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        view.applySystemBarPadding(left = true, top = true, right = true, bottom = true)
 
         val vm = ViewModelProvider(requireActivity())[FlowPathViewModel::class.java]
         viewLifecycleOwner.lifecycleScope.launch {

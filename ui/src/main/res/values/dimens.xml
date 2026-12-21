@@ -9,4 +9,31 @@
     <dimen name="bottom_sheet_top_padding">8dp</dimen>
     <dimen name="bottom_sheet_icon_padding">16dp</dimen>
     <dimen name="tunnel_list_placeholder_margin">16dp</dimen>
+    <!-- Type scale. Use these instead of raw sp values; 11sp is the smallest size. -->
+    <dimen name="text_label_small">11sp</dimen>
+    <dimen name="text_label">12sp</dimen>
+    <dimen name="text_body">14sp</dimen>
+    <dimen name="text_body_large">16sp</dimen>
+    <dimen name="text_title">18sp</dimen>
+    <dimen name="text_headline">24sp</dimen>
+    <dimen name="text_display">28sp</dimen>
+
+    <!-- Spacing scale (4dp grid, plus 2dp for hairline gaps). -->
+    <dimen name="spacing_xxs">2dp</dimen>
+    <dimen name="spacing_xs">4dp</dimen>
+    <dimen name="spacing_s">8dp</dimen>
+    <dimen name="spacing_m">12dp</dimen>
+    <dimen name="spacing_l">16dp</dimen>
+    <dimen name="spacing_xl">20dp</dimen>
+    <dimen name="spacing_xxl">24dp</dimen>
+    <dimen name="spacing_xxxl">32dp</dimen>
+    <dimen name="spacing_huge">48dp</dimen>
+
+    <!-- Corner scale (Material 3 shape steps). -->
+    <dimen name="corner_xs">4dp</dimen>
+    <dimen name="corner_s">8dp</dimen>
+    <dimen name="corner_m">12dp</dimen>
+    <dimen name="corner_l">16dp</dimen>
+    <dimen name="corner_xl">28dp</dimen>
+    <dimen name="corner_full">100dp</dimen>
 </resources>

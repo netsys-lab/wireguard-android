@@ -8,9 +8,9 @@
     android:layout_height="wrap_content"
     android:orientation="vertical"
     android:background="@drawable/scitra_bottom_sheet_bg"
-    android:paddingHorizontal="20dp"
-    android:paddingTop="24dp"
-    android:paddingBottom="32dp">
+    android:paddingHorizontal="@dimen/spacing_xl"
+    android:paddingTop="@dimen/spacing_xxl"
+    android:paddingBottom="@dimen/spacing_xxxl">
 
     <!-- Header Title -->
     <TextView
@@ -18,17 +18,17 @@
         android:layout_height="wrap_content"
         android:text="Backend Traffic Mode"
         android:textColor="@color/scitra_on_surface"
-        android:textSize="18sp"
+        android:textSize="@dimen/text_title"
         android:textStyle="bold" />
 
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        android:layout_marginBottom="16dp"
+        android:layout_marginTop="@dimen/spacing_xs"
+        android:layout_marginBottom="@dimen/spacing_l"
         android:text="Switch between live network traffic and simulated mock scenarios."
         android:textColor="@color/scitra_on_surface_variant"
-        android:textSize="13sp" />
+        android:textSize="@dimen/text_body" />
 
     <!-- Mode Toggle (Live vs Mock) -->
     <RadioGroup
@@ -36,7 +36,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:layout_marginBottom="16dp">
+        android:layout_marginBottom="@dimen/spacing_l">
 
         <RadioButton
             android:id="@+id/radio_live_mode"
@@ -44,8 +44,8 @@
             android:layout_height="wrap_content"
             android:text="Live Backend (Real Network)"
             android:textColor="@color/scitra_on_surface"
-            android:textSize="14sp"
-            android:paddingVertical="8dp" />
+            android:textSize="@dimen/text_body"
+            android:paddingVertical="@dimen/spacing_s" />
 
         <RadioButton
             android:id="@+id/radio_mock_mode"
@@ -53,8 +53,8 @@
             android:layout_height="wrap_content"
             android:text="Mock Backend (Simulated Data)"
             android:textColor="@color/scitra_on_surface"
-            android:textSize="14sp"
-            android:paddingVertical="8dp" />
+            android:textSize="@dimen/text_body"
+            android:paddingVertical="@dimen/spacing_s" />
     </RadioGroup>
 
     <!-- Scenarios Section Header -->
@@ -64,9 +64,9 @@
         android:layout_height="wrap_content"
         android:text="Mock Scenarios"
         android:textColor="@color/scitra_primary"
-        android:textSize="14sp"
+        android:textSize="@dimen/text_body"
         android:textStyle="bold"
-        android:layout_marginBottom="8dp" />
+        android:layout_marginBottom="@dimen/spacing_s" />
 
     <!-- Scenario Radio Group -->
     <RadioGroup
@@ -74,7 +74,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:layout_marginBottom="20dp">
+        android:layout_marginBottom="@dimen/spacing_xl">
 
         <RadioButton
             android:id="@+id/scenario_default"
@@ -82,8 +82,8 @@
             android:layout_height="wrap_content"
             android:text="Standard Multi-Path\n(Diverse candidates: Lowest Latency, Highest Bandwidth, Shortest Path)"
             android:textColor="@color/scitra_on_surface"
-            android:textSize="13sp"
-            android:paddingVertical="6dp" />
+            android:textSize="@dimen/text_body"
+            android:paddingVertical="@dimen/spacing_s" />
 
         <RadioButton
             android:id="@+id/scenario_globe_showcase"
@@ -91,8 +91,8 @@
             android:layout_height="wrap_content"
             android:text="Globe 3D Showcase\n(Intercontinental coordinates across Europe, US, and Asia for 3D Globe)"
             android:textColor="@color/scitra_on_surface"
-            android:textSize="13sp"
-            android:paddingVertical="6dp" />
+            android:textSize="@dimen/text_body"
+            android:paddingVertical="@dimen/spacing_s" />
 
         <RadioButton
             android:id="@+id/scenario_policy_fallback"
@@ -100,8 +100,8 @@
             android:layout_height="wrap_content"
             android:text="Policy Fallback Mode\n(Simulates policy constraint failure and fallback rule activation)"
             android:textColor="@color/scitra_on_surface"
-            android:textSize="13sp"
-            android:paddingVertical="6dp" />
+            android:textSize="@dimen/text_body"
+            android:paddingVertical="@dimen/spacing_s" />
 
         <RadioButton
             android:id="@+id/scenario_pending"
@@ -109,8 +109,8 @@
             android:layout_height="wrap_content"
             android:text="Pending Path Discovery\n(Simulates path lookup latency with loading state and automatic retry)"
             android:textColor="@color/scitra_on_surface"
-            android:textSize="13sp"
-            android:paddingVertical="6dp" />
+            android:textSize="@dimen/text_body"
+            android:paddingVertical="@dimen/spacing_s" />
 
         <RadioButton
             android:id="@+id/scenario_stale_override"
@@ -118,8 +118,8 @@
             android:layout_height="wrap_content"
             android:text="Stale Override\n(Active path override marked as stale/expired to test recovery)"
             android:textColor="@color/scitra_on_surface"
-            android:textSize="13sp"
-            android:paddingVertical="6dp" />
+            android:textSize="@dimen/text_body"
+            android:paddingVertical="@dimen/spacing_s" />
 
         <RadioButton
             android:id="@+id/scenario_multi_flow"
@@ -127,8 +127,8 @@
             android:layout_height="wrap_content"
             android:text="Multiple Concurrent Flows\n(Multiple active SCION flows to test flow list and detail switching)"
             android:textColor="@color/scitra_on_surface"
-            android:textSize="13sp"
-            android:paddingVertical="6dp" />
+            android:textSize="@dimen/text_body"
+            android:paddingVertical="@dimen/spacing_s" />
 
         <RadioButton
             android:id="@+id/scenario_high_latency"
@@ -136,8 +136,8 @@
             android:layout_height="wrap_content"
             android:text="High Latency / Congestion\n(Degraded paths with 300ms+ latency and high jitter)"
             android:textColor="@color/scitra_on_surface"
-            android:textSize="13sp"
-            android:paddingVertical="6dp" />
+            android:textSize="@dimen/text_body"
+            android:paddingVertical="@dimen/spacing_s" />
 
         <RadioButton
             android:id="@+id/scenario_empty"
@@ -145,8 +145,8 @@
             android:layout_height="wrap_content"
             android:text="Empty Flows\n(Zero active flows to test empty list state)"
             android:textColor="@color/scitra_on_surface"
-            android:textSize="13sp"
-            android:paddingVertical="6dp" />
+            android:textSize="@dimen/text_body"
+            android:paddingVertical="@dimen/spacing_s" />
     </RadioGroup>
 
     <!-- Buttons -->
@@ -169,7 +169,7 @@
             style="@style/Widget.Material3.Button"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
+            android:layout_marginStart="@dimen/spacing_s"
             android:text="Apply" />
     </LinearLayout>
 

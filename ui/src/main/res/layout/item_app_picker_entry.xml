@@ -4,8 +4,8 @@
     android:layout_height="wrap_content"
     android:orientation="horizontal"
     android:background="@drawable/scitra_card_bg"
-    android:padding="12dp"
-    android:layout_marginBottom="6dp"
+    android:padding="@dimen/spacing_m"
+    android:layout_marginBottom="@dimen/spacing_s"
     android:gravity="center_vertical"
     android:clickable="true"
     android:focusable="true">
@@ -23,7 +23,7 @@
         android:layout_height="wrap_content"
         android:layout_weight="1"
         android:orientation="vertical"
-        android:layout_marginStart="14dp">
+        android:layout_marginStart="@dimen/spacing_l">
 
         <TextView
             android:id="@+id/tv_app_picker_name"
@@ -31,7 +31,7 @@
             android:layout_height="wrap_content"
             android:text="Chrome"
             android:textColor="@color/scitra_on_surface"
-            android:textSize="14sp"
+            android:textSize="@dimen/text_body"
             android:textStyle="bold" />
 
         <TextView
@@ -41,8 +41,8 @@
             android:text="com.android.chrome"
             android:textColor="@color/scitra_outline"
             android:fontFamily="monospace"
-            android:textSize="11sp"
-            android:layout_marginTop="2dp" />
+            android:textSize="@dimen/text_label_small"
+            android:layout_marginTop="@dimen/spacing_xxs" />
     </LinearLayout>
 
 </LinearLayout>

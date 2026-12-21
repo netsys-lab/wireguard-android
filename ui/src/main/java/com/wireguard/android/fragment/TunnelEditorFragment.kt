@@ -142,8 +142,10 @@ class TunnelEditorFragment : BaseFragment(), MenuProvider {
         val binding = binding ?: return
         if (advancedMode) {
             binding.btnToggleAdvanced.setImageResource(R.drawable.ic_visibility_off)
+            binding.btnToggleAdvanced.contentDescription = getString(R.string.hide_advanced_fields)
         } else {
             binding.btnToggleAdvanced.setImageResource(R.drawable.ic_visibility)
+            binding.btnToggleAdvanced.contentDescription = getString(R.string.show_advanced_fields)
         }
     }
 

@@ -5,7 +5,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:padding="24dp"
+    android:padding="@dimen/spacing_xxl"
     android:background="@drawable/scitra_bottom_sheet_bg">
 
     <!-- Drag handle indicator -->
@@ -14,12 +14,12 @@
         android:layout_height="4dp"
         android:layout_gravity="center_horizontal"
         android:background="@color/scitra_outline"
-        android:layout_marginBottom="16dp"/>
+        android:layout_marginBottom="@dimen/spacing_l"/>
 
     <RelativeLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="12dp">
+        android:layout_marginBottom="@dimen/spacing_m">
 
         <TextView
             android:layout_width="wrap_content"
@@ -27,7 +27,7 @@
             android:layout_centerHorizontal="true"
             android:text="Add New Tunnel"
             android:textColor="@color/scitra_on_surface"
-            android:textSize="20sp"
+            android:textSize="@dimen/text_title"
             android:textStyle="bold" />
 
         <TextView
@@ -37,7 +37,7 @@
             android:layout_alignParentEnd="true"
             android:layout_centerVertical="true"
             android:text="✕"
-            android:textSize="20sp"
+            android:textSize="@dimen/text_title"
             android:textColor="@color/scitra_on_surface_variant"
             android:clickable="true"
             android:focusable="true"/>
@@ -48,10 +48,10 @@
         android:layout_height="wrap_content"
         android:text="Choose how you want to configure your secure connection."
         android:textColor="@color/scitra_on_surface_variant"
-        android:textSize="14sp"
+        android:textSize="@dimen/text_body"
         android:textAlignment="center"
         android:gravity="center"
-        android:layout_marginBottom="24dp" />
+        android:layout_marginBottom="@dimen/spacing_xxl" />
 
     <LinearLayout
         android:id="@+id/create_from_qrcode"
@@ -59,8 +59,8 @@
         android:layout_height="wrap_content"
         android:orientation="horizontal"
         android:background="@drawable/scitra_card_bg"
-        android:padding="20dp"
-        android:layout_marginBottom="16dp"
+        android:padding="@dimen/spacing_xl"
+        android:layout_marginBottom="@dimen/spacing_l"
         android:gravity="center_vertical"
         android:clickable="true"
         android:focusable="true">
@@ -69,7 +69,7 @@
             android:layout_width="48dp"
             android:layout_height="48dp"
             android:background="@drawable/scitra_icon_bg"
-            android:layout_marginEnd="16dp">
+            android:layout_marginEnd="@dimen/spacing_l">
             <ImageView
                 android:layout_width="24dp"
                 android:layout_height="24dp"
@@ -87,15 +87,15 @@
                 android:layout_height="wrap_content"
                 android:text="Scan QR Code"
                 android:textColor="@color/scitra_on_surface"
-                android:textSize="16sp"
+                android:textSize="@dimen/text_body_large"
                 android:textStyle="bold" />
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Instantly import configuration from image"
                 android:textColor="@color/scitra_on_surface_variant"
-                android:textSize="12sp"
-                android:layout_marginTop="2dp" />
+                android:textSize="@dimen/text_label"
+                android:layout_marginTop="@dimen/spacing_xxs" />
         </LinearLayout>
     </LinearLayout>
 
@@ -105,8 +105,8 @@
         android:layout_height="wrap_content"
         android:orientation="horizontal"
         android:background="@drawable/scitra_card_bg"
-        android:padding="20dp"
-        android:layout_marginBottom="16dp"
+        android:padding="@dimen/spacing_xl"
+        android:layout_marginBottom="@dimen/spacing_l"
         android:gravity="center_vertical"
         android:clickable="true"
         android:focusable="true">
@@ -115,7 +115,7 @@
             android:layout_width="48dp"
             android:layout_height="48dp"
             android:background="@drawable/scitra_icon_bg"
-            android:layout_marginEnd="16dp">
+            android:layout_marginEnd="@dimen/spacing_l">
             <ImageView
                 android:layout_width="24dp"
                 android:layout_height="24dp"
@@ -133,15 +133,15 @@
                 android:layout_height="wrap_content"
                 android:text="Manual Configuration"
                 android:textColor="@color/scitra_on_surface"
-                android:textSize="16sp"
+                android:textSize="@dimen/text_body_large"
                 android:textStyle="bold" />
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Enter your keys and endpoint details manually"
                 android:textColor="@color/scitra_on_surface_variant"
-                android:textSize="12sp"
-                android:layout_marginTop="2dp" />
+                android:textSize="@dimen/text_label"
+                android:layout_marginTop="@dimen/spacing_xxs" />
         </LinearLayout>
     </LinearLayout>
 
@@ -151,8 +151,8 @@
         android:layout_height="wrap_content"
         android:orientation="horizontal"
         android:background="@drawable/scitra_card_bg"
-        android:padding="20dp"
-        android:layout_marginBottom="24dp"
+        android:padding="@dimen/spacing_xl"
+        android:layout_marginBottom="@dimen/spacing_xxl"
         android:gravity="center_vertical"
         android:clickable="true"
         android:focusable="true">
@@ -161,7 +161,7 @@
             android:layout_width="48dp"
             android:layout_height="48dp"
             android:background="@drawable/scitra_icon_bg"
-            android:layout_marginEnd="16dp">
+            android:layout_marginEnd="@dimen/spacing_l">
             <ImageView
                 android:layout_width="24dp"
                 android:layout_height="24dp"
@@ -179,15 +179,15 @@
                 android:layout_height="wrap_content"
                 android:text="Import from file"
                 android:textColor="@color/scitra_on_surface"
-                android:textSize="16sp"
+                android:textSize="@dimen/text_body_large"
                 android:textStyle="bold" />
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Load configuration from an archive or file"
                 android:textColor="@color/scitra_on_surface_variant"
-                android:textSize="12sp"
-                android:layout_marginTop="2dp" />
+                android:textSize="@dimen/text_label"
+                android:layout_marginTop="@dimen/spacing_xxs" />
         </LinearLayout>
     </LinearLayout>
 
@@ -199,7 +199,7 @@
         android:text="Cancel"
         android:textAllCaps="false"
         android:textColor="@color/scitra_on_surface"
-        android:textSize="14sp"
+        android:textSize="@dimen/text_body"
         android:textStyle="bold" />
 
 </LinearLayout>

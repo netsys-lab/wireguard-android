@@ -5,9 +5,9 @@
     android:layout_height="wrap_content"
     android:orientation="horizontal"
     android:gravity="center_vertical"
-    android:paddingVertical="8dp"
-    android:paddingStart="4dp"
-    android:paddingEnd="8dp"
+    android:paddingVertical="@dimen/spacing_s"
+    android:paddingStart="@dimen/spacing_xs"
+    android:paddingEnd="@dimen/spacing_s"
     android:background="@drawable/scitra_flow_item_bg"
     android:minHeight="40dp">
 
@@ -29,7 +29,7 @@
                 android:id="@+id/flow_row_status_dot"
                 android:layout_width="6dp"
                 android:layout_height="6dp"
-                android:layout_marginEnd="4dp"
+                android:layout_marginEnd="@dimen/spacing_xs"
                 android:src="@drawable/status_dot"
                 android:contentDescription="@null"
                 android:importantForAccessibility="no" />
@@ -39,10 +39,10 @@
                 android:id="@+id/flow_row_protocol"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textSize="11sp"
+                android:textSize="@dimen/text_label_small"
                 android:textStyle="bold"
                 android:includeFontPadding="false"
-                android:layout_marginEnd="4dp"
+                android:layout_marginEnd="@dimen/spacing_xs"
                 tools:text="UDP" />
 
             <!-- SCION badge -->
@@ -51,13 +51,13 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/flow_scion_badge_label"
-                android:textSize="7sp"
+                android:textSize="@dimen/text_label_small"
                 android:textStyle="bold"
                 android:textColor="@color/scitra_primary"
                 android:background="@drawable/scitra_status_badge_bg"
                 android:includeFontPadding="false"
                 android:visibility="gone"
-                android:layout_marginEnd="4dp"
+                android:layout_marginEnd="@dimen/spacing_xs"
                 tools:visibility="visible" />
 
             <!-- Destination (primary) -->
@@ -66,7 +66,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:textSize="11sp"
+                android:textSize="@dimen/text_label_small"
                 android:maxLines="1"
                 android:ellipsize="end"
                 android:includeFontPadding="false"
@@ -79,7 +79,7 @@
             android:id="@+id/flow_row_secondary_dst"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textSize="9sp"
+            android:textSize="@dimen/text_label_small"
             android:maxLines="1"
             android:ellipsize="end"
             android:includeFontPadding="false"
@@ -95,7 +95,7 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="0.22"
-        android:textSize="10sp"
+        android:textSize="@dimen/text_label_small"
         android:gravity="end"
         android:includeFontPadding="false"
         android:maxLines="4"
@@ -107,7 +107,7 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="0.22"
-        android:textSize="10sp"
+        android:textSize="@dimen/text_label_small"
         android:gravity="end"
         android:includeFontPadding="false"
         android:maxLines="4"

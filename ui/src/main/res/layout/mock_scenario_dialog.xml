@@ -8,13 +8,13 @@
     android:layout_height="wrap_content"
     android:orientation="vertical"
     android:background="@drawable/scitra_dialog_bg"
-    android:padding="20dp">
+    android:padding="@dimen/spacing_xl">
 
     <!-- Top Bar: Title + Close Icon -->
     <RelativeLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="14dp">
+        android:layout_marginBottom="@dimen/spacing_l">
 
         <LinearLayout
             android:layout_width="wrap_content"
@@ -29,7 +29,7 @@
                 android:layout_height="28dp"
                 android:src="@drawable/ic_globe"
                 app:tint="@color/scitra_primary"
-                android:layout_marginEnd="10dp" />
+                android:layout_marginEnd="@dimen/spacing_m" />
 
             <LinearLayout
                 android:layout_width="wrap_content"
@@ -41,7 +41,7 @@
                     android:layout_height="wrap_content"
                     android:text="Mock Backend Simulation"
                     android:textColor="@color/scitra_on_surface"
-                    android:textSize="17sp"
+                    android:textSize="@dimen/text_body_large"
                     android:textStyle="bold" />
 
                 <TextView
@@ -49,7 +49,7 @@
                     android:layout_height="wrap_content"
                     android:text="SHOWCASE &amp; TESTING ENVIRONMENT"
                     android:textColor="@color/scitra_primary"
-                    android:textSize="10sp"
+                    android:textSize="@dimen/text_label_small"
                     android:textStyle="bold"
                     android:letterSpacing="0.08" />
             </LinearLayout>
@@ -64,7 +64,7 @@
             android:src="@drawable/ic_close"
             app:tint="@color/scitra_on_surface_variant"
             android:background="?android:attr/selectableItemBackgroundBorderless"
-            android:padding="6dp"
+            android:padding="@dimen/spacing_s"
             android:contentDescription="@string/cancel" />
     </RelativeLayout>
 
@@ -85,25 +85,25 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
                 android:background="@drawable/scitra_section_card_bg"
-                android:padding="16dp"
-                android:layout_marginBottom="4dp">
+                android:padding="@dimen/spacing_l"
+                android:layout_marginBottom="@dimen/spacing_xs">
 
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="You are switching to mocked backend traffic to showcase further functionality of the app."
                     android:textColor="@color/scitra_on_surface"
-                    android:textSize="13sp"
+                    android:textSize="@dimen/text_body"
                     android:textStyle="bold"
                     android:lineSpacingExtra="2dp" />
 
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
+                    android:layout_marginTop="@dimen/spacing_s"
                     android:text="Real-time network traffic and SCION path metrics are continuously simulated across multiple flows and global routes. This allows you to explore the app's full capabilities without requiring a live SCION network."
                     android:textColor="@color/scitra_on_surface_variant"
-                    android:textSize="12sp"
+                    android:textSize="@dimen/text_label"
                     android:lineSpacingExtra="2dp" />
             </LinearLayout>
 
@@ -116,7 +116,7 @@
         android:layout_height="wrap_content"
         android:orientation="horizontal"
         android:gravity="end"
-        android:layout_marginTop="12dp">
+        android:layout_marginTop="@dimen/spacing_m">
 
         <Button
             android:id="@+id/btn_cancel"
@@ -131,7 +131,7 @@
             style="@style/Widget.Material3.Button"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
+            android:layout_marginStart="@dimen/spacing_s"
             android:text="Start Simulation"
             android:backgroundTint="@color/scitra_primary"
             android:textColor="@color/scitra_on_primary" />

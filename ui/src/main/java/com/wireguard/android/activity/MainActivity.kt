@@ -14,6 +14,10 @@ import androidx.activity.addCallback
 import androidx.appcompat.app.ActionBar
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
+import androidx.core.view.ViewCompat
+import androidx.core.view.doOnAttach
+import androidx.core.view.isInvisible
+import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.FragmentTransaction
 import androidx.fragment.app.commit
@@ -21,6 +25,7 @@ import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.wireguard.android.R
 import com.wireguard.android.fragment.TunnelDetailFragment
 import com.wireguard.android.fragment.TunnelEditorFragment
+import com.wireguard.android.fragment.TunnelListFragment
 import com.wireguard.android.model.ObservableTunnel
 
 /**
@@ -49,9 +54,20 @@ class MainActivity : BaseActivity(), FragmentManager.OnBackStackChangedListener 
             selectedTunnel = null
     }
 
+    /**
+     * In the one-pane layout, detail screens are added on top of the tunnel list in the same
+     * container. Hide the covered list so TalkBack, keyboard focus and touches cannot reach it.
+     */
+    private fun updateCoveredListVisibility() {
+        if (isTwoPaneLayout) return
+        val listView = supportFragmentManager.fragments.firstOrNull { it is TunnelListFragment }?.view ?: return
+        listView.isInvisible = supportFragmentManager.backStackEntryCount >= 1
+    }
+
     override fun onBackStackChanged() {
         val backStackEntries = supportFragmentManager.backStackEntryCount
         backPressedCallback?.isEnabled = backStackEntries >= 1
+        updateCoveredListVisibility()
         if (actionBar == null) return
         // Do not show the home menu when the two-pane layout is at the detail view (see above).
         val minBackStackEntries = if (isTwoPaneLayout) 2 else 1
@@ -70,6 +86,13 @@ class MainActivity : BaseActivity(), FragmentManager.OnBackStackChangedListener 
         actionBar?.hide()
         isTwoPaneLayout = findViewById<View?>(R.id.master_detail_wrapper) != null
         supportFragmentManager.addOnBackStackChangedListener(this)
+        supportFragmentManager.registerFragmentLifecycleCallbacks(object : FragmentManager.FragmentLifecycleCallbacks() {
+            override fun onFragmentViewCreated(fm: FragmentManager, f: Fragment, v: View, savedInstanceState: Bundle?) {
+                // A view added after the window's last inset pass gets no insets until a new pass.
+                v.doOnAttach { ViewCompat.requestApplyInsets(it) }
+                if (f is TunnelListFragment) updateCoveredListVisibility()
+            }
+        }, false)
         backPressedCallback = onBackPressedDispatcher.addCallback(this) { handleBackPressed() }
         onBackStackChanged()
 

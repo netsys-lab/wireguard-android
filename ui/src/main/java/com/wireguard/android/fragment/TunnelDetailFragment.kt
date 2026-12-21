@@ -30,6 +30,7 @@ import com.wireguard.android.model.ObservableTunnel
 import com.wireguard.android.model.SCIONInfoDto
 import com.wireguard.android.model.parseSCIONInfo
 import com.wireguard.android.util.FlowRateCalculator
+import com.wireguard.android.util.applySystemBarPadding
 import com.wireguard.android.util.FlowRepository
 import com.wireguard.android.util.RealFlowRepository
 import com.wireguard.android.util.FlowRowBinder
@@ -100,6 +101,9 @@ class TunnelDetailFragment : BaseFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        view.applySystemBarPadding(left = true, top = true, right = true)
+        view.findViewById<View>(R.id.detail_scroll).applySystemBarPadding(bottom = true)
+        view.findViewById<View>(R.id.detail_bottom_bar).applySystemBarPadding(bottom = true)
         val binding = binding ?: return
         binding.fragment = this
         val resolver = FlowAppResolver(requireContext())
@@ -660,7 +664,7 @@ class TunnelDetailFragment : BaseFragment() {
         val tv = TextView(context).apply {
             text = msg
             setTextColor(ContextCompat.getColor(context, R.color.scitra_on_surface_variant))
-            textSize = 13f
+            setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, context.resources.getDimension(R.dimen.text_body))
             gravity = Gravity.CENTER
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,

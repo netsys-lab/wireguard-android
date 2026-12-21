@@ -4,7 +4,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:padding="16dp">
+    android:padding="@dimen/spacing_l">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -17,10 +17,10 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="SCION Paths Snapshot"
-            android:textSize="20sp"
+            android:textSize="@dimen/text_title"
             android:textStyle="bold"
             android:textColor="?android:attr/textColorPrimary"
-            android:layout_marginBottom="12dp" />
+            android:layout_marginBottom="@dimen/spacing_m" />
 
         <!-- Empty State View -->
         <LinearLayout
@@ -29,7 +29,7 @@
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:gravity="center"
-            android:padding="24dp"
+            android:padding="@dimen/spacing_xxl"
             android:visibility="gone">
 
             <TextView
@@ -37,7 +37,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Keine SCION-Pfade verfügbar."
-                android:textSize="16sp"
+                android:textSize="@dimen/text_body_large"
                 android:textStyle="bold"
                 android:textColor="?android:attr/textColorSecondary" />
         </LinearLayout>
@@ -56,9 +56,9 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Global Selection Strategie: N/A"
-                android:textSize="14sp"
+                android:textSize="@dimen/text_body"
                 android:textColor="?android:attr/textColorPrimary"
-                android:layout_marginBottom="4dp" />
+                android:layout_marginBottom="@dimen/spacing_xs" />
 
             <!-- Last Refresh -->
             <TextView
@@ -66,19 +66,19 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Last Refresh: N/A"
-                android:textSize="12sp"
+                android:textSize="@dimen/text_label"
                 android:textColor="?android:attr/textColorSecondary"
-                android:layout_marginBottom="12dp" />
+                android:layout_marginBottom="@dimen/spacing_m" />
 
             <!-- IA Pair Label & Spinner -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="IA - Paare:"
-                android:textSize="14sp"
+                android:textSize="@dimen/text_body"
                 android:textStyle="bold"
                 android:textColor="?android:attr/textColorPrimary"
-                android:layout_marginBottom="4dp" />
+                android:layout_marginBottom="@dimen/spacing_xs" />
 
             <Spinner
                 android:id="@+id/spinner_ia_pairs"
@@ -88,7 +88,7 @@
                 android:popupBackground="@drawable/scitra_dropdown_popup_bg"
                 android:popupElevation="12dp"
                 android:dropDownVerticalOffset="4dp"
-                android:layout_marginBottom="12dp" />
+                android:layout_marginBottom="@dimen/spacing_m" />
 
             <!-- Available Paths Count -->
             <TextView
@@ -96,19 +96,19 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Available Paths: 0"
-                android:textSize="14sp"
+                android:textSize="@dimen/text_body"
                 android:textColor="?android:attr/textColorPrimary"
-                android:layout_marginBottom="8dp" />
+                android:layout_marginBottom="@dimen/spacing_s" />
 
             <!-- Path Selection Spinner -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Selected Path:"
-                android:textSize="14sp"
+                android:textSize="@dimen/text_body"
                 android:textStyle="bold"
                 android:textColor="?android:attr/textColorPrimary"
-                android:layout_marginBottom="4dp" />
+                android:layout_marginBottom="@dimen/spacing_xs" />
 
             <Spinner
                 android:id="@+id/spinner_paths"
@@ -118,7 +118,7 @@
                 android:popupBackground="@drawable/scitra_dropdown_popup_bg"
                 android:popupElevation="12dp"
                 android:dropDownVerticalOffset="4dp"
-                android:layout_marginBottom="16dp" />
+                android:layout_marginBottom="@dimen/spacing_l" />
 
             <!-- Path Detail Card -->
             <LinearLayout
@@ -126,7 +126,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="12dp"
+                android:padding="@dimen/spacing_m"
                 android:background="?android:attr/selectableItemBackground"
                 android:elevation="2dp">
 
@@ -135,44 +135,44 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Fingerprint: -"
-                    android:textSize="13sp"
+                    android:textSize="@dimen/text_body"
                     android:fontFamily="monospace"
                     android:textColor="?android:attr/textColorPrimary"
-                    android:layout_marginBottom="4dp" />
+                    android:layout_marginBottom="@dimen/spacing_xs" />
 
                 <TextView
                     android:id="@+id/tv_next_hop"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Next Hop: -"
-                    android:textSize="13sp"
+                    android:textSize="@dimen/text_body"
                     android:textColor="?android:attr/textColorPrimary"
-                    android:layout_marginBottom="4dp" />
+                    android:layout_marginBottom="@dimen/spacing_xs" />
 
                 <TextView
                     android:id="@+id/tv_expiry"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Expiry: -"
-                    android:textSize="13sp"
+                    android:textSize="@dimen/text_body"
                     android:textColor="?android:attr/textColorPrimary"
-                    android:layout_marginBottom="4dp" />
+                    android:layout_marginBottom="@dimen/spacing_xs" />
 
                 <TextView
                     android:id="@+id/tv_mtu"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="MTU: -"
-                    android:textSize="13sp"
+                    android:textSize="@dimen/text_body"
                     android:textColor="?android:attr/textColorPrimary"
-                    android:layout_marginBottom="4dp" />
+                    android:layout_marginBottom="@dimen/spacing_xs" />
 
                 <TextView
                     android:id="@+id/tv_hops"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Hops:\n  -"
-                    android:textSize="13sp"
+                    android:textSize="@dimen/text_body"
                     android:textColor="?android:attr/textColorSecondary" />
             </LinearLayout>
         </LinearLayout>

@@ -5,7 +5,7 @@
     android:layout_height="wrap_content"
     android:orientation="horizontal"
     android:gravity="center_vertical"
-    android:paddingVertical="8dp">
+    android:paddingVertical="@dimen/spacing_s">
 
     <!-- Node marker -->
     <LinearLayout
@@ -33,9 +33,9 @@
         android:layout_height="wrap_content"
         android:layout_weight="1"
         android:orientation="vertical"
-        android:layout_marginStart="12dp"
+        android:layout_marginStart="@dimen/spacing_m"
         android:background="@drawable/scitra_card_bg"
-        android:padding="12dp">
+        android:padding="@dimen/spacing_m">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -49,7 +49,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:textColor="@color/scitra_on_surface"
-                android:textSize="14sp"
+                android:textSize="@dimen/text_body"
                 android:textStyle="bold"
                 tools:text="1-ff00:0:110" />
 
@@ -57,12 +57,12 @@
                 android:id="@+id/arn_role"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textSize="9sp"
+                android:textSize="@dimen/text_label_small"
                 android:textStyle="bold"
-                android:textColor="@color/scitra_on_primary"
+                android:textColor="@color/scitra_on_success_container"
                 android:background="@drawable/scitra_status_badge_bg"
-                android:paddingHorizontal="6dp"
-                android:paddingVertical="2dp"
+                android:paddingHorizontal="@dimen/spacing_s"
+                android:paddingVertical="@dimen/spacing_xxs"
                 tools:text="Local AS" />
         </LinearLayout>
 
@@ -70,9 +70,9 @@
             android:id="@+id/arn_meta"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
+            android:layout_marginTop="@dimen/spacing_xs"
             android:textColor="@color/scitra_on_surface_variant"
-            android:textSize="11sp"
+            android:textSize="@dimen/text_label_small"
             tools:text="egress interface 12 · 1 internal hop" />
     </LinearLayout>
 </LinearLayout>

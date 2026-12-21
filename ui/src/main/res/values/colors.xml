@@ -69,7 +69,7 @@
     <color name="scitra_primary">#003B71</color>
     <color name="scitra_primary_container">#0067B8</color>
     <color name="scitra_on_primary">#FFFFFF</color>
-    <color name="scitra_on_primary_container">#D4E3FF</color>
+    <color name="scitra_on_primary_container">#FFFFFF</color>
     <color name="scitra_primary_fixed">#D4E3FF</color>
     <color name="scitra_background">#FFFFFF</color>
     <color name="scitra_surface">#FFFFFF</color>
@@ -79,6 +79,7 @@
     <color name="scitra_surface_container_low">#F7F8FC</color>
     <color name="scitra_surface_container">#F1F2F6</color>
     <color name="scitra_surface_container_high">#EBEDF2</color>
+    <color name="scitra_surface_selected">#F0F4FF</color>
     <color name="scitra_outline_variant">#D1D5DB</color>
     <color name="scitra_outline">#9CA3AF</color>
     <color name="scitra_secondary">#5A6577</color>
@@ -92,6 +93,7 @@
 
     <!-- Wizard Colors -->
     <color name="scitra_success">#10B981</color>
+    <color name="scitra_on_success_container">#065F46</color>
     <color name="scitra_warning">#F59E0B</color>
     <color name="scitra_error">#EF4444</color>
     <color name="scitra_code_bg">#F3F4F6</color>

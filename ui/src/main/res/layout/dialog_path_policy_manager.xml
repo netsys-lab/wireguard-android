@@ -11,9 +11,9 @@
     <RelativeLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:paddingHorizontal="16dp"
-        android:paddingTop="16dp"
-        android:paddingBottom="12dp">
+        android:paddingHorizontal="@dimen/spacing_l"
+        android:paddingTop="@dimen/spacing_l"
+        android:paddingBottom="@dimen/spacing_m">
 
         <ImageView
             android:id="@+id/btn_close_manager"
@@ -32,10 +32,10 @@
             android:layout_height="wrap_content"
             android:layout_centerVertical="true"
             android:layout_toEndOf="@id/btn_close_manager"
-            android:layout_marginStart="12dp"
+            android:layout_marginStart="@dimen/spacing_m"
             android:text="Path Policies"
             android:textColor="@color/scitra_on_surface"
-            android:textSize="18sp"
+            android:textSize="@dimen/text_title"
             android:textStyle="bold" />
 
         <!-- Header Actions: Raw JSON, Import, Export -->
@@ -55,7 +55,7 @@
                 android:src="@drawable/ic_code_brackets"
                 app:tint="@color/scitra_on_surface_variant"
                 android:contentDescription="View Raw JSON"
-                android:padding="6dp"
+                android:padding="@dimen/spacing_s"
                 android:scaleType="centerInside" />
 
             <ImageButton
@@ -66,9 +66,9 @@
                 android:src="@drawable/ic_action_open"
                 app:tint="@color/scitra_on_surface_variant"
                 android:contentDescription="Import JSON file"
-                android:padding="6dp"
+                android:padding="@dimen/spacing_s"
                 android:scaleType="centerInside"
-                android:layout_marginStart="4dp" />
+                android:layout_marginStart="@dimen/spacing_xs" />
 
             <ImageButton
                 android:id="@+id/btn_export_policy"
@@ -78,9 +78,9 @@
                 android:src="@drawable/ic_action_save"
                 app:tint="@color/scitra_on_surface_variant"
                 android:contentDescription="Export JSON file"
-                android:padding="6dp"
+                android:padding="@dimen/spacing_s"
                 android:scaleType="centerInside"
-                android:layout_marginStart="4dp" />
+                android:layout_marginStart="@dimen/spacing_xs" />
         </LinearLayout>
     </RelativeLayout>
 
@@ -96,8 +96,8 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingHorizontal="20dp"
-            android:paddingBottom="24dp">
+            android:paddingHorizontal="@dimen/spacing_xl"
+            android:paddingBottom="@dimen/spacing_xxl">
 
             <!-- Intro Header -->
             <TextView
@@ -105,19 +105,19 @@
                 android:layout_height="wrap_content"
                 android:text="SCION Path Routing Hub"
                 android:textColor="@color/scitra_primary"
-                android:textSize="12sp"
+                android:textSize="@dimen/text_label"
                 android:textStyle="bold"
                 android:letterSpacing="0.08"
-                android:layout_marginTop="4dp" />
+                android:layout_marginTop="@dimen/spacing_xs" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Configure matchers to filter traffic and route flows to specific path policies."
                 android:textColor="@color/scitra_on_surface_variant"
-                android:textSize="13sp"
-                android:layout_marginTop="2dp"
-                android:layout_marginBottom="16dp" />
+                android:textSize="@dimen/text_body"
+                android:layout_marginTop="@dimen/spacing_xxs"
+                android:layout_marginBottom="@dimen/spacing_l" />
 
             <!-- ============================================== -->
             <!-- 1. DEFAULT FALLBACK POLICY CARD -->
@@ -127,15 +127,15 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
                 android:background="@drawable/scitra_selected_card_bg"
-                android:padding="16dp"
-                android:layout_marginBottom="24dp">
+                android:padding="@dimen/spacing_l"
+                android:layout_marginBottom="@dimen/spacing_xxl">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="horizontal"
                     android:gravity="center_vertical"
-                    android:layout_marginBottom="6dp">
+                    android:layout_marginBottom="@dimen/spacing_s">
 
                     <TextView
                         android:layout_width="0dp"
@@ -143,7 +143,7 @@
                         android:layout_weight="1"
                         android:text="Default Fallback Policy"
                         android:textColor="@color/scitra_on_surface"
-                        android:textSize="15sp"
+                        android:textSize="@dimen/text_body_large"
                         android:textStyle="bold" />
 
                     <TextView
@@ -151,10 +151,10 @@
                         android:layout_height="22dp"
                         android:gravity="center"
                         android:background="@drawable/scitra_badge_chip_bg"
-                        android:paddingHorizontal="8dp"
+                        android:paddingHorizontal="@dimen/spacing_s"
                         android:text="CATCH-ALL"
-                        android:textColor="@color/scitra_primary"
-                        android:textSize="10sp"
+                        android:textColor="@color/scitra_on_primary_container"
+                        android:textSize="@dimen/text_label_small"
                         android:textStyle="bold" />
                 </LinearLayout>
 
@@ -163,8 +163,8 @@
                     android:layout_height="wrap_content"
                     android:text="Applied automatically to candidate paths when no matcher rule triggers."
                     android:textColor="@color/scitra_on_surface_variant"
-                    android:textSize="12sp"
-                    android:layout_marginBottom="8dp" />
+                    android:textSize="@dimen/text_label"
+                    android:layout_marginBottom="@dimen/spacing_s" />
 
                 <!-- Summary Info -->
                 <TextView
@@ -173,9 +173,9 @@
                     android:layout_height="wrap_content"
                     android:text="Ordering: meta_latency_asc, hops_asc • Allow all transit ASes"
                     android:textColor="@color/scitra_primary"
-                    android:textSize="12sp"
+                    android:textSize="@dimen/text_label"
                     android:textStyle="bold"
-                    android:layout_marginBottom="12dp" />
+                    android:layout_marginBottom="@dimen/spacing_m" />
 
                 <androidx.appcompat.widget.AppCompatButton
                     android:id="@+id/btn_edit_default_policy"
@@ -185,7 +185,7 @@
                     android:text="Edit Default Policy"
                     android:textAllCaps="false"
                     android:textColor="@color/scitra_primary"
-                    android:textSize="13sp"
+                    android:textSize="@dimen/text_body"
                     android:textStyle="bold" />
             </LinearLayout>
 
@@ -197,7 +197,7 @@
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
                 android:gravity="center_vertical"
-                android:layout_marginBottom="4dp">
+                android:layout_marginBottom="@dimen/spacing_xs">
 
                 <TextView
                     android:id="@+id/tv_matchers_section_title"
@@ -206,7 +206,7 @@
                     android:layout_weight="1"
                     android:text="Traffic Matchers (0)"
                     android:textColor="@color/scitra_on_surface"
-                    android:textSize="16sp"
+                    android:textSize="@dimen/text_body_large"
                     android:textStyle="bold" />
 
                 <androidx.appcompat.widget.AppCompatButton
@@ -217,9 +217,9 @@
                     android:text="+ Add Matcher"
                     android:textAllCaps="false"
                     android:textColor="@color/scitra_primary"
-                    android:textSize="12sp"
+                    android:textSize="@dimen/text_label"
                     android:textStyle="bold"
-                    android:paddingHorizontal="14dp" />
+                    android:paddingHorizontal="@dimen/spacing_l" />
             </LinearLayout>
 
             <TextView
@@ -227,8 +227,8 @@
                 android:layout_height="wrap_content"
                 android:text="Evaluated in document order (top to bottom). The first match determines the policy."
                 android:textColor="@color/scitra_on_surface_variant"
-                android:textSize="12sp"
-                android:layout_marginBottom="12dp" />
+                android:textSize="@dimen/text_label"
+                android:layout_marginBottom="@dimen/spacing_m" />
 
             <!-- Empty State for Matchers -->
             <TextView
@@ -238,10 +238,10 @@
                 android:gravity="center"
                 android:text="No custom matchers defined.\nAll traffic will route through the Default Fallback Policy."
                 android:textColor="@color/scitra_outline"
-                android:textSize="12sp"
+                android:textSize="@dimen/text_label"
                 android:background="@drawable/scitra_dashed_item_bg"
-                android:paddingVertical="18dp"
-                android:layout_marginBottom="12dp" />
+                android:paddingVertical="@dimen/spacing_xl"
+                android:layout_marginBottom="@dimen/spacing_m" />
 
             <!-- Matchers Container -->
             <LinearLayout
@@ -249,7 +249,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:layout_marginBottom="24dp" />
+                android:layout_marginBottom="@dimen/spacing_xxl" />
 
             <!-- ============================================== -->
             <!-- 3. POLICY LIBRARY SECTION -->
@@ -260,7 +260,7 @@
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
                 android:gravity="center_vertical"
-                android:layout_marginBottom="4dp">
+                android:layout_marginBottom="@dimen/spacing_xs">
 
                 <TextView
                     android:id="@+id/tv_policies_section_title"
@@ -269,7 +269,7 @@
                     android:layout_weight="1"
                     android:text="Policy Library (0)"
                     android:textColor="@color/scitra_on_surface"
-                    android:textSize="16sp"
+                    android:textSize="@dimen/text_body_large"
                     android:textStyle="bold" />
 
                 <androidx.appcompat.widget.AppCompatButton
@@ -280,9 +280,9 @@
                     android:text="+ Add Policy"
                     android:textAllCaps="false"
                     android:textColor="@color/scitra_primary"
-                    android:textSize="12sp"
+                    android:textSize="@dimen/text_label"
                     android:textStyle="bold"
-                    android:paddingHorizontal="14dp" />
+                    android:paddingHorizontal="@dimen/spacing_l" />
             </LinearLayout>
 
             <TextView
@@ -290,8 +290,8 @@
                 android:layout_height="wrap_content"
                 android:text="Named sets of path filtering rules and sort priorities available for assignment."
                 android:textColor="@color/scitra_on_surface_variant"
-                android:textSize="12sp"
-                android:layout_marginBottom="12dp" />
+                android:textSize="@dimen/text_label"
+                android:layout_marginBottom="@dimen/spacing_m" />
 
             <!-- Empty State for Policies -->
             <TextView
@@ -301,10 +301,10 @@
                 android:gravity="center"
                 android:text="No custom policies defined in your library.\nClick '+ Add Policy' to create reusable routing policies."
                 android:textColor="@color/scitra_outline"
-                android:textSize="12sp"
+                android:textSize="@dimen/text_label"
                 android:background="@drawable/scitra_dashed_item_bg"
-                android:paddingVertical="18dp"
-                android:layout_marginBottom="12dp" />
+                android:paddingVertical="@dimen/spacing_xl"
+                android:layout_marginBottom="@dimen/spacing_m" />
 
             <!-- Policies Container -->
             <LinearLayout
@@ -321,8 +321,8 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
-        android:paddingHorizontal="20dp"
-        android:paddingVertical="14dp"
+        android:paddingHorizontal="@dimen/spacing_xl"
+        android:paddingVertical="@dimen/spacing_l"
         android:background="@color/scitra_surface_container_high"
         android:elevation="8dp">
 
@@ -335,7 +335,7 @@
             android:textAllCaps="false"
             android:textColor="@color/scitra_on_surface"
             android:background="@drawable/scitra_btn_outline_bg"
-            android:layout_marginEnd="8dp" />
+            android:layout_marginEnd="@dimen/spacing_s" />
 
         <androidx.appcompat.widget.AppCompatButton
             android:id="@+id/btn_apply_manager"
@@ -346,7 +346,7 @@
             android:textAllCaps="false"
             android:textColor="@color/scitra_on_primary"
             android:background="@drawable/scitra_btn_primary"
-            android:layout_marginStart="8dp" />
+            android:layout_marginStart="@dimen/spacing_s" />
     </LinearLayout>
 
 </LinearLayout>

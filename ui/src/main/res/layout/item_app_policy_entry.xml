@@ -4,8 +4,8 @@
     android:layout_height="wrap_content"
     android:orientation="horizontal"
     android:background="@drawable/scitra_card_bg"
-    android:padding="10dp"
-    android:layout_marginBottom="6dp"
+    android:padding="@dimen/spacing_m"
+    android:layout_marginBottom="@dimen/spacing_s"
     android:gravity="center_vertical">
 
     <!-- App Icon -->
@@ -22,8 +22,8 @@
         android:layout_height="wrap_content"
         android:layout_weight="1"
         android:orientation="vertical"
-        android:layout_marginStart="12dp"
-        android:layout_marginEnd="8dp">
+        android:layout_marginStart="@dimen/spacing_m"
+        android:layout_marginEnd="@dimen/spacing_s">
 
         <TextView
             android:id="@+id/tv_app_name"
@@ -31,7 +31,7 @@
             android:layout_height="wrap_content"
             android:text="App Name"
             android:textColor="@color/scitra_on_surface"
-            android:textSize="13sp"
+            android:textSize="@dimen/text_body"
             android:textStyle="bold"
             android:maxLines="1"
             android:ellipsize="end" />
@@ -42,7 +42,7 @@
             android:layout_height="wrap_content"
             android:text="com.example.app"
             android:textColor="@color/scitra_on_surface_variant"
-            android:textSize="10sp"
+            android:textSize="@dimen/text_label_small"
             android:maxLines="1"
             android:ellipsize="end" />
     </LinearLayout>

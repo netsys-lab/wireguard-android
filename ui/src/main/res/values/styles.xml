@@ -27,7 +27,7 @@
 
     <style name="ScitraActionModeTitle" parent="TextAppearance.AppCompat.Widget.ActionMode.Title">
         <item name="android:textColor">@color/scitra_on_surface</item>
-        <item name="android:textSize">18sp</item>
+        <item name="android:textSize">@dimen/text_title</item>
         <item name="android:textStyle">bold</item>
     </style>
 
@@ -35,8 +35,8 @@
     <style name="AppTheme" parent="AppThemeBase" />
 
     <style name="WireGuardTheme.MaterialCardView" parent="Widget.Material3.CardView.Elevated">
-        <item name="cornerRadius">16dp</item>
-        <item name="contentPadding">16dp</item>
+        <item name="cornerRadius">@dimen/corner_l</item>
+        <item name="contentPadding">@dimen/spacing_l</item>
         <item name="cardBackgroundColor">@color/scitra_surface_container_high</item>
         <item name="strokeColor">@color/scitra_outline_variant</item>
         <item name="strokeWidth">1dp</item>

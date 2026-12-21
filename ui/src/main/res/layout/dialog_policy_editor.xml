@@ -11,9 +11,9 @@
     <RelativeLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:paddingHorizontal="20dp"
-        android:paddingTop="16dp"
-        android:paddingBottom="12dp">
+        android:paddingHorizontal="@dimen/spacing_xl"
+        android:paddingTop="@dimen/spacing_l"
+        android:paddingBottom="@dimen/spacing_m">
 
         <ImageView
             android:id="@+id/btn_close_editor"
@@ -34,7 +34,7 @@
             android:layout_centerInParent="true"
             android:text="PATH POLICY EDITOR"
             android:textColor="@color/scitra_primary"
-            android:textSize="14sp"
+            android:textSize="@dimen/text_body"
             android:textStyle="bold"
             android:letterSpacing="0.08" />
     </RelativeLayout>
@@ -50,8 +50,8 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingHorizontal="20dp"
-            android:paddingBottom="24dp">
+            android:paddingHorizontal="@dimen/spacing_xl"
+            android:paddingBottom="@dimen/spacing_xxl">
 
             <!-- Title & Subtitle -->
             <TextView
@@ -60,9 +60,9 @@
                 android:layout_height="wrap_content"
                 android:text="Policy Configuration"
                 android:textColor="@color/scitra_on_surface"
-                android:textSize="22sp"
+                android:textSize="@dimen/text_headline"
                 android:textStyle="bold"
-                android:layout_marginTop="4dp" />
+                android:layout_marginTop="@dimen/spacing_xs" />
 
             <TextView
                 android:id="@+id/tv_policy_subtitle"
@@ -70,9 +70,9 @@
                 android:layout_height="wrap_content"
                 android:text="Define path filtering rules, constraints, inheritance, and sorting priorities."
                 android:textColor="@color/scitra_on_surface_variant"
-                android:textSize="13sp"
-                android:layout_marginTop="4dp"
-                android:layout_marginBottom="20dp" />
+                android:textSize="@dimen/text_body"
+                android:layout_marginTop="@dimen/spacing_xs"
+                android:layout_marginBottom="@dimen/spacing_xl" />
 
             <!-- ============================================== -->
             <!-- 1. IDENTITY & INHERITANCE CARD -->
@@ -82,18 +82,18 @@
                 android:layout_height="wrap_content"
                 android:text="Identity &amp; Inheritance"
                 android:textColor="@color/scitra_primary"
-                android:textSize="13sp"
+                android:textSize="@dimen/text_body"
                 android:textStyle="bold"
                 android:letterSpacing="0.05"
-                android:layout_marginBottom="8dp" />
+                android:layout_marginBottom="@dimen/spacing_s" />
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
                 android:background="@drawable/scitra_card_bg"
-                android:padding="16dp"
-                android:layout_marginBottom="20dp">
+                android:padding="@dimen/spacing_l"
+                android:layout_marginBottom="@dimen/spacing_xl">
 
                 <!-- Policy Name Label + Default Badge -->
                 <LinearLayout
@@ -101,14 +101,14 @@
                     android:layout_height="wrap_content"
                     android:orientation="horizontal"
                     android:gravity="center_vertical"
-                    android:layout_marginBottom="6dp">
+                    android:layout_marginBottom="@dimen/spacing_s">
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Policy Name"
                         android:textColor="@color/scitra_on_surface"
-                        android:textSize="13sp"
+                        android:textSize="@dimen/text_body"
                         android:textStyle="bold" />
 
                     <TextView
@@ -116,13 +116,13 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="DEFAULT FALLBACK"
-                        android:textColor="@color/scitra_primary"
-                        android:textSize="10sp"
+                        android:textColor="@color/scitra_on_primary_container"
+                        android:textSize="@dimen/text_label_small"
                         android:textStyle="bold"
                         android:background="@drawable/scitra_badge_chip_bg"
-                        android:paddingHorizontal="8dp"
-                        android:paddingVertical="2dp"
-                        android:layout_marginStart="8dp"
+                        android:paddingHorizontal="@dimen/spacing_s"
+                        android:paddingVertical="@dimen/spacing_xxs"
+                        android:layout_marginStart="@dimen/spacing_s"
                         android:visibility="gone" />
                 </LinearLayout>
 
@@ -132,12 +132,12 @@
                     android:layout_height="48dp"
                     android:hint="e.g. p1, low_latency, video_stream"
                     android:background="@drawable/scitra_dashed_item_bg"
-                    android:paddingHorizontal="14dp"
+                    android:paddingHorizontal="@dimen/spacing_l"
                     android:textColor="@color/scitra_on_surface"
                     android:textColorHint="@color/scitra_on_surface_variant"
-                    android:textSize="14sp"
+                    android:textSize="@dimen/text_body"
                     android:singleLine="true"
-                    android:layout_marginBottom="16dp" />
+                    android:layout_marginBottom="@dimen/spacing_l" />
 
                 <!-- Extends Combobox/Spinner -->
                 <TextView
@@ -145,17 +145,17 @@
                     android:layout_height="wrap_content"
                     android:text="Extends Policy (Inheritance)"
                     android:textColor="@color/scitra_on_surface"
-                    android:textSize="13sp"
+                    android:textSize="@dimen/text_body"
                     android:textStyle="bold"
-                    android:layout_marginBottom="2dp" />
+                    android:layout_marginBottom="@dimen/spacing_xxs" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Inherits ACL, requirements, sequence, and ordering from a preceding policy."
                     android:textColor="@color/scitra_on_surface_variant"
-                    android:textSize="11sp"
-                    android:layout_marginBottom="6dp" />
+                    android:textSize="@dimen/text_label_small"
+                    android:layout_marginBottom="@dimen/spacing_s" />
 
                 <Spinner
                     android:id="@+id/spinner_policy_extends"
@@ -165,7 +165,7 @@
                     android:popupBackground="@drawable/scitra_dropdown_popup_bg"
                     android:popupElevation="12dp"
                     android:dropDownVerticalOffset="4dp"
-                    android:layout_marginBottom="16dp" />
+                    android:layout_marginBottom="@dimen/spacing_l" />
 
                 <!-- Failover Combobox/Spinner -->
                 <TextView
@@ -173,17 +173,17 @@
                     android:layout_height="wrap_content"
                     android:text="Failover Policy (Fallback)"
                     android:textColor="@color/scitra_on_surface"
-                    android:textSize="13sp"
+                    android:textSize="@dimen/text_body"
                     android:textStyle="bold"
-                    android:layout_marginBottom="2dp" />
+                    android:layout_marginBottom="@dimen/spacing_xxs" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Applied if this policy produces an empty set of candidate paths."
                     android:textColor="@color/scitra_on_surface_variant"
-                    android:textSize="11sp"
-                    android:layout_marginBottom="6dp" />
+                    android:textSize="@dimen/text_label_small"
+                    android:layout_marginBottom="@dimen/spacing_s" />
 
                 <Spinner
                     android:id="@+id/spinner_policy_failover"
@@ -193,7 +193,7 @@
                     android:popupBackground="@drawable/scitra_dropdown_popup_bg"
                     android:popupElevation="12dp"
                     android:dropDownVerticalOffset="4dp"
-                    android:layout_marginBottom="16dp" />
+                    android:layout_marginBottom="@dimen/spacing_l" />
 
                 <!-- Dynamic Path Selector -->
                 <TextView
@@ -201,17 +201,17 @@
                     android:layout_height="wrap_content"
                     android:text="Dynamic Path Selector"
                     android:textColor="@color/scitra_on_surface"
-                    android:textSize="13sp"
+                    android:textSize="@dimen/text_body"
                     android:textStyle="bold"
-                    android:layout_marginBottom="2dp" />
+                    android:layout_marginBottom="@dimen/spacing_xxs" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Specifies live path selection logic (e.g. lowest round-trip time)."
                     android:textColor="@color/scitra_on_surface_variant"
-                    android:textSize="11sp"
-                    android:layout_marginBottom="6dp" />
+                    android:textSize="@dimen/text_label_small"
+                    android:layout_marginBottom="@dimen/spacing_s" />
 
                 <Spinner
                     android:id="@+id/spinner_policy_selector"
@@ -232,18 +232,18 @@
                 android:layout_height="wrap_content"
                 android:text="⚙ Physical Requirements"
                 android:textColor="@color/scitra_primary"
-                android:textSize="13sp"
+                android:textSize="@dimen/text_body"
                 android:textStyle="bold"
                 android:letterSpacing="0.05"
-                android:layout_marginBottom="8dp" />
+                android:layout_marginBottom="@dimen/spacing_s" />
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
                 android:background="@drawable/scitra_card_bg"
-                android:padding="16dp"
-                android:layout_marginBottom="20dp">
+                android:padding="@dimen/spacing_l"
+                android:layout_marginBottom="@dimen/spacing_xl">
 
                 <!-- Min MTU -->
                 <TextView
@@ -251,10 +251,10 @@
                     android:layout_height="wrap_content"
                     android:text="MIN MTU (BYTES)"
                     android:textColor="@color/scitra_on_surface_variant"
-                    android:textSize="11sp"
+                    android:textSize="@dimen/text_label_small"
                     android:textStyle="bold"
                     android:letterSpacing="0.05"
-                    android:layout_marginBottom="4dp" />
+                    android:layout_marginBottom="@dimen/spacing_xs" />
 
                 <EditText
                     android:id="@+id/et_min_mtu"
@@ -263,12 +263,12 @@
                     android:hint="e.g. 1420"
                     android:inputType="number"
                     android:background="@drawable/scitra_dashed_item_bg"
-                    android:paddingHorizontal="14dp"
+                    android:paddingHorizontal="@dimen/spacing_l"
                     android:textColor="@color/scitra_on_surface"
                     android:textColorHint="@color/scitra_on_surface_variant"
-                    android:textSize="14sp"
+                    android:textSize="@dimen/text_body"
                     android:singleLine="true"
-                    android:layout_marginBottom="14dp" />
+                    android:layout_marginBottom="@dimen/spacing_l" />
 
                 <!-- Max Latency -->
                 <TextView
@@ -276,10 +276,10 @@
                     android:layout_height="wrap_content"
                     android:text="MAX LATENCY (MS)"
                     android:textColor="@color/scitra_on_surface_variant"
-                    android:textSize="11sp"
+                    android:textSize="@dimen/text_label_small"
                     android:textStyle="bold"
                     android:letterSpacing="0.05"
-                    android:layout_marginBottom="4dp" />
+                    android:layout_marginBottom="@dimen/spacing_xs" />
 
                 <EditText
                     android:id="@+id/et_max_latency"
@@ -288,12 +288,12 @@
                     android:hint="e.g. 50"
                     android:inputType="number"
                     android:background="@drawable/scitra_dashed_item_bg"
-                    android:paddingHorizontal="14dp"
+                    android:paddingHorizontal="@dimen/spacing_l"
                     android:textColor="@color/scitra_on_surface"
                     android:textColorHint="@color/scitra_on_surface_variant"
-                    android:textSize="14sp"
+                    android:textSize="@dimen/text_body"
                     android:singleLine="true"
-                    android:layout_marginBottom="14dp" />
+                    android:layout_marginBottom="@dimen/spacing_l" />
 
                 <!-- Min Bandwidth -->
                 <TextView
@@ -301,10 +301,10 @@
                     android:layout_height="wrap_content"
                     android:text="MIN BANDWIDTH (KBIT/S)"
                     android:textColor="@color/scitra_on_surface_variant"
-                    android:textSize="11sp"
+                    android:textSize="@dimen/text_label_small"
                     android:textStyle="bold"
                     android:letterSpacing="0.05"
-                    android:layout_marginBottom="4dp" />
+                    android:layout_marginBottom="@dimen/spacing_xs" />
 
                 <EditText
                     android:id="@+id/et_min_bandwidth"
@@ -313,10 +313,10 @@
                     android:hint="e.g. 100000"
                     android:inputType="number"
                     android:background="@drawable/scitra_dashed_item_bg"
-                    android:paddingHorizontal="14dp"
+                    android:paddingHorizontal="@dimen/spacing_l"
                     android:textColor="@color/scitra_on_surface"
                     android:textColorHint="@color/scitra_on_surface_variant"
-                    android:textSize="14sp"
+                    android:textSize="@dimen/text_body"
                     android:singleLine="true" />
 
             </LinearLayout>
@@ -329,18 +329,18 @@
                 android:layout_height="wrap_content"
                 android:text="🛡 Hop Filtering &amp; Sequence"
                 android:textColor="@color/scitra_primary"
-                android:textSize="13sp"
+                android:textSize="@dimen/text_body"
                 android:textStyle="bold"
                 android:letterSpacing="0.05"
-                android:layout_marginBottom="8dp" />
+                android:layout_marginBottom="@dimen/spacing_s" />
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
                 android:background="@drawable/scitra_card_bg"
-                android:padding="16dp"
-                android:layout_marginBottom="20dp">
+                android:padding="@dimen/spacing_l"
+                android:layout_marginBottom="@dimen/spacing_xl">
 
                 <!-- ACL Rules -->
                 <TextView
@@ -348,17 +348,17 @@
                     android:layout_height="wrap_content"
                     android:text="Access Control List (ACL)"
                     android:textColor="@color/scitra_on_surface"
-                    android:textSize="13sp"
+                    android:textSize="@dimen/text_body"
                     android:textStyle="bold"
-                    android:layout_marginBottom="2dp" />
+                    android:layout_marginBottom="@dimen/spacing_xxs" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Precede hop predicates with (+) to allow or (-) to block transit."
                     android:textColor="@color/scitra_on_surface_variant"
-                    android:textSize="11sp"
-                    android:layout_marginBottom="10dp" />
+                    android:textSize="@dimen/text_label_small"
+                    android:layout_marginBottom="@dimen/spacing_m" />
 
                 <LinearLayout
                     android:id="@+id/layout_acl_container"
@@ -374,8 +374,8 @@
                     android:text="+ Add ACL Rule"
                     android:textAllCaps="false"
                     android:textColor="@color/scitra_primary"
-                    android:textSize="13sp"
-                    android:layout_marginBottom="16dp" />
+                    android:textSize="@dimen/text_body"
+                    android:layout_marginBottom="@dimen/spacing_l" />
 
                 <!-- Sequence Regex -->
                 <TextView
@@ -383,17 +383,17 @@
                     android:layout_height="wrap_content"
                     android:text="Hop Sequence (Regex)"
                     android:textColor="@color/scitra_on_surface"
-                    android:textSize="13sp"
+                    android:textSize="@dimen/text_body"
                     android:textStyle="bold"
-                    android:layout_marginBottom="2dp" />
+                    android:layout_marginBottom="@dimen/spacing_xxs" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Regular expression of hop predicates that candidate paths must match."
                     android:textColor="@color/scitra_on_surface_variant"
-                    android:textSize="11sp"
-                    android:layout_marginBottom="6dp" />
+                    android:textSize="@dimen/text_label_small"
+                    android:layout_marginBottom="@dimen/spacing_s" />
 
                 <EditText
                     android:id="@+id/et_sequence"
@@ -401,10 +401,10 @@
                     android:layout_height="48dp"
                     android:hint="e.g. 1-64512#20 0*"
                     android:background="@drawable/scitra_dashed_item_bg"
-                    android:paddingHorizontal="14dp"
+                    android:paddingHorizontal="@dimen/spacing_l"
                     android:textColor="@color/scitra_on_surface"
                     android:textColorHint="@color/scitra_on_surface_variant"
-                    android:textSize="14sp"
+                    android:textSize="@dimen/text_body"
                     android:singleLine="true" />
 
             </LinearLayout>
@@ -417,26 +417,26 @@
                 android:layout_height="wrap_content"
                 android:text="⇅ Path Ordering (Priority Cascade)"
                 android:textColor="@color/scitra_primary"
-                android:textSize="13sp"
+                android:textSize="@dimen/text_body"
                 android:textStyle="bold"
                 android:letterSpacing="0.05"
-                android:layout_marginBottom="8dp" />
+                android:layout_marginBottom="@dimen/spacing_s" />
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
                 android:background="@drawable/scitra_card_bg"
-                android:padding="16dp"
-                android:layout_marginBottom="24dp">
+                android:padding="@dimen/spacing_l"
+                android:layout_marginBottom="@dimen/spacing_xxl">
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Paths are sorted sequentially (#1 is evaluated first) with a stable sort. Use ▲ / ▼ to reorder criteria priority."
                     android:textColor="@color/scitra_on_surface_variant"
-                    android:textSize="12sp"
-                    android:layout_marginBottom="12dp" />
+                    android:textSize="@dimen/text_label"
+                    android:layout_marginBottom="@dimen/spacing_m" />
 
                 <CheckBox
                     android:id="@+id/cb_ordering_random"
@@ -444,9 +444,9 @@
                     android:layout_height="wrap_content"
                     android:text="Random Shuffle"
                     android:textColor="@color/scitra_on_surface"
-                    android:textSize="13sp"
+                    android:textSize="@dimen/text_body"
                     app:buttonTint="@color/scitra_primary"
-                    android:layout_marginBottom="10dp" />
+                    android:layout_marginBottom="@dimen/spacing_m" />
 
                 <!-- Empty State -->
                 <TextView
@@ -456,8 +456,8 @@
                     android:gravity="center"
                     android:text="No sort order defined. Paths will appear in daemon default order."
                     android:textColor="@color/scitra_outline"
-                    android:textSize="12sp"
-                    android:paddingVertical="16dp"
+                    android:textSize="@dimen/text_label"
+                    android:paddingVertical="@dimen/spacing_l"
                     android:visibility="gone" />
 
                 <!-- Ordering List Container -->
@@ -475,8 +475,8 @@
                     android:text="+ Add Sorting Criterion"
                     android:textAllCaps="false"
                     android:textColor="@color/scitra_primary"
-                    android:textSize="13sp"
-                    android:layout_marginTop="4dp" />
+                    android:textSize="@dimen/text_body"
+                    android:layout_marginTop="@dimen/spacing_xs" />
 
             </LinearLayout>
 
@@ -488,8 +488,8 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
-        android:paddingHorizontal="20dp"
-        android:paddingVertical="14dp"
+        android:paddingHorizontal="@dimen/spacing_xl"
+        android:paddingVertical="@dimen/spacing_l"
         android:background="@color/scitra_surface_container_high"
         android:elevation="8dp">
 
@@ -502,7 +502,7 @@
             android:textAllCaps="false"
             android:textColor="@color/scitra_on_surface"
             android:background="@drawable/scitra_btn_outline_bg"
-            android:layout_marginEnd="8dp" />
+            android:layout_marginEnd="@dimen/spacing_s" />
 
         <androidx.appcompat.widget.AppCompatButton
             android:id="@+id/btn_save_policy"
@@ -513,7 +513,7 @@
             android:textAllCaps="false"
             android:textColor="@color/scitra_on_primary"
             android:background="@drawable/scitra_btn_primary"
-            android:layout_marginStart="8dp" />
+            android:layout_marginStart="@dimen/spacing_s" />
     </LinearLayout>
 
 </LinearLayout>

@@ -53,11 +53,11 @@ object FlowRowBinder {
             secondaryDstView.visibility = View.GONE
         }
 
-        txView.text = context.getString(R.string.flow_tx_totals, flow.txPackets, flow.txBytes,
+        txView.text = context.getString(R.string.flow_tx_totals, flow.txPackets, QuantityFormatter.formatBytes(flow.txBytes),
             FlowRateFormatter.formatDirectionRate(data.rates.txBitsPerSec, data.rates.txPktsPerSec))
         txView.setTextColor(ContextCompat.getColor(context, R.color.scitra_on_surface_variant))
 
-        rxView.text = context.getString(R.string.flow_rx_totals, flow.rxPackets, flow.rxBytes,
+        rxView.text = context.getString(R.string.flow_rx_totals, flow.rxPackets, QuantityFormatter.formatBytes(flow.rxBytes),
             FlowRateFormatter.formatDirectionRate(data.rates.rxBitsPerSec, data.rates.rxPktsPerSec))
         rxView.setTextColor(ContextCompat.getColor(context, R.color.scitra_on_surface_variant))
 
@@ -69,12 +69,11 @@ object FlowRowBinder {
             row.setOnClickListener { onClick(data) }
         }
 
-        val statusStr = context.getString(R.string.flow_status_description, data.statusLabel)
         row.contentDescription = context.getString(
             R.string.flow_row_content_description,
             protoLabel,
             data.displayDestination.orEmpty(),
-            statusStr,
+            data.statusLabel,
             data.txRateText,
             data.rxRateText,
         )

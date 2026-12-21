@@ -5,11 +5,11 @@
     android:layout_height="wrap_content"
     android:orientation="vertical"
     android:background="@drawable/scitra_card_bg"
-    android:padding="14dp"
+    android:padding="@dimen/spacing_l"
     android:clickable="true"
     android:focusable="true"
     android:foreground="?attr/selectableItemBackground"
-    android:layout_marginBottom="8dp">
+    android:layout_marginBottom="@dimen/spacing_s">
 
     <!-- Top Row: Name, Edit/Duplicate/Delete -->
     <LinearLayout
@@ -26,7 +26,7 @@
             android:layout_weight="1"
             android:text="p1"
             android:textColor="@color/scitra_on_surface"
-            android:textSize="15sp"
+            android:textSize="@dimen/text_body_large"
             android:textStyle="bold" />
 
         <!-- Duplicate -->
@@ -38,7 +38,7 @@
             android:src="@drawable/ic_action_copy"
             app:tint="@color/scitra_on_surface_variant"
             android:contentDescription="Duplicate policy"
-            android:padding="4dp"
+            android:padding="@dimen/spacing_xs"
             android:scaleType="centerInside" />
 
         <!-- Edit -->
@@ -50,9 +50,9 @@
             android:src="@drawable/ic_action_edit"
             app:tint="@color/scitra_primary"
             android:contentDescription="Edit policy"
-            android:padding="4dp"
+            android:padding="@dimen/spacing_xs"
             android:scaleType="centerInside"
-            android:layout_marginStart="4dp" />
+            android:layout_marginStart="@dimen/spacing_xs" />
 
         <!-- Delete -->
         <ImageButton
@@ -61,11 +61,11 @@
             android:layout_height="32dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:src="@drawable/ic_action_delete"
-            app:tint="@color/md_theme_dark_error"
+            app:tint="?attr/colorError"
             android:contentDescription="Delete policy"
-            android:padding="4dp"
+            android:padding="@dimen/spacing_xs"
             android:scaleType="centerInside"
-            android:layout_marginStart="4dp" />
+            android:layout_marginStart="@dimen/spacing_xs" />
     </LinearLayout>
 
 </LinearLayout>

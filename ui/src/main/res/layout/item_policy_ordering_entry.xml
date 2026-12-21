@@ -5,8 +5,8 @@
     android:layout_height="wrap_content"
     android:orientation="horizontal"
     android:background="@drawable/scitra_card_bg"
-    android:padding="12dp"
-    android:layout_marginBottom="8dp"
+    android:padding="@dimen/spacing_m"
+    android:layout_marginBottom="@dimen/spacing_s"
     android:gravity="center_vertical">
 
     <!-- Priority Badge (#1, #2...) -->
@@ -17,10 +17,10 @@
         android:gravity="center"
         android:background="@drawable/scitra_badge_chip_bg"
         android:text="#1"
-        android:textColor="@color/scitra_primary"
-        android:textSize="12sp"
+        android:textColor="@color/scitra_on_primary_container"
+        android:textSize="@dimen/text_label"
         android:textStyle="bold"
-        android:layout_marginEnd="12dp" />
+        android:layout_marginEnd="@dimen/spacing_m" />
 
     <!-- Label & Detail -->
     <LinearLayout
@@ -35,7 +35,7 @@
             android:layout_height="wrap_content"
             android:text="Lowest Latency"
             android:textColor="@color/scitra_on_surface"
-            android:textSize="14sp"
+            android:textSize="@dimen/text_body"
             android:textStyle="bold" />
 
         <TextView
@@ -45,8 +45,8 @@
             android:text="meta_latency_asc"
             android:textColor="@color/scitra_outline"
             android:fontFamily="monospace"
-            android:textSize="11sp"
-            android:layout_marginTop="2dp" />
+            android:textSize="@dimen/text_label_small"
+            android:layout_marginTop="@dimen/spacing_xxs" />
     </LinearLayout>
 
     <!-- Up Button -->
@@ -58,7 +58,7 @@
         android:src="@drawable/ic_arrow_up"
         app:tint="@color/scitra_on_surface"
         android:contentDescription="Move up"
-        android:padding="4dp"
+        android:padding="@dimen/spacing_xs"
         android:scaleType="centerInside" />
 
     <!-- Down Button -->
@@ -70,9 +70,9 @@
         android:src="@drawable/ic_arrow_down"
         app:tint="@color/scitra_on_surface"
         android:contentDescription="Move down"
-        android:padding="4dp"
+        android:padding="@dimen/spacing_xs"
         android:scaleType="centerInside"
-        android:layout_marginStart="4dp" />
+        android:layout_marginStart="@dimen/spacing_xs" />
 
     <!-- Delete Button -->
     <ImageButton
@@ -81,10 +81,10 @@
         android:layout_height="32dp"
         android:background="?attr/selectableItemBackgroundBorderless"
         android:src="@drawable/ic_action_delete"
-        app:tint="@color/md_theme_dark_error"
+        app:tint="?attr/colorError"
         android:contentDescription="Delete criterion"
-        android:padding="4dp"
+        android:padding="@dimen/spacing_xs"
         android:scaleType="centerInside"
-        android:layout_marginStart="4dp" />
+        android:layout_marginStart="@dimen/spacing_xs" />
 
 </LinearLayout>

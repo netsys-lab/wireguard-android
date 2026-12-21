@@ -20,6 +20,7 @@ import com.wireguard.android.model.ObservableTunnel
 import kotlinx.coroutines.launch
 import com.wireguard.android.util.closesOverrideSelection
 import com.wireguard.android.util.overrideMessage
+import com.wireguard.android.util.applySystemBarPadding
 import com.wireguard.android.util.ScitraNotify
 
 class PathDetailsFragment : BaseFragment() {
@@ -36,6 +37,8 @@ class PathDetailsFragment : BaseFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        view.applySystemBarPadding(left = true, top = true, right = true)
+        view.findViewById<View>(R.id.pd_bottom_bar).applySystemBarPadding(bottom = true)
         val args = arguments ?: return
         fingerprint = args.getString(ARG_FINGERPRINT) ?: return
 
@@ -158,7 +161,7 @@ class PathDetailsFragment : BaseFragment() {
         val chip = LayoutInflater.from(requireContext())
             .inflate(R.layout.badge_chip, null) as TextView
         chip.text = getString(badge.labelResId)
-        chip.setTextColor(androidx.core.content.ContextCompat.getColor(requireContext(), R.color.scitra_on_primary))
+        chip.setTextColor(androidx.core.content.ContextCompat.getColor(requireContext(), R.color.scitra_on_primary_container))
         chip.background = androidx.core.content.ContextCompat.getDrawable(requireContext(), R.drawable.scitra_badge_chip_bg)
         chip.layoutParams = ViewGroup.MarginLayoutParams(
             ViewGroup.LayoutParams.WRAP_CONTENT,
@@ -183,7 +186,7 @@ class PathDetailsFragment : BaseFragment() {
             metaParts.add("ingress interface ${hop.ingressInterface}")
         }
         if (hop.internalHops != null) {
-            metaParts.add("${hop.internalHops} internal hops")
+            metaParts.add(resources.getQuantityString(R.plurals.n_internal_hops, hop.internalHops, hop.internalHops))
         }
         node.findViewById<TextView>(R.id.arn_meta).text = metaParts.joinToString(" · ")
         node.findViewById<TextView>(R.id.arn_role).text = when (hop.role) {
@@ -203,7 +206,7 @@ class PathDetailsFragment : BaseFragment() {
         card.findViewById<TextView>(R.id.hop_isa).text = hop.isa
         card.findViewById<TextView>(R.id.hop_role_badge).text = hop.role
         card.findViewById<TextView>(R.id.hop_role_badge).setTextColor(
-            androidx.core.content.ContextCompat.getColor(requireContext(), R.color.scitra_on_primary)
+            androidx.core.content.ContextCompat.getColor(requireContext(), R.color.scitra_on_primary_container)
         )
         card.findViewById<TextView>(R.id.hop_role_badge).background =
             androidx.core.content.ContextCompat.getDrawable(requireContext(), R.drawable.scitra_badge_chip_bg)
@@ -259,7 +262,7 @@ class PathDetailsFragment : BaseFragment() {
 
     private fun formatLatency(ms: Long?): String {
         if (ms == null) return getString(R.string.latency_unavailable)
-        return ms.toString()
+        return "$ms ms"
     }
 
     private fun formatBandwidthParts(bps: Long): Pair<String, String> {

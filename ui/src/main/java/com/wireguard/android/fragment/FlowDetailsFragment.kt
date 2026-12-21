@@ -17,6 +17,8 @@ import com.wireguard.android.model.PathPreviewUiModel
 import com.wireguard.android.model.PathSectionState
 import com.wireguard.android.model.PolicyState
 import com.wireguard.android.util.PathPreviewCardBinder
+import com.wireguard.android.util.QuantityFormatter
+import com.wireguard.android.util.applySystemBarPadding
 import com.wireguard.android.util.FlowLog
 import com.wireguard.android.util.TunnelPolicyHelper
 import com.wireguard.android.util.showPolicyError
@@ -45,6 +47,8 @@ class FlowDetailsFragment : BaseFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        view.applySystemBarPadding(left = true, top = true, right = true)
+        view.findViewById<View>(R.id.flow_scroll).applySystemBarPadding(bottom = true)
 
         currentVisibleState = null
         lastRenderedFingerprint = null
@@ -168,17 +172,17 @@ class FlowDetailsFragment : BaseFragment() {
         v.findViewById<TextView>(R.id.flow_tx_rate).text = formatBitRate(ctx.txRateBitsPerSec)
         v.findViewById<TextView>(R.id.flow_tx_packets).text = formatPacketRate(ctx.txRatePacketsPerSec)
         v.findViewById<TextView>(R.id.flow_tx_total).text = getString(R.string.flow_traffic_total,
-            formatBytes(ctx.txBytes), ctx.txPackets)
+            QuantityFormatter.formatBytes(ctx.txBytes), ctx.txPackets)
         v.findViewById<TextView>(R.id.flow_rx_rate).text = formatBitRate(ctx.rxRateBitsPerSec)
         v.findViewById<TextView>(R.id.flow_rx_packets).text = formatPacketRate(ctx.rxRatePacketsPerSec)
         v.findViewById<TextView>(R.id.flow_rx_total).text = getString(R.string.flow_traffic_total,
-            formatBytes(ctx.rxBytes), ctx.rxPackets)
+            QuantityFormatter.formatBytes(ctx.rxBytes), ctx.rxPackets)
         v.findViewById<TextView>(R.id.flow_protocol).text = ctx.protocol
         v.findViewById<TextView>(R.id.flow_local_endpoint).text = ctx.localEndpoint
         v.findViewById<TextView>(R.id.flow_dst_ia).text = ctx.destinationIA ?: ""
         v.findViewById<TextView>(R.id.flow_dst_host).text = ctx.remoteEndpoint
         v.findViewById<TextView>(R.id.flow_last_activity).text =
-            ctx.lastActivity?.let { android.text.format.DateUtils.getRelativeTimeSpanString(it.toEpochMilli()) }
+            ctx.lastActivity?.let { QuantityFormatter.formatEpochAgo(it.toEpochMilli()) }
                 ?: "—"
     }
 
@@ -355,13 +359,6 @@ class FlowDetailsFragment : BaseFragment() {
     }
 
     private fun formatPacketRate(pps: Long): String = "$pps pkt/s"
-
-    private fun formatBytes(bytes: Long): String = when {
-        bytes >= 1_073_741_824 -> "%.1f GB".format(bytes / 1_073_741_824.0)
-        bytes >= 1_048_576 -> "%.1f MB".format(bytes / 1_048_576.0)
-        bytes >= 1_024 -> "%.1f KB".format(bytes / 1_024.0)
-        else -> "$bytes B"
-    }
 
     private fun policyDescription(section: PathSectionState.Ready): String = when (section.overrideState) {
         com.wireguard.android.model.OverrideState.ACTIVE ->

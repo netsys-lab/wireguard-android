@@ -76,7 +76,7 @@
                 android:indeterminate="false"
                 android:max="100"
                 android:progress="0"
-                app:trackCornerRadius="4dp"
+                app:trackCornerRadius="@dimen/corner_xs"
                 app:indicatorColor="@color/scitra_primary_container"
                 app:trackColor="#33003B71" />
         </LinearLayout>

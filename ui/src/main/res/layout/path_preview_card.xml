@@ -5,8 +5,8 @@
     android:layout_height="wrap_content"
     android:orientation="vertical"
     android:background="@drawable/scitra_flow_item_bg"
-    android:padding="16dp"
-    android:layout_marginBottom="8dp">
+    android:padding="@dimen/spacing_l"
+    android:layout_marginBottom="@dimen/spacing_s">
 
     <!-- Top row: selection indicator + badges -->
     <LinearLayout
@@ -20,7 +20,7 @@
             android:id="@+id/pc_selection_indicator"
             android:layout_width="20dp"
             android:layout_height="20dp"
-            android:layout_marginEnd="8dp"
+            android:layout_marginEnd="@dimen/spacing_s"
             android:src="@drawable/ic_radio_unchecked"
             android:visibility="gone"
             android:contentDescription="@null"
@@ -40,9 +40,9 @@
         android:id="@+id/pc_route"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
+        android:layout_marginTop="@dimen/spacing_s"
         android:textColor="@color/scitra_on_surface"
-        android:textSize="14sp"
+        android:textSize="@dimen/text_body"
         android:textStyle="bold"
         android:maxLines="2"
         android:ellipsize="end"
@@ -53,7 +53,7 @@
         android:id="@+id/pc_route_visual"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
+        android:layout_marginTop="@dimen/spacing_s"
         android:orientation="horizontal"
         android:gravity="center_vertical"
         android:visibility="gone">
@@ -69,22 +69,22 @@
             android:layout_height="2dp"
             android:layout_weight="1"
             android:background="@drawable/scitra_path_line"
-            android:layout_marginHorizontal="4dp" />
+            android:layout_marginHorizontal="@dimen/spacing_xs" />
 
         <TextView
             android:id="@+id/pc_route_mid_label"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textSize="10sp"
+            android:textSize="@dimen/text_label_small"
             android:textColor="@color/scitra_on_surface_variant"
-            android:paddingHorizontal="4dp" />
+            android:paddingHorizontal="@dimen/spacing_xs" />
 
         <View
             android:layout_width="0dp"
             android:layout_height="2dp"
             android:layout_weight="1"
             android:background="@drawable/scitra_path_line"
-            android:layout_marginHorizontal="4dp" />
+            android:layout_marginHorizontal="@dimen/spacing_xs" />
 
         <View
             android:id="@+id/pc_route_dot_end"
@@ -97,7 +97,7 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="10dp"
+        android:layout_marginTop="@dimen/spacing_m"
         android:orientation="horizontal">
 
         <LinearLayout
@@ -112,14 +112,14 @@
                 android:layout_height="wrap_content"
                 android:text="@string/advertised_latency"
                 android:textColor="@color/scitra_on_surface_variant"
-                android:textSize="10sp" />
+                android:textSize="@dimen/text_label_small" />
 
             <TextView
                 android:id="@+id/pc_metric_latency_value"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:textColor="@color/scitra_on_surface"
-                android:textSize="13sp"
+                android:textSize="@dimen/text_body"
                 android:textStyle="bold"
                 tools:text="12 ms" />
         </LinearLayout>
@@ -136,14 +136,14 @@
                 android:layout_height="wrap_content"
                 android:text="@string/bottleneck_bandwidth"
                 android:textColor="@color/scitra_on_surface_variant"
-                android:textSize="10sp" />
+                android:textSize="@dimen/text_label_small" />
 
             <TextView
                 android:id="@+id/pc_metric_bandwidth_value"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:textColor="@color/scitra_on_surface"
-                android:textSize="13sp"
+                android:textSize="@dimen/text_body"
                 android:textStyle="bold"
                 tools:text="10 Gbit/s" />
         </LinearLayout>
@@ -152,7 +152,7 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
+        android:layout_marginTop="@dimen/spacing_s"
         android:orientation="horizontal">
 
         <LinearLayout
@@ -167,14 +167,14 @@
                 android:layout_height="wrap_content"
                 android:text="@string/inter_as_links"
                 android:textColor="@color/scitra_on_surface_variant"
-                android:textSize="10sp" />
+                android:textSize="@dimen/text_label_small" />
 
             <TextView
                 android:id="@+id/pc_metric_links_value"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:textColor="@color/scitra_on_surface"
-                android:textSize="13sp"
+                android:textSize="@dimen/text_body"
                 android:textStyle="bold"
                 tools:text="2" />
         </LinearLayout>
@@ -191,14 +191,14 @@
                 android:layout_height="wrap_content"
                 android:text="@string/path_mtu"
                 android:textColor="@color/scitra_on_surface_variant"
-                android:textSize="10sp" />
+                android:textSize="@dimen/text_label_small" />
 
             <TextView
                 android:id="@+id/pc_metric_mtu_value"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:textColor="@color/scitra_on_surface"
-                android:textSize="13sp"
+                android:textSize="@dimen/text_body"
                 android:textStyle="bold"
                 tools:text="1472" />
         </LinearLayout>
@@ -208,7 +208,7 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="10dp"
+        android:layout_marginTop="@dimen/spacing_m"
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
@@ -218,7 +218,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:textColor="@color/scitra_on_surface_variant"
-            android:textSize="11sp"
+            android:textSize="@dimen/text_label_small"
             tools:text="Expires in 18 min" />
 
         <TextView
@@ -226,13 +226,13 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:textColor="@color/scitra_primary"
-            android:textSize="12sp"
+            android:textSize="@dimen/text_label"
             android:textStyle="bold"
             android:clickable="true"
             android:focusable="true"
             android:background="?android:attr/selectableItemBackgroundBorderless"
-            android:paddingHorizontal="8dp"
-            android:paddingVertical="4dp"
+            android:paddingHorizontal="@dimen/spacing_s"
+            android:paddingVertical="@dimen/spacing_xs"
             tools:text="Details →" />
     </LinearLayout>
 

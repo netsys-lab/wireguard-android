@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Text on scitra_btn_primary: the disabled background is the same dark grey in both themes. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:color="#FFFFFF" android:state_enabled="false" />
+    <item android:color="@color/scitra_on_primary" />
+</selector>

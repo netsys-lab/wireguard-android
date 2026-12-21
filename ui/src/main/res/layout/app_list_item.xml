@@ -29,14 +29,14 @@
         android:gravity="center_vertical"
         android:onClick="@{(view) -> item.setSelected(!item.selected)}"
         android:orientation="horizontal"
-        android:paddingTop="8dp"
-        android:paddingBottom="8dp">
+        android:paddingTop="@dimen/spacing_s"
+        android:paddingBottom="@dimen/spacing_s">
 
         <ImageView
             android:id="@+id/app_icon"
             android:layout_width="32dp"
             android:layout_height="32dp"
-            android:layout_marginStart="16dp"
+            android:layout_marginStart="@dimen/spacing_l"
             android:src="@{item.icon}"
             tools:src="@tools:sample/avatars" />
 
@@ -44,8 +44,8 @@
             android:id="@+id/app_name"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="16dp"
-            android:layout_marginEnd="16dp"
+            android:layout_marginStart="@dimen/spacing_l"
+            android:layout_marginEnd="@dimen/spacing_l"
             android:layout_weight="1"
             android:ellipsize="end"
             android:maxLines="1"

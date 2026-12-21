@@ -37,6 +37,7 @@ import com.wireguard.android.databinding.TunnelListItemBinding
 import com.wireguard.android.model.ObservableTunnel
 import com.wireguard.android.updater.SnackbarUpdateShower
 import com.wireguard.android.util.ErrorMessages
+import com.wireguard.android.util.applySystemBarPadding
 import com.wireguard.android.util.QrCodeFromFileScanner
 import com.wireguard.android.util.ScitraNotify
 import com.wireguard.android.util.TunnelImporter
@@ -167,6 +168,9 @@ class TunnelListFragment : BaseFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        view.applySystemBarPadding(left = true, right = true)
+        view.findViewById<View>(R.id.list_scroll).applySystemBarPadding(top = true, bottom = true)
+        view.findViewById<View>(R.id.list_bottom_bar).applySystemBarPadding(bottom = true)
         if (savedInstanceState != null) {
             val checkedItems = savedInstanceState.getIntegerArrayList(CHECKED_ITEMS)
             if (checkedItems != null) {

@@ -4,7 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="horizontal"
-    android:paddingVertical="4dp">
+    android:paddingVertical="@dimen/spacing_xs">
 
     <TextView
         android:id="@+id/hgr_label"
@@ -12,7 +12,7 @@
         android:layout_height="wrap_content"
         android:layout_weight="1"
         android:textColor="@color/scitra_on_surface_variant"
-        android:textSize="11sp"
+        android:textSize="@dimen/text_label_small"
         tools:text="Egress interface" />
 
     <TextView
@@ -21,7 +21,7 @@
         android:layout_height="wrap_content"
         android:layout_weight="1"
         android:textColor="@color/scitra_on_surface"
-        android:textSize="11sp"
+        android:textSize="@dimen/text_label_small"
         android:textAlignment="textEnd"
         tools:text="12" />
 </LinearLayout>

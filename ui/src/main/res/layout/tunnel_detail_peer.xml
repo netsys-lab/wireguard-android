@@ -20,8 +20,8 @@
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:background="@drawable/scitra_peer_card_bg"
-        android:padding="20dp"
-        android:layout_marginBottom="12dp">
+        android:padding="@dimen/spacing_xl"
+        android:layout_marginBottom="@dimen/spacing_m">
 
         <!-- Peer Title -->
         <LinearLayout
@@ -29,13 +29,13 @@
             android:layout_height="wrap_content"
             android:orientation="horizontal"
             android:gravity="center_vertical"
-            android:layout_marginBottom="16dp">
+            android:layout_marginBottom="@dimen/spacing_l">
 
             <!-- Bullet dot -->
             <View
                 android:layout_width="8dp"
                 android:layout_height="8dp"
-                android:layout_marginEnd="10dp"
+                android:layout_marginEnd="@dimen/spacing_m"
                 android:background="@drawable/scitra_path_node_bg" />
 
             <com.google.android.material.textview.MaterialTextView
@@ -44,7 +44,7 @@
                 android:layout_height="wrap_content"
                 android:text="@string/peer"
                 android:textColor="@color/scitra_on_surface"
-                android:textSize="16sp"
+                android:textSize="@dimen/text_body_large"
                 android:textStyle="bold" />
 
         </LinearLayout>
@@ -56,9 +56,9 @@
             android:layout_height="wrap_content"
             android:text="@string/remote_public_key"
             android:textColor="@color/scitra_on_surface_variant"
-            android:textSize="11sp"
+            android:textSize="@dimen/text_label_small"
             android:letterSpacing="0.05"
-            android:layout_marginBottom="4dp" />
+            android:layout_marginBottom="@dimen/spacing_xs" />
 
         <TextView
             android:id="@+id/public_key_text"
@@ -70,11 +70,11 @@
             android:onClick="@{ClipboardUtils::copyTextView}"
             android:text="@{item.publicKey.toBase64}"
             android:textColor="@color/scitra_on_surface"
-            android:textSize="12sp"
+            android:textSize="@dimen/text_label"
             android:fontFamily="monospace"
             android:background="@drawable/scitra_json_preview_bg"
-            android:padding="12dp"
-            android:layout_marginBottom="16dp"
+            android:padding="@dimen/spacing_m"
+            android:layout_marginBottom="@dimen/spacing_l"
             tools:text="ABBv2NM7X1PRONm0L52BBCIDm72NM7X1PRONm0L52\nTBB" />
 
         <!-- Endpoint -->
@@ -84,9 +84,9 @@
             android:layout_height="wrap_content"
             android:text="@string/endpoint"
             android:textColor="@color/scitra_on_surface_variant"
-            android:textSize="11sp"
+            android:textSize="@dimen/text_label_small"
             android:letterSpacing="0.05"
-            android:layout_marginBottom="4dp"
+            android:layout_marginBottom="@dimen/spacing_xs"
             android:visibility="@{!item.endpoint.isPresent() ? android.view.View.GONE : android.view.View.VISIBLE}" />
 
         <TextView
@@ -99,9 +99,9 @@
             android:onClick="@{ClipboardUtils::copyTextView}"
             android:text="@{item.endpoint}"
             android:textColor="@color/scitra_primary"
-            android:textSize="16sp"
+            android:textSize="@dimen/text_body_large"
             android:textStyle="bold"
-            android:layout_marginBottom="12dp"
+            android:layout_marginBottom="@dimen/spacing_m"
             android:visibility="@{!item.endpoint.isPresent() ? android.view.View.GONE : android.view.View.VISIBLE}"
             tools:text="1.2.3.4:51820" />
 
@@ -112,9 +112,9 @@
             android:layout_height="wrap_content"
             android:text="@string/allowed_ips"
             android:textColor="@color/scitra_on_surface_variant"
-            android:textSize="11sp"
+            android:textSize="@dimen/text_label_small"
             android:letterSpacing="0.05"
-            android:layout_marginBottom="4dp"
+            android:layout_marginBottom="@dimen/spacing_xs"
             android:visibility="@{item.allowedIps.isEmpty() ? android.view.View.GONE : android.view.View.VISIBLE}" />
 
         <TextView
@@ -128,8 +128,8 @@
             android:onClick="@{ClipboardUtils::copyTextView}"
             android:text="@{item.allowedIps}"
             android:textColor="@color/scitra_primary"
-            android:textSize="14sp"
-            android:layout_marginBottom="12dp"
+            android:textSize="@dimen/text_body"
+            android:layout_marginBottom="@dimen/spacing_m"
             android:visibility="@{item.allowedIps.isEmpty() ? android.view.View.GONE : android.view.View.VISIBLE}"
             tools:text="0.0.0.0/0" />
 
@@ -140,9 +140,9 @@
             android:layout_height="wrap_content"
             android:text="@string/pre_shared_key"
             android:textColor="@color/scitra_on_surface_variant"
-            android:textSize="11sp"
+            android:textSize="@dimen/text_label_small"
             android:letterSpacing="0.05"
-            android:layout_marginBottom="4dp"
+            android:layout_marginBottom="@dimen/spacing_xs"
             android:visibility="@{!item.preSharedKey.isPresent() ? android.view.View.GONE : android.view.View.VISIBLE}" />
 
         <TextView
@@ -151,8 +151,8 @@
             android:layout_height="wrap_content"
             android:text="@string/pre_shared_key_enabled"
             android:textColor="@color/scitra_on_surface"
-            android:textSize="14sp"
-            android:layout_marginBottom="12dp"
+            android:textSize="@dimen/text_body"
+            android:layout_marginBottom="@dimen/spacing_m"
             android:visibility="@{!item.preSharedKey.isPresent() ? android.view.View.GONE : android.view.View.VISIBLE}"
             tools:text="Enabled" />
 
@@ -163,9 +163,9 @@
             android:layout_height="wrap_content"
             android:text="@string/persistent_keepalive"
             android:textColor="@color/scitra_on_surface_variant"
-            android:textSize="11sp"
+            android:textSize="@dimen/text_label_small"
             android:letterSpacing="0.05"
-            android:layout_marginBottom="4dp"
+            android:layout_marginBottom="@dimen/spacing_xs"
             android:visibility="@{!item.persistentKeepalive.isPresent() ? android.view.View.GONE : android.view.View.VISIBLE}" />
 
         <TextView
@@ -175,8 +175,8 @@
             android:onClick="@{ClipboardUtils::copyTextView}"
             android:text="@{@plurals/persistent_keepalive_seconds_unit(item.persistentKeepalive.orElse(0), item.persistentKeepalive.orElse(0))}"
             android:textColor="@color/scitra_on_surface"
-            android:textSize="14sp"
-            android:layout_marginBottom="12dp"
+            android:textSize="@dimen/text_body"
+            android:layout_marginBottom="@dimen/spacing_m"
             android:visibility="@{!item.persistentKeepalive.isPresent() ? android.view.View.GONE : android.view.View.VISIBLE}"
             tools:text="every 25 seconds" />
 
@@ -187,9 +187,9 @@
             android:layout_height="wrap_content"
             android:text="@string/transfer"
             android:textColor="@color/scitra_on_surface_variant"
-            android:textSize="11sp"
+            android:textSize="@dimen/text_label_small"
             android:letterSpacing="0.05"
-            android:layout_marginBottom="4dp"
+            android:layout_marginBottom="@dimen/spacing_xs"
             android:visibility="gone"
             tools:visibility="visible" />
 
@@ -201,8 +201,8 @@
             android:nextFocusUp="@id/allowed_ips_text"
             android:onClick="@{ClipboardUtils::copyTextView}"
             android:textColor="@color/scitra_on_surface"
-            android:textSize="14sp"
-            android:layout_marginBottom="12dp"
+            android:textSize="@dimen/text_body"
+            android:layout_marginBottom="@dimen/spacing_m"
             android:visibility="gone"
             tools:text="↓ 1.2 MB  ↑ 340 KB"
             tools:visibility="visible" />
@@ -214,9 +214,9 @@
             android:layout_height="wrap_content"
             android:text="@string/latest_handshake"
             android:textColor="@color/scitra_on_surface_variant"
-            android:textSize="11sp"
+            android:textSize="@dimen/text_label_small"
             android:letterSpacing="0.05"
-            android:layout_marginBottom="4dp"
+            android:layout_marginBottom="@dimen/spacing_xs"
             android:visibility="gone"
             tools:visibility="visible" />
 
@@ -228,7 +228,7 @@
             android:nextFocusUp="@id/transfer_text"
             android:onClick="@{ClipboardUtils::copyTextView}"
             android:textColor="@color/scitra_on_surface"
-            android:textSize="14sp"
+            android:textSize="@dimen/text_body"
             android:visibility="gone"
             tools:text="4 minutes, 27 seconds ago"
             tools:visibility="visible" />

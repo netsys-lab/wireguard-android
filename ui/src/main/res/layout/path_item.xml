@@ -4,8 +4,8 @@
     android:layout_height="wrap_content"
     android:orientation="vertical"
     android:background="@drawable/scitra_flow_item_bg"
-    android:padding="16dp"
-    android:layout_marginBottom="8dp">
+    android:padding="@dimen/spacing_l"
+    android:layout_marginBottom="@dimen/spacing_s">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -19,7 +19,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:textColor="@color/scitra_on_surface"
-            android:textSize="14sp"
+            android:textSize="@dimen/text_body"
             android:textStyle="bold" />
 
         <TextView
@@ -27,11 +27,11 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/current_path_label"
-            android:textColor="@color/scitra_on_primary"
-            android:textSize="9sp"
+            android:textColor="@color/scitra_on_success_container"
+            android:textSize="@dimen/text_label_small"
             android:textStyle="bold"
             android:background="@drawable/scitra_status_badge_bg"
-            android:layout_marginEnd="8dp"
+            android:layout_marginEnd="@dimen/spacing_s"
             android:visibility="gone" />
 
         <TextView
@@ -39,23 +39,23 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:textColor="@color/scitra_on_surface_variant"
-            android:textSize="13sp" />
+            android:textSize="@dimen/text_body" />
     </LinearLayout>
 
     <TextView
         android:id="@+id/path_metadata"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
+        android:layout_marginTop="@dimen/spacing_xs"
         android:textColor="@color/scitra_on_surface_variant"
-        android:textSize="12sp" />
+        android:textSize="@dimen/text_label" />
 
     <TextView
         android:id="@+id/path_next_hop"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="2dp"
+        android:layout_marginTop="@dimen/spacing_xxs"
         android:textColor="@color/scitra_on_surface_variant"
-        android:textSize="11sp"
+        android:textSize="@dimen/text_label_small"
         android:alpha="0.7" />
 </LinearLayout>

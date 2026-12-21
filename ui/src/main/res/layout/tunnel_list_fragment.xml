@@ -20,24 +20,24 @@
         android:clipChildren="false">
 
         <androidx.core.widget.NestedScrollView
+            android:id="@+id/list_scroll"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:fillViewport="true"
-            android:fitsSystemWindows="true"
             android:clipToPadding="false"
             android:paddingBottom="88dp">
 
             <androidx.constraintlayout.widget.ConstraintLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:padding="24dp">
+                android:padding="@dimen/spacing_xxl">
 
                 <!-- Logo centered at the top (larger size) -->
                 <FrameLayout
                     android:id="@+id/logo_container"
                     android:layout_width="160dp"
                     android:layout_height="64dp"
-                    android:layout_marginTop="16dp"
+                    android:layout_marginTop="@dimen/spacing_l"
                     app:layout_constraintTop_toTopOf="parent"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintEnd_toEndOf="parent">
@@ -55,8 +55,9 @@
                     android:id="@+id/btn_settings"
                     android:layout_width="40dp"
                     android:layout_height="40dp"
-                    android:padding="8dp"
+                    android:padding="@dimen/spacing_s"
                     android:src="@drawable/ic_settings"
+                    android:contentDescription="@string/settings"
                     app:tint="@color/scitra_on_surface_variant"
                     android:background="?android:attr/selectableItemBackgroundBorderless"
                     app:layout_constraintTop_toTopOf="@id/logo_container"
@@ -71,7 +72,7 @@
                     android:orientation="vertical"
                     android:background="@android:color/transparent"
                     android:padding="0dp"
-                    android:layout_marginTop="32dp"
+                    android:layout_marginTop="@dimen/spacing_xxxl"
                     app:layout_constraintTop_toBottomOf="@id/logo_container"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintEnd_toEndOf="parent"
@@ -81,9 +82,9 @@
                     <RelativeLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="16dp"
-                        android:layout_marginEnd="16dp"
-                        android:layout_marginBottom="12dp">
+                        android:layout_marginStart="@dimen/spacing_l"
+                        android:layout_marginEnd="@dimen/spacing_l"
+                        android:layout_marginBottom="@dimen/spacing_m">
 
                         <TextView
                             android:layout_width="wrap_content"
@@ -92,7 +93,7 @@
                             android:layout_centerVertical="true"
                             android:text="SCION Tunnels"
                             android:textColor="@color/scitra_primary"
-                            android:textSize="12sp"
+                            android:textSize="@dimen/text_label"
                             android:textStyle="bold"
                             android:textAllCaps="true"
                             android:letterSpacing="0.1" />
@@ -106,8 +107,8 @@
                             android:orientation="horizontal"
                             android:gravity="center_vertical"
                             android:background="@drawable/scitra_btn_outline_bg"
-                            android:paddingHorizontal="10dp"
-                            android:paddingVertical="4dp"
+                            android:paddingHorizontal="@dimen/spacing_m"
+                            android:paddingVertical="@dimen/spacing_xs"
                             android:clickable="true"
                             android:focusable="true">
 
@@ -116,14 +117,14 @@
                                 android:layout_height="14dp"
                                 android:src="@drawable/ic_policy_book"
                                 app:tint="@color/scitra_primary"
-                                android:layout_marginEnd="6dp" />
+                                android:layout_marginEnd="@dimen/spacing_s" />
 
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="@string/policy_library_title"
                                 android:textColor="@color/scitra_primary"
-                                android:textSize="12sp"
+                                android:textSize="@dimen/text_label"
                                 android:textStyle="bold" />
                         </LinearLayout>
                     </RelativeLayout>
@@ -135,19 +136,19 @@
                         android:orientation="vertical"
                         android:gravity="center"
                         android:background="@drawable/scitra_dashed_item_bg"
-                        android:padding="24dp"
+                        android:padding="@dimen/spacing_xxl"
                         android:clickable="false"
                         android:focusable="false"
-                        android:layout_marginHorizontal="16dp"
+                        android:layout_marginHorizontal="@dimen/spacing_l"
                         android:visibility="@{scionTunnels.size() == 0 ? android.view.View.VISIBLE : android.view.View.GONE}"
-                        android:layout_marginBottom="24dp">
+                        android:layout_marginBottom="@dimen/spacing_xxl">
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="No networks configured"
                             android:textColor="@color/scitra_on_surface_variant"
-                            android:textSize="14sp"
+                            android:textSize="@dimen/text_body"
                             android:textStyle="bold" />
                     </LinearLayout>
 
@@ -157,7 +158,7 @@
                         android:layout_height="wrap_content"
                         android:clipToPadding="false"
                         android:nestedScrollingEnabled="false"
-                        android:layout_marginBottom="24dp"
+                        android:layout_marginBottom="@dimen/spacing_xxl"
                         android:visibility="@{scionTunnels.size() > 0 ? android.view.View.VISIBLE : android.view.View.GONE}"
                         app:configurationHandler="@{rowConfigurationHandler}"
                         app:items="@{scionTunnels}"
@@ -171,12 +172,12 @@
                         android:layout_height="wrap_content"
                         android:text="IP Tunnels"
                         android:textColor="@color/scitra_secondary"
-                        android:textSize="12sp"
+                        android:textSize="@dimen/text_label"
                         android:textStyle="bold"
                         android:textAllCaps="true"
                         android:letterSpacing="0.1"
-                        android:layout_marginBottom="12dp"
-                        android:layout_marginStart="16dp" />
+                        android:layout_marginBottom="@dimen/spacing_m"
+                        android:layout_marginStart="@dimen/spacing_l" />
 
                     <!-- Empty State for Standard Tunnels -->
                     <LinearLayout
@@ -186,8 +187,8 @@
                         android:orientation="vertical"
                         android:gravity="center"
                         android:background="@drawable/scitra_dashed_item_bg"
-                        android:padding="24dp"
-                        android:layout_marginHorizontal="16dp"
+                        android:padding="@dimen/spacing_xxl"
+                        android:layout_marginHorizontal="@dimen/spacing_l"
                         android:visibility="@{standardTunnels.size() == 0 ? android.view.View.VISIBLE : android.view.View.GONE}">
 
                         <TextView
@@ -195,7 +196,7 @@
                             android:layout_height="wrap_content"
                             android:text="No tunnels configured"
                             android:textColor="@color/scitra_on_surface_variant"
-                            android:textSize="14sp"
+                            android:textSize="@dimen/text_body"
                             android:textStyle="bold" />
                     </LinearLayout>
 
@@ -218,12 +219,13 @@
 
         <!-- Fixed bottom container for Add New Tunnel -->
         <FrameLayout
+            android:id="@+id/list_bottom_bar"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_gravity="bottom"
             android:background="@color/scitra_background"
-            android:paddingHorizontal="24dp"
-            android:paddingVertical="16dp"
+            android:paddingHorizontal="@dimen/spacing_xxl"
+            android:paddingVertical="@dimen/spacing_l"
             android:clipToPadding="false">
 
             <androidx.appcompat.widget.AppCompatButton
@@ -234,7 +236,7 @@
                 android:text="Add New Tunnel"
                 android:textAllCaps="false"
                 android:textColor="@color/scitra_on_primary"
-                android:textSize="16sp"
+                android:textSize="@dimen/text_body_large"
                 android:textStyle="bold" />
         </FrameLayout>
 

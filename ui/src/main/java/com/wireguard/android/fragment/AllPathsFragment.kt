@@ -17,6 +17,7 @@ import com.wireguard.android.viewmodel.FlowPathViewModel
 import com.wireguard.android.util.PathPreviewCardBinder
 import kotlinx.coroutines.launch
 import com.wireguard.android.util.closesOverrideSelection
+import com.wireguard.android.util.applySystemBarPadding
 import com.wireguard.android.util.overrideMessage
 import com.wireguard.android.util.ScitraNotify
 
@@ -35,6 +36,8 @@ class AllPathsFragment : BaseFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        view.applySystemBarPadding(left = true, top = true, right = true)
+        view.findViewById<View>(R.id.ap_bottom_bar).applySystemBarPadding(bottom = true)
 
         view.findViewById<View>(R.id.btn_back).setOnClickListener {
             activity?.onBackPressedDispatcher?.onBackPressed()

@@ -11,9 +11,9 @@
     <RelativeLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:paddingHorizontal="20dp"
-        android:paddingTop="16dp"
-        android:paddingBottom="12dp">
+        android:paddingHorizontal="@dimen/spacing_xl"
+        android:paddingTop="@dimen/spacing_l"
+        android:paddingBottom="@dimen/spacing_m">
 
         <ImageView
             android:id="@+id/btn_close_picker"
@@ -33,7 +33,7 @@
             android:layout_centerInParent="true"
             android:text="SELECT APPLICATION"
             android:textColor="@color/scitra_primary"
-            android:textSize="14sp"
+            android:textSize="@dimen/text_body"
             android:textStyle="bold"
             android:letterSpacing="0.08" />
     </RelativeLayout>
@@ -42,8 +42,8 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:paddingHorizontal="20dp"
-        android:paddingBottom="12dp">
+        android:paddingHorizontal="@dimen/spacing_xl"
+        android:paddingBottom="@dimen/spacing_m">
 
         <EditText
             android:id="@+id/et_picker_search"
@@ -51,10 +51,10 @@
             android:layout_height="48dp"
             android:hint="🔍  Search apps by name or package…"
             android:background="@drawable/scitra_dashed_item_bg"
-            android:paddingHorizontal="14dp"
+            android:paddingHorizontal="@dimen/spacing_l"
             android:textColor="@color/scitra_on_surface"
             android:textColorHint="@color/scitra_on_surface_variant"
-            android:textSize="14sp"
+            android:textSize="@dimen/text_body"
             android:singleLine="true"
             android:imeOptions="actionSearch" />
     </LinearLayout>
@@ -63,7 +63,7 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:paddingHorizontal="20dp">
+        android:paddingHorizontal="@dimen/spacing_xl">
 
         <ProgressBar
             android:id="@+id/pb_picker_loading"
@@ -79,7 +79,7 @@
             android:layout_gravity="center"
             android:text="No matching applications found."
             android:textColor="@color/scitra_outline"
-            android:textSize="14sp"
+            android:textSize="@dimen/text_body"
             android:visibility="gone" />
 
         <androidx.recyclerview.widget.RecyclerView
@@ -87,7 +87,7 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:clipToPadding="false"
-            android:paddingBottom="16dp" />
+            android:paddingBottom="@dimen/spacing_l" />
     </FrameLayout>
 
 </LinearLayout>

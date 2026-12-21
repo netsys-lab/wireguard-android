@@ -21,6 +21,7 @@ import androidx.appcompat.app.AlertDialog
 import androidx.core.os.bundleOf
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.setFragmentResult
+import com.google.android.material.color.MaterialColors
 import com.wireguard.android.R
 import com.wireguard.android.model.ScitraPolicyEntry
 import com.wireguard.android.model.ScitraRequirements
@@ -298,14 +299,14 @@ class PolicyEditorDialogFragment : DialogFragment() {
         if (type == "+") {
             tvType.setTextColor(ctx.getColor(R.color.scitra_success))
         } else {
-            tvType.setTextColor(ctx.getColor(R.color.md_theme_dark_error))
+            tvType.setTextColor(MaterialColors.getColor(tvType, androidx.appcompat.R.attr.colorError))
         }
 
         tvType.setOnClickListener {
             val c = context ?: return@setOnClickListener
             if (tvType.text == "+") {
                 tvType.text = "-"
-                tvType.setTextColor(c.getColor(R.color.md_theme_dark_error))
+                tvType.setTextColor(MaterialColors.getColor(tvType, androidx.appcompat.R.attr.colorError))
             } else {
                 tvType.text = "+"
                 tvType.setTextColor(c.getColor(R.color.scitra_success))

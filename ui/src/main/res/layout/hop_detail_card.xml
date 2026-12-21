@@ -5,8 +5,8 @@
     android:layout_height="wrap_content"
     android:orientation="vertical"
     android:background="@drawable/scitra_card_bg"
-    android:padding="16dp"
-    android:layout_marginBottom="8dp">
+    android:padding="@dimen/spacing_l"
+    android:layout_marginBottom="@dimen/spacing_s">
 
     <!-- Header -->
     <LinearLayout
@@ -20,8 +20,8 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:textColor="@color/scitra_on_surface_variant"
-            android:textSize="12sp"
-            android:layout_marginEnd="8dp"
+            android:textSize="@dimen/text_label"
+            android:layout_marginEnd="@dimen/spacing_s"
             tools:text="01" />
 
         <TextView
@@ -30,7 +30,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:textColor="@color/scitra_on_surface"
-            android:textSize="14sp"
+            android:textSize="@dimen/text_body"
             android:textStyle="bold"
             tools:text="1-ff00:0:110" />
 
@@ -38,10 +38,10 @@
             android:id="@+id/hop_role_badge"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textSize="9sp"
+            android:textSize="@dimen/text_label_small"
             android:textStyle="bold"
-            android:paddingHorizontal="6dp"
-            android:paddingVertical="2dp"
+            android:paddingHorizontal="@dimen/spacing_s"
+            android:paddingVertical="@dimen/spacing_xxs"
             tools:text="Direct" />
     </LinearLayout>
 
@@ -51,16 +51,16 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:layout_marginTop="8dp" />
+        android:layout_marginTop="@dimen/spacing_s" />
 
     <!-- Note -->
     <TextView
         android:id="@+id/hop_note"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
+        android:layout_marginTop="@dimen/spacing_s"
         android:textColor="@color/scitra_on_surface_variant"
-        android:textSize="10sp"
+        android:textSize="@dimen/text_label_small"
         android:alpha="0.7"
         android:visibility="gone" />
 </LinearLayout>

@@ -34,8 +34,8 @@
     <com.wireguard.android.widget.TvCardView
         android:layout_width="225dp"
         android:layout_height="110dp"
-        android:layout_margin="8dp"
-        android:layout_marginTop="4dp"
+        android:layout_margin="@dimen/spacing_s"
+        android:layout_marginTop="@dimen/spacing_xs"
         android:layout_marginBottom="0dp"
         android:backgroundTint="@color/tv_list_item_tint"
         android:checkable="true"

@@ -608,7 +608,7 @@ class PathPolicyManagerDialogFragment : DialogFragment() {
         val textView = TextView(ctx).apply {
             text = jsonString
             typeface = android.graphics.Typeface.MONOSPACE
-            textSize = 12f
+            setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, ctx.resources.getDimension(R.dimen.text_label))
             setPadding(32, 24, 32, 24)
             setTextColor(ctx.getColor(R.color.scitra_on_surface))
         }

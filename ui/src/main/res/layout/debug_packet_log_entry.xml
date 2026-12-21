@@ -9,8 +9,8 @@
     android:layout_height="wrap_content"
     android:orientation="vertical"
     android:background="?attr/selectableItemBackground"
-    android:paddingVertical="4dp"
-    android:paddingHorizontal="8dp"
+    android:paddingVertical="@dimen/spacing_xs"
+    android:paddingHorizontal="@dimen/spacing_s"
     android:minHeight="40dp">
 
     <!-- Compact row -->
@@ -25,9 +25,9 @@
             android:layout_width="74dp"
             android:layout_height="wrap_content"
             android:fontFamily="monospace"
-            android:textSize="11sp"
+            android:textSize="@dimen/text_label_small"
             android:textColor="@color/scitra_on_surface_variant"
-            android:paddingEnd="8dp"
+            android:paddingEnd="@dimen/spacing_s"
             android:includeFontPadding="false"
             tools:text="12:24:32.418" />
 
@@ -37,10 +37,10 @@
             android:layout_height="wrap_content"
             android:minWidth="46dp"
             android:gravity="center"
-            android:paddingHorizontal="6dp"
+            android:paddingHorizontal="@dimen/spacing_s"
             android:paddingVertical="1dp"
-            android:layout_marginEnd="8dp"
-            android:textSize="9sp"
+            android:layout_marginEnd="@dimen/spacing_s"
+            android:textSize="@dimen/text_label_small"
             android:textStyle="bold"
             android:textAllCaps="true"
             android:textColor="@color/scitra_on_surface"
@@ -53,7 +53,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:fontFamily="monospace"
-            android:textSize="12sp"
+            android:textSize="@dimen/text_label"
             android:textColor="@color/scitra_on_surface"
             android:lineSpacingExtra="2dp"
             tools:text="refreshId=7 phase=connector.Paths event=complete elapsedMs=45 paths=2" />
@@ -66,7 +66,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:layout_marginTop="6dp"
+        android:layout_marginTop="@dimen/spacing_s"
         android:layout_marginStart="74dp"
         android:visibility="gone"
         tools:visibility="visible">
@@ -76,7 +76,7 @@
             android:layout_height="wrap_content"
             android:orientation="horizontal"
             android:gravity="center_vertical"
-            android:layout_marginBottom="4dp">
+            android:layout_marginBottom="@dimen/spacing_xs">
 
             <TextView
                 android:id="@+id/log_level_badge"
@@ -84,9 +84,9 @@
                 android:layout_height="wrap_content"
                 android:minWidth="46dp"
                 android:gravity="center"
-                android:paddingHorizontal="6dp"
+                android:paddingHorizontal="@dimen/spacing_s"
                 android:paddingVertical="1dp"
-                android:textSize="9sp"
+                android:textSize="@dimen/text_label_small"
                 android:textStyle="bold"
                 android:textAllCaps="true"
                 android:textColor="@color/scitra_on_surface"
@@ -98,8 +98,8 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:layout_marginStart="8dp"
-                android:textSize="10sp"
+                android:layout_marginStart="@dimen/spacing_s"
+                android:textSize="@dimen/text_label_small"
                 android:singleLine="true"
                 android:ellipsize="middle"
                 android:textColor="@color/scitra_on_surface_variant"
@@ -112,10 +112,10 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:fontFamily="monospace"
-            android:textSize="11sp"
+            android:textSize="@dimen/text_label_small"
             android:textColor="@color/scitra_on_surface_variant"
             android:background="@drawable/log_raw_bg"
-            android:padding="8dp"
+            android:padding="@dimen/spacing_s"
             android:lineSpacingExtra="2dp"
             tools:text="2026/07/16 12:24:32 [SCION-PATH-TRA...]" />
 
@@ -123,8 +123,8 @@
             android:id="@+id/log_copy_hint"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:textSize="10sp"
+            android:layout_marginTop="@dimen/spacing_xs"
+            android:textSize="@dimen/text_label_small"
             android:textColor="@color/scitra_on_surface_variant"
             android:text="@string/debug_packet_log_long_press_hint" />
 
