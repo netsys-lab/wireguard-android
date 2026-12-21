@@ -88,15 +88,7 @@ object PathPolicyParser {
         // Matchers
         val matchersArr = JSONArray()
         for (m in config.matchers) {
-            val mObj = JSONObject()
-            m.source?.takeIf { it.isNotBlank() }?.let { mObj.put("source", it) }
-            m.destination?.takeIf { it.isNotBlank() }?.let { mObj.put("destination", it) }
-            m.protocol?.takeIf { it.isNotBlank() }?.let { mObj.put("protocol", it.lowercase()) }
-            m.trafficClass?.let { mObj.put("traffic_class", it) }
-            m.appName?.takeIf { it.isNotBlank() }?.let { mObj.put("app_name", it) }
-            m.appUid?.let { mObj.put("app_uid", it) }
-            mObj.put("policy", m.policy)
-            matchersArr.put(mObj)
+            matchersArr.put(matcherToJson(m))
         }
         root.put("matchers", matchersArr)
 
@@ -292,6 +284,42 @@ object PathPolicyParser {
     }
 
     /**
+     * Serializes one matcher. One app is written as "app_name" (unchanged format for existing
+     * files), several as an "app_names" array. "app_uid" is only written for a single app.
+     */
+    fun matcherToJson(m: ScitraMatcher): JSONObject {
+        val mObj = JSONObject()
+        m.source?.takeIf { it.isNotBlank() }?.let { mObj.put("source", it) }
+        m.destination?.takeIf { it.isNotBlank() }?.let { mObj.put("destination", it) }
+        m.protocol?.takeIf { it.isNotBlank() }?.let { mObj.put("protocol", it.lowercase()) }
+        m.trafficClass?.let { mObj.put("traffic_class", it) }
+        val apps = m.appNames.map { it.trim() }.filter { it.isNotEmpty() }.distinct()
+        when (apps.size) {
+            0 -> Unit
+            1 -> {
+                mObj.put("app_name", apps[0])
+                m.appUid?.let { mObj.put("app_uid", it) }
+            }
+            else -> mObj.put("app_names", JSONArray(apps))
+        }
+        mObj.put("policy", m.policy)
+        return mObj
+    }
+
+    /** Reads "app_names" (array), "app_name" and legacy "package" into one de-duplicated list. */
+    private fun parseAppNames(m: JSONObject): List<String> {
+        val result = LinkedHashSet<String>()
+        m.optJSONArray("app_names")?.let { arr ->
+            for (i in 0 until arr.length()) {
+                arr.optString(i, "").trim().takeIf { it.isNotEmpty() }?.let { result.add(it) }
+            }
+        }
+        m.optString("app_name", "").trim().takeIf { it.isNotEmpty() }?.let { result.add(it) }
+        m.optString("package", "").trim().takeIf { it.isNotEmpty() }?.let { result.add(it) }
+        return result.toList()
+    }
+
+    /**
      * Parses a single ScitraMatcher from a JSONObject.
      */
     fun parseMatcher(m: JSONObject): ScitraMatcher {
@@ -300,12 +328,9 @@ object PathPolicyParser {
         val dest = m.optString("destination", "").trim().takeIf { it.isNotEmpty() }
         val proto = m.optString("protocol", "").trim().lowercase().takeIf { it.isNotEmpty() }
         val tc = if (m.has("traffic_class")) m.optInt("traffic_class") else null
-        val appName = when {
-            m.has("app_name") -> m.optString("app_name", "").trim().takeIf { it.isNotEmpty() }
-            m.has("package") -> m.optString("package", "").trim().takeIf { it.isNotEmpty() }
-            else -> null
-        }
-        val appUid = if (m.has("app_uid")) m.optInt("app_uid") else null
+        val appNames = parseAppNames(m)
+        // A UID identifies exactly one app; ignore it when the matcher lists several.
+        val appUid = if (m.has("app_uid") && appNames.size == 1) m.optInt("app_uid") else null
 
         return ScitraMatcher(
             policy = policyName,
@@ -313,7 +338,7 @@ object PathPolicyParser {
             destination = dest,
             protocol = proto,
             trafficClass = tc,
-            appName = appName,
+            appNames = appNames,
             appUid = appUid,
         )
     }
@@ -446,14 +471,14 @@ object PathPolicyParser {
                 protocol = m.protocol,
                 trafficClass = m.trafficClass,
                 policy = m.policy,
-                appName = m.appName,
+                appNames = m.appNames,
                 appUid = m.appUid,
             )
         }
 
         // App filter from legacy top-level or from matchers
         val appFilter = config.legacyApps ?: run {
-            val appNames = config.matchers.mapNotNull { it.appName }.distinct()
+            val appNames = config.matchers.flatMap { it.appNames }.distinct()
             if (appNames.isNotEmpty()) {
                 PolicyAppFilterUiModel(mode = AppFilterMode.INCLUDE, packages = appNames)
             } else {

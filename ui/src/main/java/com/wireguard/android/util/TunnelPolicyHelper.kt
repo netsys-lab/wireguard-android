@@ -68,11 +68,11 @@ object TunnelPolicyHelper {
             matcherCount == 0 -> "No matchers (All traffic uses default)"
             matcherCount == 1 -> {
                 val m = config.matchers.first()
-                val target = m.appName ?: m.destination ?: m.protocol ?: "Rule #1"
+                val target = m.appNames.firstOrNull() ?: m.destination ?: m.protocol ?: "Rule #1"
                 "1 active rule ($target)"
             }
             else -> {
-                val firstTargets = config.matchers.take(2).mapNotNull { it.appName ?: it.destination ?: it.protocol }
+                val firstTargets = config.matchers.take(2).mapNotNull { it.appNames.firstOrNull() ?: it.destination ?: it.protocol }
                 if (firstTargets.isNotEmpty()) {
                     "$matcherCount rules (${firstTargets.joinToString(", ")}...)"
                 } else {

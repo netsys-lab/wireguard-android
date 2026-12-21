@@ -328,8 +328,8 @@ class PathRoutingDialogFragment : DialogFragment() {
             tvPolicyChip.text = "→ Policy: $displayPolicy"
 
             // Target scope line
-            if (!m.appName.isNullOrBlank()) {
-                tvApp.text = "📱 App: ${m.appName}"
+            if (m.appNames.isNotEmpty()) {
+                tvApp.text = formatAppScope(m.appNames)
                 tvApp.visibility = View.VISIBLE
             } else {
                 val criteria = mutableListOf<String>()
@@ -339,7 +339,7 @@ class PathRoutingDialogFragment : DialogFragment() {
                 if (m.trafficClass != null) criteria.add("DSCP: ${m.trafficClass}")
 
                 if (criteria.isNotEmpty()) {
-                    tvApp.text = "🌐 ${criteria.joinToString(" • ")}"
+                    tvApp.text = criteria.joinToString(" • ")
                     tvApp.visibility = View.VISIBLE
                 } else {
                     tvApp.visibility = View.GONE
@@ -704,6 +704,22 @@ class PathRoutingDialogFragment : DialogFragment() {
             return if (extracted == "(None)" || extracted == "none" || extracted.isEmpty()) null else extracted
         }
         return if (trimmed == "(None)" || trimmed == "none" || trimmed.isEmpty()) null else trimmed
+    }
+
+    /** "App: Chrome" or "Apps: Chrome, YouTube +2" (labels if installed, else package names). */
+    private fun formatAppScope(packages: List<String>): String {
+        val pm = context?.packageManager
+        val labels = packages.map { pkg ->
+            try {
+                if (pm == null) pkg else pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)).toString()
+            } catch (_: Exception) {
+                pkg
+            }
+        }
+        if (labels.size == 1) return "App: ${labels[0]}"
+        val shown = labels.take(2).joinToString(", ")
+        val more = labels.size - 2
+        return if (more > 0) "Apps: $shown +$more" else "Apps: $shown"
     }
 
     private fun keyToReadable(key: String): String {

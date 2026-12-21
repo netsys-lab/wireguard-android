@@ -244,7 +244,7 @@ class PathPolicyParserTest {
         val config = PathPolicyParser.parseConfig(json)
         assertEquals(1, config.matchers.size)
         val m = config.matchers[0]
-        assertEquals("com.android.chrome", m.appName)
+        assertEquals(listOf("com.android.chrome"), m.appNames)
         assertEquals(10042, m.appUid)
         assertEquals("tcp", m.protocol)
         assertEquals("web_policy", m.policy)
@@ -261,7 +261,7 @@ class PathPolicyParserTest {
             matchers = listOf(
                 ScitraMatcher(
                     policy = "video",
-                    appName = "com.google.android.youtube",
+                    appNames = listOf("com.google.android.youtube"),
                     appUid = 10123,
                     destination = "[1-ff00:0:1,10.0.0.1]:443",
                     protocol = "udp",
@@ -295,7 +295,7 @@ class PathPolicyParserTest {
         assertEquals(originalConfig.matchers.size, roundTripConfig.matchers.size)
         val m = roundTripConfig.matchers[0]
         assertEquals("video", m.policy)
-        assertEquals("com.google.android.youtube", m.appName)
+        assertEquals(listOf("com.google.android.youtube"), m.appNames)
         assertEquals(10123, m.appUid)
         assertEquals("[1-ff00:0:1,10.0.0.1]:443", m.destination)
         assertEquals("udp", m.protocol)
@@ -368,5 +368,57 @@ class PathPolicyParserTest {
         assertEquals(PathPolicyParser.DestinationParts("", "", "443"), PathPolicyParser.parseDestination("[0-0,0]:443"))
         assertEquals(PathPolicyParser.DestinationParts("1-ff00:0:1", "10.0.0.1", "443"), PathPolicyParser.parseDestination("[1-ff00:0:1,10.0.0.1]:443"))
         assertEquals(PathPolicyParser.DestinationParts("1-ff00:0:1", "2001:db8::1", "8443"), PathPolicyParser.parseDestination("[1-ff00:0:1,2001:db8::1]:8443"))
+    }
+
+    @Test
+    fun `matcher with several apps round-trips as app_names`() {
+        val config = ScitraPolicyConfig(
+            matchers = listOf(
+                ScitraMatcher(
+                    policy = "video",
+                    appNames = listOf("com.google.android.youtube", "org.videolan.vlc", "com.netflix.mediaclient"),
+                    appUid = 10123, // meaningless for several apps, must not be written
+                )
+            ),
+            policies = linkedMapOf("video" to ScitraPolicyEntry(acl = listOf("+")))
+        )
+        val json = PathPolicyParser.serializeConfig(config)
+        val obj = org.json.JSONObject(json).getJSONArray("matchers").getJSONObject(0)
+        assertEquals(3, obj.getJSONArray("app_names").length())
+        assertEquals(false, obj.has("app_name"))
+        assertEquals(false, obj.has("app_uid"))
+
+        val m = PathPolicyParser.parseConfig(json).matchers[0]
+        assertEquals(listOf("com.google.android.youtube", "org.videolan.vlc", "com.netflix.mediaclient"), m.appNames)
+        assertEquals(null, m.appUid)
+    }
+
+    @Test
+    fun `single app keeps legacy app_name format`() {
+        val obj = PathPolicyParser.matcherToJson(
+            ScitraMatcher(policy = "web", appNames = listOf("com.android.chrome"), appUid = 10042)
+        )
+        assertEquals("com.android.chrome", obj.getString("app_name"))
+        assertEquals(10042, obj.getInt("app_uid"))
+        assertEquals(false, obj.has("app_names"))
+    }
+
+    @Test
+    fun `app_name and app_names are merged without duplicates`() {
+        val m = PathPolicyParser.parseMatcher(
+            org.json.JSONObject(
+                """{"policy":"p","app_name":"a.b","app_names":["c.d","a.b"," ","e.f"],"app_uid":7}"""
+            )
+        )
+        assertEquals(listOf("c.d", "a.b", "e.f"), m.appNames)
+        assertEquals(null, m.appUid) // several apps -> no single UID
+    }
+
+    @Test
+    fun `matcher without apps writes no app fields`() {
+        val obj = PathPolicyParser.matcherToJson(ScitraMatcher(policy = "p", protocol = "TCP"))
+        assertEquals(false, obj.has("app_name"))
+        assertEquals(false, obj.has("app_names"))
+        assertEquals("tcp", obj.getString("protocol"))
     }
 }

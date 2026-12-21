@@ -119,7 +119,7 @@
     <string name="tv_select_a_storage_drive">Select a storage drive</string>
     <string name="tv_no_file_picker">Please install a file management utility to browse files</string>
     <string name="tv_add_tunnel_get_started">Add a tunnel to get started</string>
-    <string name="donate_title">♥ Donate to the WireGuard Project</string>
+    <string name="donate_title">Donate to the WireGuard Project</string>
     <string name="donate_summary">Every contribution helps</string>
     <string name="donate_google_play_disappointment">Thank you for supporting the WireGuard Project!\n\nUnfortunately, due to Google\'s policies, we\'re not allowed to link to the part of the project webpage where you can make a donation. Hopefully you can figure this out!\n\nThanks again for your contribution.</string>
     <string name="disable_config_export_title">Disable config exporting</string>
@@ -566,6 +566,7 @@
     <string name="notification_title_info">Info</string>
     <string name="notification_title_warning">Warning</string>
     <string name="notification_close">Close notification</string>
+    <string name="close_sheet">Close</string>
 
     <!-- Tunnel detail redesign -->
     <string name="edit_tunnel">Edit tunnel</string>
@@ -579,6 +580,20 @@
     <string name="path_routing_status_custom">Custom</string>
     <string name="path_routing_applied">Path routing applied</string>
     <string name="path_routing_no_tunnel">No SCION tunnel to set up path routing for</string>
+
+    <!-- Matcher app selection (multi-select) -->
+    <string name="app_picker_title">SELECT APPLICATIONS</string>
+    <string name="app_picker_clear">Clear</string>
+    <string name="app_picker_done_any">Done · any app</string>
+    <plurals name="app_picker_done_count">
+        <item quantity="one">Done · %d app</item>
+        <item quantity="other">Done · %d apps</item>
+    </plurals>
+    <string name="matcher_apps_any_title">Any application</string>
+    <string name="matcher_apps_any_subtitle">Matches all flows (no app filter)</string>
+    <string name="matcher_apps_choose">Select applications…</string>
+    <string name="matcher_apps_edit">Edit selection</string>
+    <string name="matcher_app_remove">Remove %1$s</string>
     <string name="default_policy_title">Default policy</string>
     <string name="default_policy_subtitle">All other traffic · allowed through</string>
     <string name="default_policy_explain_title">Default policy</string>

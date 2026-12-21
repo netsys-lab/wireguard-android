@@ -14,6 +14,7 @@ import android.text.TextWatcher
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.ImageView
 import android.widget.ProgressBar
@@ -29,16 +30,28 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+/**
+ * Multi-select app picker for traffic matchers.
+ *
+ * Returns the selected package names (and their UIDs, aligned, -1 if unknown) via
+ * [REQUEST_KEY_APPS_SELECTED]. Pre-selected packages that are not installed stay selected,
+ * so opening and confirming the picker never silently drops entries from a matcher.
+ */
 class AppPickerDialogFragment : DialogFragment() {
 
     private lateinit var etSearch: EditText
     private lateinit var rvApps: RecyclerView
     private lateinit var pbLoading: ProgressBar
     private lateinit var tvEmpty: TextView
+    private lateinit var btnDone: TextView
+    private lateinit var btnClear: TextView
 
     private val allApps = mutableListOf<AppPickerEntry>()
     private val filteredApps = mutableListOf<AppPickerEntry>()
     private var adapter: AppPickerAdapter? = null
+
+    /** Selected package names in selection order. */
+    private val selected = LinkedHashSet<String>()
 
     data class AppPickerEntry(
         val icon: Drawable?,
@@ -50,6 +63,16 @@ class AppPickerDialogFragment : DialogFragment() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setStyle(STYLE_NORMAL, R.style.PathPolicyDialogTheme)
+        val initial = savedInstanceState?.getStringArrayList(KEY_STATE_SELECTED)
+            ?: arguments?.getStringArrayList(KEY_PRESELECTED)
+            ?: arrayListOf()
+        selected.clear()
+        selected.addAll(initial)
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putStringArrayList(KEY_STATE_SELECTED, ArrayList(selected))
     }
 
     override fun onCreateView(
@@ -63,8 +86,16 @@ class AppPickerDialogFragment : DialogFragment() {
         rvApps = root.findViewById(R.id.rv_picker_apps)
         pbLoading = root.findViewById(R.id.pb_picker_loading)
         tvEmpty = root.findViewById(R.id.tv_picker_empty)
+        btnDone = root.findViewById(R.id.btn_picker_done)
+        btnClear = root.findViewById(R.id.btn_picker_clear)
 
         root.findViewById<View>(R.id.btn_close_picker).setOnClickListener { dismiss() }
+        btnDone.setOnClickListener { deliverSelection() }
+        btnClear.setOnClickListener {
+            selected.clear()
+            adapter?.notifyDataSetChanged()
+            updateFooter()
+        }
 
         rvApps.layoutManager = LinearLayoutManager(context)
         adapter = AppPickerAdapter()
@@ -78,6 +109,7 @@ class AppPickerDialogFragment : DialogFragment() {
             override fun afterTextChanged(s: Editable?) {}
         })
 
+        updateFooter()
         loadApps()
 
         return root
@@ -88,6 +120,7 @@ class AppPickerDialogFragment : DialogFragment() {
         pbLoading.visibility = View.VISIBLE
         rvApps.visibility = View.GONE
         tvEmpty.visibility = View.GONE
+        val preselected = selected.toSet()
 
         lifecycleScope.launch(Dispatchers.IO) {
             try {
@@ -103,15 +136,19 @@ class AppPickerDialogFragment : DialogFragment() {
                     val appInfo = pkg.applicationInfo ?: continue
                     val isSystem = (appInfo.flags and ApplicationInfo.FLAG_SYSTEM) != 0
                     val hasLaunch = pm.getLaunchIntentForPackage(pkg.packageName) != null
-                    // Show non-system apps and system apps with launcher icons
-                    if (!isSystem || hasLaunch) {
+                    // Show non-system apps, system apps with launcher icons, and anything pre-selected.
+                    if (!isSystem || hasLaunch || pkg.packageName in preselected) {
                         val label = pm.getApplicationLabel(appInfo).toString()
                         val icon = pm.getApplicationIcon(appInfo)
                         entries.add(AppPickerEntry(icon, label, pkg.packageName, appInfo.uid))
                     }
                 }
 
-                entries.sortWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.name })
+                // Already-selected apps first (so the current matcher is visible at a glance), then A–Z.
+                entries.sortWith(
+                    compareByDescending<AppPickerEntry> { it.packageName in preselected }
+                        .thenBy(String.CASE_INSENSITIVE_ORDER) { it.name }
+                )
 
                 withContext(Dispatchers.Main) {
                     if (!isAdded || view == null) return@withContext
@@ -145,12 +182,43 @@ class AppPickerDialogFragment : DialogFragment() {
         adapter?.notifyDataSetChanged()
     }
 
+    private fun toggle(entry: AppPickerEntry) {
+        if (!selected.remove(entry.packageName)) selected.add(entry.packageName)
+        updateFooter()
+    }
+
+    private fun updateFooter() {
+        val count = selected.size
+        btnDone.text = if (count == 0) {
+            getString(R.string.app_picker_done_any)
+        } else {
+            resources.getQuantityString(R.plurals.app_picker_done_count, count, count)
+        }
+        btnClear.isEnabled = count > 0
+        btnClear.alpha = if (count > 0) 1f else 0.4f
+    }
+
+    private fun deliverSelection() {
+        val packages = ArrayList(selected)
+        val uidByPackage = allApps.associate { it.packageName to it.uid }
+        val uids = packages.map { uidByPackage[it] ?: -1 }.toIntArray()
+        setFragmentResult(
+            REQUEST_KEY_APPS_SELECTED,
+            bundleOf(
+                KEY_PACKAGE_NAMES to packages,
+                KEY_APP_UIDS to uids,
+            )
+        )
+        dismiss()
+    }
+
     private inner class AppPickerAdapter : RecyclerView.Adapter<AppPickerAdapter.ViewHolder>() {
 
         inner class ViewHolder(view: View) : RecyclerView.ViewHolder(view) {
             val ivIcon: ImageView = view.findViewById(R.id.iv_app_picker_icon)
             val tvName: TextView = view.findViewById(R.id.tv_app_picker_name)
             val tvPackage: TextView = view.findViewById(R.id.tv_app_picker_package)
+            val cbSelected: CheckBox = view.findViewById(R.id.cb_app_picker_selected)
         }
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
@@ -169,30 +237,31 @@ class AppPickerDialogFragment : DialogFragment() {
             } else {
                 holder.ivIcon.setImageResource(android.R.drawable.sym_def_app_icon)
             }
+            val isSelected = entry.packageName in selected
+            holder.cbSelected.isChecked = isSelected
+            holder.itemView.isActivated = isSelected
 
             holder.itemView.setOnClickListener {
-                setFragmentResult(
-                    REQUEST_KEY_APP_SELECTED,
-                    bundleOf(
-                        KEY_PACKAGE_NAME to entry.packageName,
-                        KEY_APP_LABEL to entry.name,
-                        KEY_APP_UID to entry.uid
-                    )
-                )
-                dismiss()
+                toggle(entry)
+                val nowSelected = entry.packageName in selected
+                holder.cbSelected.isChecked = nowSelected
+                holder.itemView.isActivated = nowSelected
             }
         }
     }
 
     companion object {
         const val TAG = "AppPickerDialogFragment"
-        const val REQUEST_KEY_APP_SELECTED = "request_key_app_selected"
-        const val KEY_PACKAGE_NAME = "key_package_name"
-        const val KEY_APP_LABEL = "key_app_label"
-        const val KEY_APP_UID = "key_app_uid"
+        const val REQUEST_KEY_APPS_SELECTED = "request_key_apps_selected"
+        const val KEY_PACKAGE_NAMES = "key_package_names"
+        const val KEY_APP_UIDS = "key_app_uids"
+        private const val KEY_PRESELECTED = "key_preselected"
+        private const val KEY_STATE_SELECTED = "key_state_selected"
 
-        fun newInstance(): AppPickerDialogFragment {
-            return AppPickerDialogFragment()
+        fun newInstance(preselected: List<String> = emptyList()): AppPickerDialogFragment {
+            return AppPickerDialogFragment().apply {
+                arguments = Bundle().apply { putStringArrayList(KEY_PRESELECTED, ArrayList(preselected)) }
+            }
         }
     }
 }

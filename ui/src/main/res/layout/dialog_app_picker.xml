@@ -31,7 +31,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_centerInParent="true"
-            android:text="SELECT APPLICATION"
+            android:text="@string/app_picker_title"
             android:textColor="@color/scitra_primary"
             android:textSize="@dimen/text_body"
             android:textStyle="bold"
@@ -49,7 +49,10 @@
             android:id="@+id/et_picker_search"
             android:layout_width="match_parent"
             android:layout_height="48dp"
-            android:hint="🔍  Search apps by name or package…"
+            android:hint="Search apps by name or package…"
+            android:drawableStart="@drawable/ic_search"
+            android:drawablePadding="@dimen/spacing_s"
+            android:drawableTint="@color/scitra_on_surface_variant"
             android:background="@drawable/scitra_dashed_item_bg"
             android:paddingHorizontal="@dimen/spacing_l"
             android:textColor="@color/scitra_on_surface"
@@ -89,5 +92,38 @@
             android:clipToPadding="false"
             android:paddingBottom="@dimen/spacing_l" />
     </FrameLayout>
+
+    <!-- Bottom bar: multi-select actions -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:paddingHorizontal="@dimen/spacing_xl"
+        android:paddingVertical="@dimen/spacing_l"
+        android:background="@color/scitra_surface_container_high"
+        android:elevation="8dp">
+
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/btn_picker_clear"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="1"
+            android:layout_marginEnd="@dimen/spacing_s"
+            android:background="@drawable/scitra_btn_outline_bg"
+            android:text="@string/app_picker_clear"
+            android:textAllCaps="false"
+            android:textColor="@color/scitra_on_surface" />
+
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/btn_picker_done"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="2"
+            android:layout_marginStart="@dimen/spacing_s"
+            android:background="@drawable/scitra_btn_primary"
+            android:textAllCaps="false"
+            android:textColor="@color/scitra_on_primary"
+            android:textStyle="bold" />
+    </LinearLayout>
 
 </LinearLayout>

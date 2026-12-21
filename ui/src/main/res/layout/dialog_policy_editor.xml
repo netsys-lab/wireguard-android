@@ -230,7 +230,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="⚙ Physical Requirements"
+                android:text="Physical Requirements"
                 android:textColor="@color/scitra_primary"
                 android:textSize="@dimen/text_body"
                 android:textStyle="bold"
@@ -327,7 +327,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="🛡 Hop Filtering &amp; Sequence"
+                android:text="Hop Filtering &amp; Sequence"
                 android:textColor="@color/scitra_primary"
                 android:textSize="@dimen/text_body"
                 android:textStyle="bold"
@@ -415,7 +415,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="⇅ Path Ordering (Priority Cascade)"
+                android:text="Path Ordering (Priority Cascade)"
                 android:textColor="@color/scitra_primary"
                 android:textSize="@dimen/text_body"
                 android:textStyle="bold"
