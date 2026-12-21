@@ -39,6 +39,7 @@ import com.wireguard.android.model.ObservableTunnel
 import com.wireguard.android.util.AdminKnobs
 import com.wireguard.android.util.BiometricAuthenticator
 import com.wireguard.android.util.ErrorMessages
+import com.wireguard.android.util.PathRoutingLauncher
 import com.wireguard.android.util.QrCodeFromFileScanner
 import com.wireguard.android.util.ScionTunnelHelper
 import com.wireguard.android.util.ScitraNotify
@@ -171,8 +172,7 @@ class TunnelEditorFragment : BaseFragment(), MenuProvider {
             binding.tabIp.setBackgroundResource(android.R.color.transparent)
             binding.tabIp.setTextColor(context.getColor(R.color.scitra_on_surface_variant))
             binding.bootstrapUrlLayout.visibility = View.VISIBLE
-            binding.pathPolicyCard.visibility = View.VISIBLE
-            binding.btnConfigurePathPolicy.visibility = View.VISIBLE
+            binding.cardPathRouting.visibility = View.VISIBLE
 
             // Automatically ensure all existing peers contain fc00::/8 in SCION mode
             var anyAdded = false
@@ -193,7 +193,7 @@ class TunnelEditorFragment : BaseFragment(), MenuProvider {
             binding.tabIp.setTextColor(context.getColor(R.color.scitra_on_primary))
             binding.bootstrapUrlLayout.error = null
             binding.bootstrapUrlLayout.visibility = View.GONE
-            binding.pathPolicyCard.visibility = View.GONE
+            binding.cardPathRouting.visibility = View.GONE
         }
         // Wichtig: bootstrapUrl und pathPolicy NICHT löschen!
         refreshPeerBindings()
@@ -206,7 +206,7 @@ class TunnelEditorFragment : BaseFragment(), MenuProvider {
         pathPolicyJson = proxy.`interface`.pathPolicy
         // TunnelMode als Quelle der Wahrheit verwenden
         setScionMode(proxy.`interface`.tunnelMode == "SCION")
-        updatePathPolicyStatus()
+        updatePathRoutingStatus()
     }
 
     private fun onConfigSaved(savedTunnel: Tunnel, throwable: Throwable?) {
@@ -266,19 +266,19 @@ class TunnelEditorFragment : BaseFragment(), MenuProvider {
         requireActivity().addMenuProvider(this, viewLifecycleOwner, Lifecycle.State.RESUMED)
 
         childFragmentManager.setFragmentResultListener(
-            PathPolicyManagerDialogFragment.REQUEST_KEY_POLICY,
+            PathRoutingDialogFragment.REQUEST_KEY_PATH_ROUTING,
             viewLifecycleOwner
         ) { _, bundle ->
-            val resultJson = bundle.getString(PathPolicyManagerDialogFragment.KEY_RESULT_JSON) ?: return@setFragmentResultListener
+            val resultJson = bundle.getString(PathRoutingDialogFragment.KEY_RESULT_JSON) ?: return@setFragmentResultListener
             pathPolicyJson = resultJson
             binding?.config?.`interface`?.pathPolicy = resultJson
-            updatePathPolicyStatus()
+            updatePathRoutingStatus()
             val ctx = context
             val binding = binding
             if (isAdded && binding != null) {
-                ScitraNotify.success(binding.mainContainer, "Path Policies updated successfully!")
+                ScitraNotify.success(binding.mainContainer, R.string.path_routing_applied)
             } else if (isAdded && ctx != null) {
-                ScitraNotify.success(ctx, "Path Policies updated successfully!")
+                ScitraNotify.success(ctx, R.string.path_routing_applied)
             }
         }
     }
@@ -494,61 +494,43 @@ class TunnelEditorFragment : BaseFragment(), MenuProvider {
     private var pathPolicyJson: String = ""
 
     @Suppress("UNUSED_PARAMETER")
-    fun onRequestConfigurePathPolicy(view: View?) {
-        if (!isAdded || isStateSaved) return
-        val dialog = PathPolicyManagerDialogFragment.newInstance(pathPolicyJson)
-        dialog.show(childFragmentManager, PathPolicyManagerDialogFragment.TAG)
+    fun onOpenPathRouting(view: View?) {
+        // Draft JSON: the editor saves it together with the rest of the tunnel config.
+        val tunnelName = tunnel?.name ?: binding?.name
+        PathRoutingLauncher.open(this, pathPolicyJson, tunnelName)
     }
 
-    private fun updatePathPolicyStatus() {
+    private fun updatePathRoutingStatus() {
         val binding = binding ?: return
         val context = context ?: return
-        if (pathPolicyJson.isNullOrBlank()) {
-            binding.pathPolicyStatusBadge.text = "Not Configured"
-            binding.pathPolicyStatusBadge.setTextColor(context.getColor(R.color.scitra_on_surface_variant))
-            binding.pathPolicyStatusBadge.setBackgroundResource(R.drawable.scitra_chip_unselected)
-            binding.pathPolicySummary.visibility = View.GONE
-        } else {
-            binding.pathPolicyStatusBadge.text = "Active Policy"
-            binding.pathPolicyStatusBadge.setTextColor(context.getColor(R.color.scitra_on_primary))
-            binding.pathPolicyStatusBadge.setBackgroundResource(R.drawable.scitra_chip_selected)
-            
-            try {
-                val config = com.wireguard.android.util.PathPolicyParser.parseConfig(pathPolicyJson)
-                val summaryLines = mutableListOf<String>()
-                
-                val customPolicies = config.policies.filter { it.key != "default" }
-                val policyNames = if (customPolicies.isNotEmpty()) {
-                    customPolicies.keys.joinToString(", ")
-                } else {
-                    "default"
-                }
-                summaryLines.add("Policies: $policyNames (${config.policies.size} total)")
-                
-                if (config.matchers.isNotEmpty()) {
-                    val appMatchers = config.matchers.count { !it.appName.isNullOrBlank() }
-                    val appNote = if (appMatchers > 0) " ($appMatchers app-specific)" else ""
-                    summaryLines.add("Matchers: ${config.matchers.size}$appNote")
-                } else {
-                    summaryLines.add("Matchers: None (All traffic → Default policy)")
-                }
-
-                config.legacyApps?.takeIf { it.packages.isNotEmpty() }?.let { apps ->
-                    val mode = if (apps.mode == com.wireguard.android.model.AppFilterMode.EXCLUDE) "excluded" else "included"
-                    summaryLines.add("Legacy Apps: ${apps.packages.size} $mode")
-                }
-                
-                if (summaryLines.isNotEmpty()) {
-                    binding.pathPolicySummary.text = summaryLines.joinToString("\n")
-                    binding.pathPolicySummary.visibility = View.VISIBLE
-                } else {
-                    binding.pathPolicySummary.visibility = View.GONE
-                }
-            } catch (e: Exception) {
-                binding.pathPolicySummary.text = "Custom Policy JSON"
-                binding.pathPolicySummary.visibility = View.VISIBLE
-            }
+        val res = context.resources
+        if (pathPolicyJson.isBlank()) {
+            binding.pathRoutingStatus.setText(R.string.path_routing_status_default)
+            binding.pathRoutingStatus.setTextColor(context.getColor(R.color.scitra_on_surface_variant))
+            binding.pathRoutingStatus.setBackgroundResource(R.drawable.scitra_chip_unselected)
+            binding.pathRoutingSummary.visibility = View.GONE
+            binding.cardPathRouting.contentDescription = res.getString(R.string.path_routing_open)
+            return
         }
+        binding.pathRoutingStatus.setText(R.string.path_routing_status_custom)
+        binding.pathRoutingStatus.setTextColor(context.getColor(R.color.scitra_on_primary))
+        binding.pathRoutingStatus.setBackgroundResource(R.drawable.scitra_chip_selected)
+
+        val summary = try {
+            val config = com.wireguard.android.util.PathPolicyParser.parseConfig(pathPolicyJson)
+            val customPolicyCount = config.policies.keys.count { it != "default" }
+            val lines = mutableListOf(PathRoutingLauncher.summaryText(res, config.matchers.size, customPolicyCount))
+            config.legacyApps?.takeIf { it.packages.isNotEmpty() }?.let { apps ->
+                val mode = if (apps.mode == com.wireguard.android.model.AppFilterMode.EXCLUDE) "excluded" else "included"
+                lines.add("Legacy apps: ${apps.packages.size} $mode")
+            }
+            lines.joinToString("\n")
+        } catch (e: Exception) {
+            res.getString(R.string.path_routing_status_custom)
+        }
+        binding.pathRoutingSummary.text = summary
+        binding.pathRoutingSummary.visibility = View.VISIBLE
+        binding.cardPathRouting.contentDescription = PathRoutingLauncher.entryContentDescription(res, summary)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -576,7 +558,7 @@ class TunnelEditorFragment : BaseFragment(), MenuProvider {
             binding!!.name = ""
             pathPolicyJson = ""
             setScionMode(true)
-            updatePathPolicyStatus()
+            updatePathRoutingStatus()
         }
     }
 
@@ -647,7 +629,7 @@ class TunnelEditorFragment : BaseFragment(), MenuProvider {
                 binding!!.config = config
                 pathPolicyJson = config.`interface`.pathPolicy
                 setScionMode(config.`interface`.tunnelMode == "SCION")
-                updatePathPolicyStatus()
+                updatePathRoutingStatus()
             }
         }
         super.onViewStateRestored(savedInstanceState)

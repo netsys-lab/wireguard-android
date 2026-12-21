@@ -19,7 +19,7 @@ data class ScionIaPairSnapshotDto(
     val availablePathsCount: Int = 0,
     val paths: List<ScionPathSnapshotItemDto> = emptyList(),
 ) {
-    val pairLabel: String get() = "$srcIa ➔ $dstIa"
+    val pairLabel: String get() = "$srcIa → $dstIa"
 }
 
 data class ScionPathSnapshotItemDto(

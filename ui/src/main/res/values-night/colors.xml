@@ -20,6 +20,7 @@
     <color name="scitra_outline_variant">#44474E</color>
     <color name="scitra_outline">#8E9099</color>
     <color name="scitra_secondary">#8E9099</color>
+    <color name="throughput_up">#5FD4CC</color>
 
     <!-- Wizard Colors -->
     <color name="scitra_success">#34D399</color>

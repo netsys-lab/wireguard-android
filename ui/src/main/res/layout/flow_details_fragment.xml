@@ -435,9 +435,9 @@
                     android:letterSpacing="0.1"
                     android:layout_marginBottom="@dimen/spacing_s" />
 
-                <!-- Policy state card -->
+                <!-- Policy state card (tap = open Path Routing) -->
                 <LinearLayout
-                    android:id="@+id/policy_card"
+                    android:id="@+id/card_path_routing"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
@@ -462,8 +462,9 @@
                             <ImageView
                                 android:layout_width="16dp"
                                 android:layout_height="16dp"
-                                android:src="@drawable/ic_policy_book"
+                                android:src="@drawable/ic_path_routing"
                                 app:tint="@color/scitra_primary"
+                                android:importantForAccessibility="no"
                                 android:layout_marginEnd="@dimen/spacing_s" />
 
                             <TextView
@@ -497,14 +498,31 @@
                             android:textSize="@dimen/text_label"
                             tools:text="Automatically chooses the path with the lowest latency." />
 
-                        <TextView
+                        <!-- Entry affordance: same label + chevron as every other Path Routing entry -->
+                        <LinearLayout
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="@dimen/spacing_m"
-                            android:text="@string/view_policy_details"
-                            android:textColor="@color/scitra_primary"
-                            android:textSize="@dimen/text_label"
-                            android:textStyle="bold" />
+                            android:gravity="center_vertical"
+                            android:importantForAccessibility="noHideDescendants"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/path_routing_manager_title"
+                                android:textColor="@color/scitra_primary"
+                                android:textSize="@dimen/text_label"
+                                android:textStyle="bold" />
+
+                            <ImageView
+                                android:layout_width="14dp"
+                                android:layout_height="14dp"
+                                android:layout_marginStart="@dimen/spacing_xs"
+                                android:scaleType="centerInside"
+                                android:src="@drawable/ic_chevron_right"
+                                app:tint="@color/scitra_primary" />
+                        </LinearLayout>
                     </LinearLayout>
 
                     <TextView

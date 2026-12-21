@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One selected app inside the matcher editor's "Match Applications" card. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="@dimen/spacing_xs"
+    android:background="@drawable/scitra_dashed_item_bg"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingVertical="@dimen/spacing_s"
+    android:paddingStart="@dimen/spacing_m"
+    android:paddingEnd="@dimen/spacing_xs">
+
+    <ImageView
+        android:id="@+id/iv_selected_app_icon"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        android:importantForAccessibility="no"
+        android:scaleType="fitCenter"
+        android:src="@android:drawable/sym_def_app_icon" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/spacing_m"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/tv_selected_app_label"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/scitra_on_surface"
+            android:textSize="@dimen/text_body"
+            android:textStyle="bold"
+            tools:text="Chrome" />
+
+        <TextView
+            android:id="@+id/tv_selected_app_package"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:ellipsize="middle"
+            android:fontFamily="monospace"
+            android:maxLines="1"
+            android:textColor="@color/scitra_on_surface_variant"
+            android:textSize="@dimen/text_label_small"
+            tools:text="com.android.chrome" />
+    </LinearLayout>
+
+    <ImageButton
+        android:id="@+id/btn_remove_selected_app"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:scaleType="centerInside"
+        android:src="@drawable/ic_close"
+        app:tint="@color/scitra_on_surface_variant" />
+</LinearLayout>

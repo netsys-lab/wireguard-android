@@ -17,6 +17,7 @@ import com.wireguard.android.model.PathPreviewUiModel
 import com.wireguard.android.model.PathSectionState
 import com.wireguard.android.model.PolicyState
 import com.wireguard.android.util.PathPreviewCardBinder
+import com.wireguard.android.util.PathRoutingLauncher
 import com.wireguard.android.util.QuantityFormatter
 import com.wireguard.android.util.applySystemBarPadding
 import com.wireguard.android.util.FlowLog
@@ -61,20 +62,20 @@ class FlowDetailsFragment : BaseFragment() {
             activity?.onBackPressedDispatcher?.onBackPressed()
         }
 
-        // Path Policy Manager interaction
+        // Path Routing result
         childFragmentManager.setFragmentResultListener(
-            PathPolicyManagerDialogFragment.REQUEST_KEY_POLICY,
+            PathRoutingDialogFragment.REQUEST_KEY_PATH_ROUTING,
             viewLifecycleOwner
         ) { _, bundle ->
-            val json = bundle.getString(PathPolicyManagerDialogFragment.KEY_RESULT_JSON) ?: return@setFragmentResultListener
-            val targetName = bundle.getString(PathPolicyManagerDialogFragment.KEY_RESULT_TUNNEL_NAME)
+            val json = bundle.getString(PathRoutingDialogFragment.KEY_RESULT_JSON) ?: return@setFragmentResultListener
+            val targetName = bundle.getString(PathRoutingDialogFragment.KEY_RESULT_TUNNEL_NAME)
             val targetTunnel = selectedTunnel ?: return@setFragmentResultListener
             if (targetName != null && targetName != targetTunnel.name) return@setFragmentResultListener
             lifecycleScope.launch {
                 try {
                     TunnelPolicyHelper.savePolicyJson(targetTunnel, json)
                     if (!isAdded) return@launch
-                    ScitraNotify.success(this@FlowDetailsFragment, R.string.policy_card_saved_toast)
+                    ScitraNotify.success(this@FlowDetailsFragment, R.string.path_routing_applied)
                     viewModel?.loadPaths()
                 } catch (t: kotlinx.coroutines.CancellationException) {
                     throw t
@@ -333,8 +334,8 @@ class FlowDetailsFragment : BaseFragment() {
                 .commit()
         }
 
-        v.findViewById<View>(R.id.policy_card).setOnClickListener {
-            openPolicyDetails()
+        v.findViewById<View>(R.id.card_path_routing).setOnClickListener {
+            openPathRouting()
         }
 
         restoreBtn.setOnClickListener {
@@ -351,14 +352,9 @@ class FlowDetailsFragment : BaseFragment() {
             if (section.overrideState != com.wireguard.android.model.OverrideState.INACTIVE) View.VISIBLE else View.GONE
     }
 
-    private fun openPolicyDetails() {
+    private fun openPathRouting() {
         val tunnel = selectedTunnel ?: return
-        lifecycleScope.launch {
-            val rawJson = TunnelPolicyHelper.getPolicyJson(tunnel)
-            if (!isAdded || isStateSaved) return@launch
-            val dialog = PathPolicyManagerDialogFragment.newInstance(rawJson, tunnelName = tunnel.name)
-            dialog.show(childFragmentManager, PathPolicyManagerDialogFragment.TAG)
-        }
+        PathRoutingLauncher.open(this, tunnel)
     }
 
     private fun openPathDetails(path: PathPreviewUiModel) {

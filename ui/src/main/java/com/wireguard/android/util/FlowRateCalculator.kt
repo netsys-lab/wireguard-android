@@ -56,8 +56,8 @@ class FlowRateCalculator {
         }
 
         return FlowRates(
-            txBitsPerSec = (txBytesDelta * 8) / dtSec,
-            rxBitsPerSec = (rxBytesDelta * 8) / dtSec,
+            txBitsPerSec = FlowRateFormatter.bitsPerSecond(txBytesDelta, dtMs),
+            rxBitsPerSec = FlowRateFormatter.bitsPerSecond(rxBytesDelta, dtMs),
             txPktsPerSec = txPktsDelta / dtSec,
             rxPktsPerSec = rxPktsDelta / dtSec,
         )

@@ -22,8 +22,14 @@ data class ScitraMatcher(
     val destination: String? = null,
     val protocol: String? = null, // "tcp" or "udp"
     val trafficClass: Int? = null, // 6-bit DSCP (0..63)
-    val appName: String? = null, // Application package name or identifier (e.g. "com.android.chrome")
-    val appUid: Int? = null, // Optional application UID
+    /**
+     * Package names this matcher is restricted to (e.g. "com.android.chrome").
+     * Empty = any application. Several entries are OR-combined: the matcher applies to
+     * traffic from any of the listed apps. Stored as "app_name" for one app and
+     * "app_names" for several, see PathPolicyParser.
+     */
+    val appNames: List<String> = emptyList(),
+    val appUid: Int? = null, // Optional UID, only kept when exactly one app is selected
 )
 
 /**
@@ -73,7 +79,7 @@ data class PolicyMatcherUiModel(
     val protocol: String? = null,
     val trafficClass: Int? = null,
     val policy: String? = null,
-    val appName: String? = null,
+    val appNames: List<String> = emptyList(),
     val appUid: Int? = null,
 )
 

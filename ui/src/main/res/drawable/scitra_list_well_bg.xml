@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Container for the app/flow list: a recessed "well" that the row cards sit on.
+     Stretches to the bottom of the screen so short lists do not leave bare background. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@color/scitra_surface_container_low" />
+    <corners android:radius="@dimen/card_corner_radius" />
+</shape>

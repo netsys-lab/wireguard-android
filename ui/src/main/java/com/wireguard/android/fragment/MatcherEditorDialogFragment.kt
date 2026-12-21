@@ -14,6 +14,7 @@ import android.widget.ArrayAdapter
 import android.widget.EditText
 import android.widget.ImageButton
 import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.Spinner
 import android.widget.TextView
 import androidx.core.os.bundleOf
@@ -31,11 +32,9 @@ class MatcherEditorDialogFragment : DialogFragment() {
     private lateinit var spinnerPolicy: Spinner
     private lateinit var tvPolicyWarning: TextView
 
-    private lateinit var ivAppIcon: ImageView
-    private lateinit var tvAppLabel: TextView
-    private lateinit var tvAppPackage: TextView
-    private lateinit var btnClearApp: ImageButton
-    private lateinit var btnChooseApp: View
+    private lateinit var layoutAnyApp: View
+    private lateinit var layoutSelectedApps: LinearLayout
+    private lateinit var btnChooseApp: TextView
 
     private lateinit var chipProtoAll: TextView
     private lateinit var chipProtoTcp: TextView
@@ -52,7 +51,9 @@ class MatcherEditorDialogFragment : DialogFragment() {
     private var matcherIndex: Int = -1
     private var availablePolicies: ArrayList<String> = arrayListOf()
 
-    private var selectedAppName: String? = null
+    /** Selected package names (OR-combined), in the order they were picked. */
+    private val selectedApps = mutableListOf<String>()
+    /** UID of the app when exactly one is selected; null otherwise. */
     private var selectedAppUid: Int? = null
     private var selectedProtocol: String = ""
 
@@ -76,10 +77,8 @@ class MatcherEditorDialogFragment : DialogFragment() {
         spinnerPolicy = root.findViewById(R.id.spinner_matcher_policy)
         tvPolicyWarning = root.findViewById(R.id.tv_policy_warning)
 
-        ivAppIcon = root.findViewById(R.id.iv_app_icon)
-        tvAppLabel = root.findViewById(R.id.tv_app_label)
-        tvAppPackage = root.findViewById(R.id.tv_app_package)
-        btnClearApp = root.findViewById(R.id.btn_clear_app)
+        layoutAnyApp = root.findViewById(R.id.layout_selected_app)
+        layoutSelectedApps = root.findViewById(R.id.layout_selected_apps)
         btnChooseApp = root.findViewById(R.id.btn_choose_app)
 
         chipProtoAll = root.findViewById(R.id.chip_proto_all)
@@ -123,21 +122,36 @@ class MatcherEditorDialogFragment : DialogFragment() {
         // Populate Existing Data
         populateExistingData()
 
+        // Restore an in-progress app selection after rotation / process death
+        savedInstanceState?.getStringArrayList(KEY_STATE_SELECTED_APPS)?.let { saved ->
+            selectedApps.clear()
+            selectedApps.addAll(saved)
+            selectedAppUid = savedInstanceState.getInt(KEY_STATE_SELECTED_UID, -1).takeIf { it != -1 }
+        }
+        renderSelectedApps()
+
         return root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         childFragmentManager.setFragmentResultListener(
-            AppPickerDialogFragment.REQUEST_KEY_APP_SELECTED,
+            AppPickerDialogFragment.REQUEST_KEY_APPS_SELECTED,
             viewLifecycleOwner
         ) { _, bundle ->
-            val pkgName = bundle.getString(AppPickerDialogFragment.KEY_PACKAGE_NAME) ?: return@setFragmentResultListener
-            val appLabel = bundle.getString(AppPickerDialogFragment.KEY_APP_LABEL) ?: pkgName
-            val uid = bundle.getInt(AppPickerDialogFragment.KEY_APP_UID, -1).takeIf { it != -1 }
-
-            updateSelectedAppUi(pkgName, appLabel, uid)
+            val packages = bundle.getStringArrayList(AppPickerDialogFragment.KEY_PACKAGE_NAMES) ?: return@setFragmentResultListener
+            val uids = bundle.getIntArray(AppPickerDialogFragment.KEY_APP_UIDS) ?: IntArray(0)
+            selectedApps.clear()
+            selectedApps.addAll(packages)
+            selectedAppUid = if (packages.size == 1) uids.firstOrNull()?.takeIf { it != -1 } else null
+            renderSelectedApps()
         }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putStringArrayList(KEY_STATE_SELECTED_APPS, ArrayList(selectedApps))
+        outState.putInt(KEY_STATE_SELECTED_UID, selectedAppUid ?: -1)
     }
 
     private fun setupPolicySpinner() {
@@ -165,42 +179,52 @@ class MatcherEditorDialogFragment : DialogFragment() {
     private fun setupAppMatcher() {
         btnChooseApp.setOnClickListener {
             if (!isAdded || isStateSaved) return@setOnClickListener
-            val picker = AppPickerDialogFragment.newInstance()
+            val picker = AppPickerDialogFragment.newInstance(preselected = selectedApps.toList())
             picker.show(childFragmentManager, AppPickerDialogFragment.TAG)
         }
-
-        btnClearApp.setOnClickListener {
-            clearSelectedApp()
-        }
     }
 
-    private fun updateSelectedAppUi(pkgName: String, label: String, uid: Int?) {
-        selectedAppName = pkgName
-        selectedAppUid = uid
-        tvAppLabel.text = label
-        tvAppPackage.text = pkgName
-        btnClearApp.visibility = View.VISIBLE
+    /** Shows "Any application" when nothing is selected, otherwise one removable row per app. */
+    private fun renderSelectedApps() {
+        val ctx = context ?: return
+        layoutSelectedApps.removeAllViews()
+        if (selectedApps.isEmpty()) {
+            layoutAnyApp.visibility = View.VISIBLE
+            layoutSelectedApps.visibility = View.GONE
+            btnChooseApp.setText(R.string.matcher_apps_choose)
+            return
+        }
+        layoutAnyApp.visibility = View.GONE
+        layoutSelectedApps.visibility = View.VISIBLE
+        btnChooseApp.setText(R.string.matcher_apps_edit)
 
-        try {
-            val pm = context?.packageManager
-            if (pm != null) {
-                val icon = pm.getApplicationIcon(pkgName)
-                ivAppIcon.setImageDrawable(icon)
-            } else {
-                ivAppIcon.setImageResource(android.R.drawable.sym_def_app_icon)
+        val pm = ctx.packageManager
+        val inflater = LayoutInflater.from(ctx)
+        for (pkg in selectedApps.toList()) {
+            val row = inflater.inflate(R.layout.item_matcher_selected_app, layoutSelectedApps, false)
+            val (label, icon) = resolveApp(pm, pkg)
+            row.findViewById<TextView>(R.id.tv_selected_app_label).text = label
+            row.findViewById<TextView>(R.id.tv_selected_app_package).text = pkg
+            val iconView = row.findViewById<ImageView>(R.id.iv_selected_app_icon)
+            if (icon != null) iconView.setImageDrawable(icon) else iconView.setImageResource(android.R.drawable.sym_def_app_icon)
+            row.findViewById<ImageButton>(R.id.btn_remove_selected_app).apply {
+                contentDescription = getString(R.string.matcher_app_remove, label)
+                setOnClickListener {
+                    selectedApps.remove(pkg)
+                    if (selectedApps.size != 1) selectedAppUid = null
+                    renderSelectedApps()
+                }
             }
-        } catch (_: Exception) {
-            ivAppIcon.setImageResource(android.R.drawable.sym_def_app_icon)
+            layoutSelectedApps.addView(row)
         }
     }
 
-    private fun clearSelectedApp() {
-        selectedAppName = null
-        selectedAppUid = null
-        tvAppLabel.text = "Any Application"
-        tvAppPackage.text = "Matches all flows (no app filter)"
-        ivAppIcon.setImageResource(android.R.drawable.sym_def_app_icon)
-        btnClearApp.visibility = View.GONE
+    /** Label and icon for a package; falls back to the package name if it is not installed. */
+    private fun resolveApp(pm: PackageManager, pkg: String): Pair<String, Drawable?> = try {
+        val info = pm.getApplicationInfo(pkg, 0)
+        pm.getApplicationLabel(info).toString() to pm.getApplicationIcon(info)
+    } catch (_: Exception) {
+        pkg to null
     }
 
     private fun setupProtocolChips() {
@@ -245,23 +269,11 @@ class MatcherEditorDialogFragment : DialogFragment() {
                 spinnerPolicy.setSelection(pos)
             }
 
-            // App matching
-            val appName = obj.optString("app_name", "").takeIf { it.isNotEmpty() }
-            val appUid = if (obj.has("app_uid")) obj.getInt("app_uid") else null
-            if (appName != null) {
-                val label = try {
-                    val pm = context?.packageManager
-                    if (pm != null) {
-                        val info = pm.getApplicationInfo(appName, 0)
-                        pm.getApplicationLabel(info).toString()
-                    } else {
-                        appName
-                    }
-                } catch (_: Exception) {
-                    appName
-                }
-                updateSelectedAppUi(appName, label, appUid)
-            }
+            // App matching (accepts "app_name", "app_names" and legacy "package")
+            val parsed = PathPolicyParser.parseMatcher(obj)
+            selectedApps.clear()
+            selectedApps.addAll(parsed.appNames)
+            selectedAppUid = parsed.appUid
 
             // Protocol
             selectedProtocol = obj.optString("protocol", "")
@@ -339,19 +351,11 @@ class MatcherEditorDialogFragment : DialogFragment() {
             destination = dest,
             protocol = proto,
             trafficClass = tc,
-            appName = selectedAppName,
-            appUid = selectedAppUid,
+            appNames = selectedApps.toList(),
+            appUid = if (selectedApps.size == 1) selectedAppUid else null,
         )
 
-        // Serialize matcher
-        val mObj = JSONObject()
-        mObj.put("policy", matcher.policy)
-        matcher.source?.let { mObj.put("source", it) }
-        matcher.destination?.let { mObj.put("destination", it) }
-        matcher.protocol?.let { mObj.put("protocol", it) }
-        matcher.trafficClass?.let { mObj.put("traffic_class", it) }
-        matcher.appName?.let { mObj.put("app_name", it) }
-        matcher.appUid?.let { mObj.put("app_uid", it) }
+        val mObj = PathPolicyParser.matcherToJson(matcher)
 
         setFragmentResult(
             REQUEST_KEY_MATCHER_ENTRY,
@@ -370,6 +374,8 @@ class MatcherEditorDialogFragment : DialogFragment() {
         const val KEY_MATCHER_INDEX = "key_matcher_index"
         const val KEY_MATCHER_JSON = "key_matcher_json"
         const val KEY_AVAILABLE_POLICIES = "key_available_policies"
+        private const val KEY_STATE_SELECTED_APPS = "key_state_selected_apps"
+        private const val KEY_STATE_SELECTED_UID = "key_state_selected_uid"
 
         fun newInstance(
             matcherIndex: Int = -1,
@@ -381,15 +387,7 @@ class MatcherEditorDialogFragment : DialogFragment() {
                 putStringArrayList(KEY_AVAILABLE_POLICIES, ArrayList(availablePolicies))
 
                 if (matcher != null) {
-                    val mObj = JSONObject()
-                    mObj.put("policy", matcher.policy)
-                    matcher.source?.let { mObj.put("source", it) }
-                    matcher.destination?.let { mObj.put("destination", it) }
-                    matcher.protocol?.let { mObj.put("protocol", it) }
-                    matcher.trafficClass?.let { mObj.put("traffic_class", it) }
-                    matcher.appName?.let { mObj.put("app_name", it) }
-                    matcher.appUid?.let { mObj.put("app_uid", it) }
-                    putString(KEY_MATCHER_JSON, mObj.toString())
+                    putString(KEY_MATCHER_JSON, PathPolicyParser.matcherToJson(matcher).toString())
                 }
             }
 
@@ -397,6 +395,3 @@ class MatcherEditorDialogFragment : DialogFragment() {
         }
     }
 }
-
-
-

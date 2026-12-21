@@ -86,8 +86,8 @@ class FlowAppResolver(private val context: Context) {
                 rowDataList = appRowData,
                 txBytes = appFlows.sumOf { it.txBytes },
                 rxBytes = appFlows.sumOf { it.rxBytes },
-                txRateText = formatRate(txBitsPerSec),
-                rxRateText = formatRate(rxBitsPerSec),
+                txRateText = FlowRateFormatter.formatBitsPerSec(txBitsPerSec),
+                rxRateText = FlowRateFormatter.formatBitsPerSec(rxBitsPerSec),
                 combinedBitsPerSec = txBitsPerSec + rxBitsPerSec,
             )
         }.sortedByDescending { it.combinedBitsPerSec }
@@ -167,14 +167,5 @@ class FlowAppResolver(private val context: Context) {
     private companion object {
         const val ROOT_UID = 0
         const val SYSTEM_UID = 1000
-    }
-
-    private fun formatRate(bitsPerSec: Double): String {
-        return when {
-            bitsPerSec >= 1_000_000_000 -> String.format(java.util.Locale.US, "%.1f Gbit/s", bitsPerSec / 1_000_000_000)
-            bitsPerSec >= 1_000_000 -> String.format(java.util.Locale.US, "%.1f Mbit/s", bitsPerSec / 1_000_000)
-            bitsPerSec >= 1_000 -> String.format(java.util.Locale.US, "%.1f Kbit/s", bitsPerSec / 1_000)
-            else -> String.format(java.util.Locale.US, "%.0f bit/s", bitsPerSec)
-        }
     }
 }
