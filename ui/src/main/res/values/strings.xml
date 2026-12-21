@@ -523,8 +523,6 @@
     <string name="override_scion_starting">SCION is still starting. Try again shortly.</string>
     <string name="override_path_expired">This path is no longer available.</string>
     <string name="override_failed_code">Could not set the path (%1$s).</string>
-    <string name="flow_tx_totals">↑ %1$d pkt\n%2$s\n%3$s</string>
-    <string name="flow_rx_totals">↓ %1$d pkt\n%2$s\n%3$s</string>
     <string name="policy_not_applied">Policy not applied</string>
     <string name="policy_previous_kept">The previous policy remains in effect.</string>
     <string name="policy_protocol_any">Any</string>

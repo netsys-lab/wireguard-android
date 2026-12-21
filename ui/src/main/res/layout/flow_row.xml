@@ -1,15 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- One flow in the per-app drill-down. Mirrors scitra_app_flow_row (same card, padding and
+     column weights) so both levels line up. Only the live rates are shown here; packet and byte
+     totals live in the flow details screen. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="horizontal"
     android:gravity="center_vertical"
-    android:paddingVertical="@dimen/spacing_s"
-    android:paddingStart="@dimen/spacing_xs"
-    android:paddingEnd="@dimen/spacing_s"
-    android:background="@drawable/scitra_flow_item_bg"
-    android:minHeight="40dp">
+    android:paddingVertical="@dimen/card_padding_vertical"
+    android:paddingHorizontal="@dimen/card_padding_horizontal"
+    android:layout_marginBottom="@dimen/card_gap"
+    android:background="@drawable/scitra_surface_card_bg"
+    android:foreground="?android:attr/selectableItemBackground">
 
     <!-- REMOTE column (weight 0.48) -->
     <LinearLayout
@@ -24,7 +27,6 @@
             android:orientation="horizontal"
             android:gravity="center_vertical">
 
-            <!-- Status dot -->
             <ImageView
                 android:id="@+id/flow_row_status_dot"
                 android:layout_width="6dp"
@@ -34,59 +36,29 @@
                 android:contentDescription="@null"
                 android:importantForAccessibility="no" />
 
-            <!-- Protocol -->
-            <TextView
-                android:id="@+id/flow_row_protocol"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:textSize="@dimen/text_label_small"
-                android:textStyle="bold"
-                android:includeFontPadding="false"
-                android:layout_marginEnd="@dimen/spacing_xs"
-                tools:text="UDP" />
-
-            <!-- SCION badge -->
-            <TextView
-                android:id="@+id/flow_row_scion_badge"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/flow_scion_badge_label"
-                android:textSize="@dimen/text_label_small"
-                android:textStyle="bold"
-                android:textColor="@color/scitra_primary"
-                android:background="@drawable/scitra_status_badge_bg"
-                android:includeFontPadding="false"
-                android:visibility="gone"
-                android:layout_marginEnd="@dimen/spacing_xs"
-                tools:visibility="visible" />
-
-            <!-- Destination (primary) -->
             <TextView
                 android:id="@+id/flow_row_destination"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:textSize="@dimen/text_label_small"
+                android:textColor="@color/scitra_on_surface"
+                android:textSize="@dimen/text_label"
+                android:textStyle="bold"
                 android:maxLines="1"
                 android:ellipsize="end"
-                android:includeFontPadding="false"
-                tools:text="1-ff00:0:111" />
-
+                tools:text="64-2:0:50" />
         </LinearLayout>
 
-        <!-- Secondary destination (scionDstIP) -->
+        <!-- "TCP · SCION · 198.51.100.50" -->
         <TextView
-            android:id="@+id/flow_row_secondary_dst"
+            android:id="@+id/flow_row_details"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:textColor="@color/scitra_on_surface_variant"
             android:textSize="@dimen/text_label_small"
             android:maxLines="1"
             android:ellipsize="end"
-            android:includeFontPadding="false"
-            android:visibility="gone"
-            tools:text="192.168.1.1"
-            tools:visibility="visible" />
-
+            tools:text="TCP · SCION · 198.51.100.50" />
     </LinearLayout>
 
     <!-- TX column (weight 0.22) -->
@@ -95,11 +67,11 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="0.22"
-        android:textSize="@dimen/text_label_small"
         android:gravity="end"
-        android:includeFontPadding="false"
-        android:maxLines="4"
-        tools:text="1.2 Mbps&#10;500 pps" />
+        android:maxLines="1"
+        android:textColor="@color/scitra_on_surface"
+        android:textSize="@dimen/text_label_small"
+        tools:text="989.1 Kbit/s" />
 
     <!-- RX column (weight 0.22) -->
     <TextView
@@ -107,23 +79,24 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="0.22"
-        android:textSize="@dimen/text_label_small"
         android:gravity="end"
-        android:includeFontPadding="false"
-        android:maxLines="4"
-        tools:text="0.8 Mbps&#10;300 pps" />
+        android:maxLines="1"
+        android:textColor="@color/scitra_on_surface"
+        android:textSize="@dimen/text_label_small"
+        tools:text="3.3 Mbit/s" />
 
-    <!-- ACTION column (weight 0.08) -->
+    <!-- Chevron column (weight 0.08); only SCION flows open details -->
     <ImageView
         android:id="@+id/flow_row_chevron"
         android:layout_width="0dp"
-        android:layout_height="wrap_content"
+        android:layout_height="14dp"
         android:layout_weight="0.08"
         android:src="@drawable/ic_chevron_right"
+        android:tint="@color/scitra_on_surface_variant"
+        android:scaleType="centerInside"
         android:visibility="invisible"
         android:contentDescription="@null"
         android:importantForAccessibility="no"
-        android:scaleType="centerInside"
         tools:visibility="visible" />
 
 </LinearLayout>
