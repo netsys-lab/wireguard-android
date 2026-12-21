@@ -201,18 +201,23 @@ class TunnelListFragment : BaseFragment() {
             lifecycleScope.launch {
                 try {
                     TunnelPolicyHelper.savePolicyJson(targetTunnel, json)
-                    val ctx = context ?: return@launch
                     if (!isAdded) return@launch
                     val binding = binding
                     if (binding != null) {
                         ScitraNotify.success(binding.mainContainer, R.string.policy_card_saved_toast)
                     } else {
-                        ScitraNotify.info(ctx, R.string.policy_card_saved_toast)
+                        ScitraNotify.success(this@TunnelListFragment, R.string.policy_card_saved_toast)
                     }
                 } catch (t: kotlinx.coroutines.CancellationException) {
                     throw t
                 } catch (t: Exception) {
-                    if (isAdded) context?.let { showPolicyError(it, t) }
+                    if (isAdded) {
+                        val v = binding?.mainContainer
+                        val msg = context?.getString(R.string.policy_card_save_error) ?: "Failed to save path policies"
+                        if (v != null) ScitraNotify.error(v, msg)
+                        else ScitraNotify.error(this@TunnelListFragment, msg)
+                        context?.let { showPolicyError(it, t) }
+                    }
                 }
             }
         }
@@ -344,8 +349,7 @@ class TunnelListFragment : BaseFragment() {
             if (binding != null) {
                 ScitraNotify.warning(binding.mainContainer, R.string.policy_library_no_tunnel)
             } else {
-                val ctx = context ?: return
-                ScitraNotify.info(ctx, R.string.policy_library_no_tunnel)
+                ScitraNotify.warning(this, R.string.policy_library_no_tunnel)
             }
             return
         }
@@ -411,7 +415,7 @@ class TunnelListFragment : BaseFragment() {
         if (binding != null)
             ScitraNotify.show(binding.mainContainer, message)
         else
-            ScitraNotify.info(activity ?: Application.get(), message)
+            ScitraNotify.info(this, message)
     }
 
     private fun viewForTunnel(tunnel: ObservableTunnel): MultiselectableRelativeLayout? {

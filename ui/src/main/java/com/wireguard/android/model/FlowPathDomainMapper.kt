@@ -86,6 +86,8 @@ object FlowPathDomainMapper {
     }
 
     private fun toPolicyState(mode: String?, fallback: Boolean): PolicyState = when {
+        mode == "failover" -> PolicyState.FAILOVER
+        mode == "blocked" -> PolicyState.BLOCKED
         fallback -> PolicyState.FALLBACK
         mode == null || mode.isEmpty() -> PolicyState.UNKNOWN
         mode == "none" -> PolicyState.NONE

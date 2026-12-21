@@ -298,15 +298,13 @@ class MatcherEditorDialogFragment : DialogFragment() {
             rawSelected.substringAfter("id=").substringBefore(",").substringBefore(")")
         } else rawSelected
 
-        val ctx = context ?: return
-
         if (selectedPolicy.isEmpty() || selectedPolicy.startsWith("(No custom")) {
-            ScitraNotify.info(ctx, "A valid target policy must be selected.")
+            ScitraNotify.error(this, "A valid target policy must be selected.")
             return
         }
 
         if (selectedPolicy == "default") {
-            ScitraNotify.warning(ctx, "Directly targeting 'default' is not allowed. 'default' is applied automatically when no matcher matches.")
+            ScitraNotify.warning(this, "Directly targeting 'default' is not allowed. 'default' is applied automatically when no matcher matches.")
             return
         }
 

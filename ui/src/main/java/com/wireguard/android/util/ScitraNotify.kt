@@ -5,6 +5,7 @@
 package com.wireguard.android.util
 
 import android.app.Activity
+import android.app.Dialog
 import android.content.Context
 import android.content.ContextWrapper
 import android.content.res.ColorStateList
@@ -21,11 +22,14 @@ import android.view.animation.OvershootInterpolator
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.TextView
+import android.widget.Toast
 import androidx.annotation.StringRes
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.fragment.app.DialogFragment
+import androidx.fragment.app.Fragment
 import com.google.android.material.button.MaterialButton
 import com.wireguard.android.R
 import java.lang.ref.WeakReference
@@ -383,12 +387,43 @@ object ScitraNotify {
         }
     }
 
-    fun show(ctx: Context, message: CharSequence, type: Type = Type.INFO, title: CharSequence? = null, duration: Duration = Duration.LONG) {
-        resolveView(ctx)?.let { show(it, message, type, title, duration) }
+    fun show(
+        ctx: Context,
+        message: CharSequence,
+        type: Type = Type.INFO,
+        title: CharSequence? = null,
+        duration: Duration = Duration.LONG,
+        actionText: CharSequence? = null,
+        onAction: (() -> Unit)? = null
+    ) {
+        val targetView = resolveView(ctx)
+        if (targetView != null) {
+            show(targetView, message, type, title, duration, actionText, onAction)
+        } else {
+            val toastDuration = if (duration == Duration.LONG) Toast.LENGTH_LONG else Toast.LENGTH_SHORT
+            val fullText = if (!title.isNullOrBlank()) "$title: $message" else message.toString()
+            Toast.makeText(ctx, fullText, toastDuration).show()
+        }
     }
 
-    fun show(ctx: Context, @StringRes messageRes: Int, type: Type = Type.INFO, title: CharSequence? = null, duration: Duration = Duration.LONG) {
-        resolveView(ctx)?.let { show(it, ctx.getString(messageRes), type, title, duration) }
+    fun show(
+        ctx: Context,
+        @StringRes messageRes: Int,
+        type: Type = Type.INFO,
+        title: CharSequence? = null,
+        duration: Duration = Duration.LONG,
+        actionText: CharSequence? = null,
+        onAction: (() -> Unit)? = null
+    ) {
+        val targetView = resolveView(ctx)
+        if (targetView != null) {
+            show(targetView, ctx.getString(messageRes), type, title, duration, actionText, onAction)
+        } else {
+            val toastDuration = if (duration == Duration.LONG) Toast.LENGTH_LONG else Toast.LENGTH_SHORT
+            val message = ctx.getString(messageRes)
+            val fullText = if (!title.isNullOrBlank()) "$title: $message" else message
+            Toast.makeText(ctx, fullText, toastDuration).show()
+        }
     }
 
     fun info(ctx: Context, message: CharSequence, title: CharSequence? = null, duration: Duration = Duration.LONG) =
@@ -414,4 +449,115 @@ object ScitraNotify {
 
     fun warning(ctx: Context, @StringRes messageRes: Int, title: CharSequence? = null, duration: Duration = Duration.LONG) =
         show(ctx, messageRes, Type.WARNING, title, duration)
+
+    // ── Fragment & Dialog overloads ─────────────────────────────────────────
+
+    fun show(
+        fragment: Fragment,
+        message: CharSequence,
+        type: Type = Type.INFO,
+        title: CharSequence? = null,
+        duration: Duration = Duration.LONG,
+        actionText: CharSequence? = null,
+        onAction: (() -> Unit)? = null
+    ) {
+        if (fragment is DialogFragment) {
+            val targetView = fragment.dialog?.window?.decorView ?: fragment.view
+            if (targetView != null) {
+                show(targetView, message, type, title, duration, actionText, onAction)
+                return
+            }
+        }
+        val targetView = fragment.view
+        if (targetView != null) {
+            show(targetView, message, type, title, duration, actionText, onAction)
+        } else {
+            fragment.context?.let { show(it, message, type, title, duration, actionText, onAction) }
+        }
+    }
+
+    fun show(
+        fragment: Fragment,
+        @StringRes messageRes: Int,
+        type: Type = Type.INFO,
+        title: CharSequence? = null,
+        duration: Duration = Duration.LONG,
+        actionText: CharSequence? = null,
+        onAction: (() -> Unit)? = null
+    ) = show(fragment, fragment.getString(messageRes), type, title, duration, actionText, onAction)
+
+    fun info(fragment: Fragment, message: CharSequence, title: CharSequence? = null, duration: Duration = Duration.LONG) =
+        show(fragment, message, Type.INFO, title, duration)
+
+    fun info(fragment: Fragment, @StringRes messageRes: Int, title: CharSequence? = null, duration: Duration = Duration.LONG) =
+        show(fragment, messageRes, Type.INFO, title, duration)
+
+    fun success(fragment: Fragment, message: CharSequence, title: CharSequence? = null, duration: Duration = Duration.LONG) =
+        show(fragment, message, Type.SUCCESS, title, duration)
+
+    fun success(fragment: Fragment, @StringRes messageRes: Int, title: CharSequence? = null, duration: Duration = Duration.LONG) =
+        show(fragment, messageRes, Type.SUCCESS, title, duration)
+
+    fun error(fragment: Fragment, message: CharSequence, title: CharSequence? = null, duration: Duration = Duration.LONG) =
+        show(fragment, message, Type.ERROR, title, duration)
+
+    fun error(fragment: Fragment, @StringRes messageRes: Int, title: CharSequence? = null, duration: Duration = Duration.LONG) =
+        show(fragment, messageRes, Type.ERROR, title, duration)
+
+    fun warning(fragment: Fragment, message: CharSequence, title: CharSequence? = null, duration: Duration = Duration.LONG) =
+        show(fragment, message, Type.WARNING, title, duration)
+
+    fun warning(fragment: Fragment, @StringRes messageRes: Int, title: CharSequence? = null, duration: Duration = Duration.LONG) =
+        show(fragment, messageRes, Type.WARNING, title, duration)
+
+    fun show(
+        dialog: Dialog,
+        message: CharSequence,
+        type: Type = Type.INFO,
+        title: CharSequence? = null,
+        duration: Duration = Duration.LONG,
+        actionText: CharSequence? = null,
+        onAction: (() -> Unit)? = null
+    ) {
+        val targetView = dialog.window?.decorView
+        if (targetView != null) {
+            show(targetView, message, type, title, duration, actionText, onAction)
+        } else {
+            show(dialog.context, message, type, title, duration, actionText, onAction)
+        }
+    }
+
+    fun show(
+        dialog: Dialog,
+        @StringRes messageRes: Int,
+        type: Type = Type.INFO,
+        title: CharSequence? = null,
+        duration: Duration = Duration.LONG,
+        actionText: CharSequence? = null,
+        onAction: (() -> Unit)? = null
+    ) = show(dialog, dialog.context.getString(messageRes), type, title, duration, actionText, onAction)
+
+    fun info(dialog: Dialog, message: CharSequence, title: CharSequence? = null, duration: Duration = Duration.LONG) =
+        show(dialog, message, Type.INFO, title, duration)
+
+    fun info(dialog: Dialog, @StringRes messageRes: Int, title: CharSequence? = null, duration: Duration = Duration.LONG) =
+        show(dialog, messageRes, Type.INFO, title, duration)
+
+    fun success(dialog: Dialog, message: CharSequence, title: CharSequence? = null, duration: Duration = Duration.LONG) =
+        show(dialog, message, Type.SUCCESS, title, duration)
+
+    fun success(dialog: Dialog, @StringRes messageRes: Int, title: CharSequence? = null, duration: Duration = Duration.LONG) =
+        show(dialog, messageRes, Type.SUCCESS, title, duration)
+
+    fun error(dialog: Dialog, message: CharSequence, title: CharSequence? = null, duration: Duration = Duration.LONG) =
+        show(dialog, message, Type.ERROR, title, duration)
+
+    fun error(dialog: Dialog, @StringRes messageRes: Int, title: CharSequence? = null, duration: Duration = Duration.LONG) =
+        show(dialog, messageRes, Type.ERROR, title, duration)
+
+    fun warning(dialog: Dialog, message: CharSequence, title: CharSequence? = null, duration: Duration = Duration.LONG) =
+        show(dialog, message, Type.WARNING, title, duration)
+
+    fun warning(dialog: Dialog, @StringRes messageRes: Int, title: CharSequence? = null, duration: Duration = Duration.LONG) =
+        show(dialog, messageRes, Type.WARNING, title, duration)
 }

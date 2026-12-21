@@ -20,6 +20,8 @@ import com.wireguard.android.util.PathPreviewCardBinder
 import com.wireguard.android.util.QuantityFormatter
 import com.wireguard.android.util.applySystemBarPadding
 import com.wireguard.android.util.FlowLog
+import com.wireguard.android.util.PolicyDecisionState
+import com.wireguard.android.util.PolicyNotificationHelper
 import com.wireguard.android.util.TunnelPolicyHelper
 import com.wireguard.android.util.showPolicyError
 import com.wireguard.android.util.createFlowPathRepositoryProvider
@@ -71,14 +73,17 @@ class FlowDetailsFragment : BaseFragment() {
             lifecycleScope.launch {
                 try {
                     TunnelPolicyHelper.savePolicyJson(targetTunnel, json)
-                    val ctx = context ?: return@launch
                     if (!isAdded) return@launch
-                    ScitraNotify.info(ctx, R.string.policy_card_saved_toast)
+                    ScitraNotify.success(this@FlowDetailsFragment, R.string.policy_card_saved_toast)
                     viewModel?.loadPaths()
                 } catch (t: kotlinx.coroutines.CancellationException) {
                     throw t
                 } catch (t: Exception) {
-                    if (isAdded) context?.let { showPolicyError(it, t) }
+                    if (isAdded) {
+                        val msg = context?.getString(R.string.policy_card_save_error) ?: "Failed to save path policies"
+                        ScitraNotify.error(this@FlowDetailsFragment, msg)
+                        context?.let { showPolicyError(it, t) }
+                    }
                 }
             }
         }
@@ -239,14 +244,38 @@ class FlowDetailsFragment : BaseFragment() {
             }
             PolicyState.DEFAULT, PolicyState.CONFIGURED -> {
                 policyBadge.text = getString(R.string.recommended)
+                policyBadge.setTextColor(requireContext().getColor(R.color.scitra_success))
+                policyBadge.visibility = View.VISIBLE
+                restoreBtn.visibility = View.GONE
+            }
+            PolicyState.FAILOVER -> {
+                policyBadge.text = "Failover Active"
+                policyBadge.setTextColor(requireContext().getColor(R.color.scitra_warning))
+                policyBadge.visibility = View.VISIBLE
+                restoreBtn.visibility = View.GONE
+            }
+            PolicyState.BLOCKED -> {
+                policyBadge.text = "Policy Blocked"
+                policyBadge.setTextColor(requireContext().getColor(R.color.scitra_error))
                 policyBadge.visibility = View.VISIBLE
                 restoreBtn.visibility = View.GONE
             }
             PolicyState.FALLBACK -> {
                 policyBadge.text = getString(R.string.policy_fallback_notice)
+                policyBadge.setTextColor(requireContext().getColor(R.color.scitra_error))
                 policyBadge.visibility = View.VISIBLE
                 restoreBtn.visibility = View.GONE
             }
+        }
+
+        val decisionState = when (section.policyState) {
+            PolicyState.CONFIGURED -> PolicyDecisionState.Primary(section.policyName.orEmpty())
+            PolicyState.FAILOVER -> PolicyDecisionState.Failover(section.policyName.orEmpty(), "Failover")
+            PolicyState.BLOCKED -> PolicyDecisionState.Blocked(section.policyName.orEmpty(), "No eligible path satisfies policy criteria")
+            else -> null
+        }
+        if (decisionState != null) {
+            PolicyNotificationHelper.notifyStateChange(this, decisionState)
         }
 
         when (section.overrideState) {
