@@ -6,6 +6,7 @@ import org.junit.Test;
 
 import java.lang.reflect.Proxy;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -14,16 +15,6 @@ import static org.junit.Assert.*;
 public class BootstrapTrustTest {
     private static final String OLD = "a".repeat(64);
     private static final String NEW = "b".repeat(64);
-
-    @Test
-    public void detectsWrappedTrustErrors() {
-        assertEquals(BootstrapTrust.HTTP, BootstrapTrust.exceptionFromError("bootstrap: http_not_allowed"));
-        assertEquals(OLD, BootstrapTrust.exceptionFromError("bootstrap: untrusted_certificate sha256=" +
-                "A".repeat(64) + ": x509"));
-        assertNull(BootstrapTrust.exceptionFromError("untrusted_certificate sha256=abcd"));
-        assertNull(BootstrapTrust.exceptionFromError("invalid bootstrap baseURL: missing host"));
-        assertNull(BootstrapTrust.exceptionFromError("bootstrap_failed: http 500: http_not_allowed"));
-    }
 
     @Test
     public void storesAndRevokesExceptionsByAddress() throws Exception {
@@ -43,15 +34,56 @@ public class BootstrapTrustTest {
     }
 
     @Test
-    public void changedFingerprintNeedsItsOwnApproval() {
+    public void keepsSeveralFingerprintsPerAddress() {
         final BootstrapTrust store = new BootstrapTrust(inMemoryPreferences());
-        final String address = "https://server";
-        assertTrue(store.allow(address, OLD));
-        final String error = "untrusted_certificate sha256=" + NEW + ": x509";
-        assertEquals(NEW, BootstrapTrust.requiredException(error, store.exceptions(address)));
-        assertTrue(store.allow(address, NEW));
-        assertEquals(Set.of(OLD, NEW), store.exceptions(address));
-        assertNull(BootstrapTrust.requiredException(error, store.exceptions(address)));
+        assertTrue(store.allow("https://server", OLD));
+        assertTrue(store.allow("https://server", NEW));
+        assertEquals(Set.of(OLD, NEW), store.exceptions("https://server"));
+    }
+
+    @Test
+    public void normalizesAddresses() {
+        final Map<String, String> addresses = Map.ofEntries(
+                Map.entry("  HTTP://Boot.Example.org:8041/ ", "http://boot.example.org:8041"),
+                Map.entry("Boot.example.org:8041", "https://boot.example.org:8041"),
+                Map.entry("https://h/Path//", "https://h/Path"),
+                Map.entry("https://h/?Q=1", "https://h?Q=1"),
+                Map.entry("http://[FE80::1]:80/", "http://[fe80::1]:80"),
+                Map.entry("https://User:Secret@H/", "https://User:xxxxx@h"),
+                Map.entry("https://User:a@b@H", "https://User:xxxxx@h"),
+                Map.entry(" ftp://H/ ", "ftp://H/"),
+                Map.entry("https://", "https://"),
+                Map.entry(" ", ""));
+        addresses.forEach((raw, normalized) -> {
+            assertEquals(normalized, BootstrapTrust.normalize(raw));
+            assertEquals(normalized, BootstrapTrust.normalize(normalized));
+        });
+    }
+
+    @Test
+    public void spellingsOfOneAddressShareTheirExceptions() {
+        final BootstrapTrust store = new BootstrapTrust(inMemoryPreferences());
+        assertTrue(store.allow("http://h:1/", BootstrapTrust.HTTP));
+        assertEquals(Set.of(BootstrapTrust.HTTP), store.exceptions("HTTP://H:1"));
+        assertEquals(List.of("http://h:1"), store.addresses());
+        // Neither another scheme nor another port is the same server.
+        assertTrue(store.exceptions("https://h:1").isEmpty());
+        assertTrue(store.exceptions("http://h:2").isEmpty());
+        store.revoke("http://H:1//", BootstrapTrust.HTTP);
+        assertTrue(store.addresses().isEmpty());
+    }
+
+    @Test
+    public void movesExceptionsStoredUnderTheTypedAddress() {
+        final SharedPreferences preferences = inMemoryPreferences();
+        preferences.edit().putStringSet("H", Set.of(OLD)).putStringSet("https://h/", Set.of(NEW))
+                .putStringSet("https://h", Set.of("c".repeat(64)))
+                .putStringSet("http://other", Set.of(BootstrapTrust.HTTP)).apply();
+        final BootstrapTrust store = new BootstrapTrust(preferences);
+        assertEquals(List.of("http://other", "https://h"), store.addresses());
+        assertEquals(Set.of(OLD, NEW, "c".repeat(64)), store.exceptions("h"));
+        assertEquals(Set.of(BootstrapTrust.HTTP), store.exceptions("http://other"));
+        assertEquals(List.of("http://other", "https://h"), new BootstrapTrust(preferences).addresses());
     }
 
     private static SharedPreferences inMemoryPreferences() {

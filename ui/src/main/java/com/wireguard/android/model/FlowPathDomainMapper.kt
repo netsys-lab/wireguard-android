@@ -13,7 +13,7 @@ object FlowPathDomainMapper {
             effectiveFingerprint = response.effectiveFingerprint,
             overrideState = toOverrideState(response.overrideState),
             overrideFingerprint = response.overrideFingerprint,
-            policyState = toPolicyState(response.policyMode, response.policyFallbackApplied),
+            policyState = toPolicyState(response.policyMode),
             policyName = response.policyName,
             policyFallbackApplied = response.policyFallbackApplied,
         )
@@ -85,12 +85,12 @@ object FlowPathDomainMapper {
         FlowPathsState.UNKNOWN -> PathQueryState.UNKNOWN
     }
 
-    private fun toPolicyState(mode: String?, fallback: Boolean): PolicyState = when {
-        fallback -> PolicyState.FALLBACK
-        mode == null || mode.isEmpty() -> PolicyState.UNKNOWN
-        mode == "none" -> PolicyState.NONE
-        mode == "default" -> PolicyState.DEFAULT
-        mode == "configured" -> PolicyState.CONFIGURED
+    private fun toPolicyState(mode: String?): PolicyState = when (mode) {
+        "none" -> PolicyState.NONE
+        "default" -> PolicyState.DEFAULT
+        "configured" -> PolicyState.CONFIGURED
+        "failover" -> PolicyState.FAILOVER
+        "blocked" -> PolicyState.BLOCKED
         else -> PolicyState.UNKNOWN
     }
 

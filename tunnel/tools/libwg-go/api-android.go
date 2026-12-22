@@ -465,7 +465,7 @@ func wgInitScionWithBootstrapRetry(
 	}
 	if mockModeEnabled.Load() && handle.mockDevice != nil {
 		scenario, _ := mockScenario.Load().(string)
-		return C.CString(mockBootstrapResult(scenario, bootstrapTrust))
+		return C.CString(mockBootstrapResult(scenario, bootstrapURL, bootstrapTrust))
 	}
 	if handle.device == nil {
 		return C.CString("device_not_found")

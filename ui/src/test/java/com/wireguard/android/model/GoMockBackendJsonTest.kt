@@ -182,8 +182,8 @@ class GoMockBackendJsonTest {
             {
                 "flowId": 1,
                 "state": "ready",
-                "policyName": "HighBandwidthFailover",
-                "policyMode": "configured",
+                "policyName": "HighestBandwidth",
+                "policyMode": "failover",
                 "policyFallbackApplied": true,
                 "overrideState": "",
                 "effectiveFingerprint": "fp_frankfurt_transit",
@@ -193,8 +193,8 @@ class GoMockBackendJsonTest {
 
         val response = parseFlowPathsResponse(json)
         val domain = FlowPathDomainMapper.toDomain(response)
-        assertEquals(PolicyState.FALLBACK, domain.policyState)
-        assertEquals("HighBandwidthFailover", domain.policyName)
+        assertEquals(PolicyState.FAILOVER, domain.policyState)
+        assertEquals("HighestBandwidth", domain.policyName)
         assertTrue(domain.policyFallbackApplied)
     }
 

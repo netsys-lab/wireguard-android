@@ -8,6 +8,7 @@ const (
 	ScenarioDefaultMultiPath = "default"
 	ScenarioGlobeShowcase    = "globe_showcase"
 	ScenarioPolicyFallback   = "policy_fallback"
+	ScenarioPolicyBlocked    = "policy_blocked"
 	ScenarioPendingDiscovery = "pending"
 	ScenarioStaleOverride    = "stale_override"
 	ScenarioMultiFlow        = "multi_flow"

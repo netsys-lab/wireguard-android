@@ -119,4 +119,20 @@ class FlowPathUiMapperTest {
         assertEquals("First candidate should be the effective current path", "fp_frankfurt_transit", quickCandidates[0].fingerprint)
         assertTrue("First candidate should have CURRENT badge", quickCandidates[0].badges.contains(PathBadge.CURRENT))
     }
+
+    @Test
+    fun testBlockedFlowIsNotAFailedPathLookup() {
+        val state = FlowPathState(
+            flowId = 1,
+            queryState = PathQueryState.READY,
+            policyState = PolicyState.BLOCKED,
+            policyName = "HighestBandwidth",
+        )
+
+        val ready = FlowPathUiMapper.toPathSection(state, null) as PathSectionState.Ready
+        assertEquals(PolicyState.BLOCKED, ready.policyState)
+        assertEquals("HighestBandwidth", ready.policyName)
+        assertTrue(ready.paths.isEmpty())
+        assertEquals(null, ready.effectivePath)
+    }
 }

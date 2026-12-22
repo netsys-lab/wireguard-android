@@ -6,6 +6,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentTransaction
 import com.wireguard.android.Application
 import com.wireguard.android.R
@@ -16,6 +17,7 @@ import com.wireguard.android.model.ObservableTunnel
 import com.wireguard.android.model.PathPreviewUiModel
 import com.wireguard.android.model.PathSectionState
 import com.wireguard.android.model.PolicyState
+import com.wireguard.android.util.PathPolicyParser
 import com.wireguard.android.util.PathPreviewCardBinder
 import com.wireguard.android.util.PathRoutingLauncher
 import com.wireguard.android.util.QuantityFormatter
@@ -24,6 +26,10 @@ import com.wireguard.android.util.FlowLog
 import com.wireguard.android.util.TunnelPolicyHelper
 import com.wireguard.android.util.showPolicyError
 import com.wireguard.android.util.createFlowPathRepositoryProvider
+import com.wireguard.android.util.isBlocked
+import com.wireguard.android.util.policyBadge
+import com.wireguard.android.util.policyBadgeTint
+import com.wireguard.android.util.policyDescription
 import com.wireguard.android.viewmodel.FlowPathViewModel
 import kotlinx.coroutines.launch
 import com.wireguard.android.util.ScitraNotify
@@ -75,6 +81,7 @@ class FlowDetailsFragment : BaseFragment() {
                     val ctx = context ?: return@launch
                     if (!isAdded) return@launch
                     ScitraNotify.info(ctx, R.string.path_routing_applied)
+                    updatePolicyDescription()
                     viewModel?.loadPaths()
                 } catch (t: kotlinx.coroutines.CancellationException) {
                     throw t
@@ -164,8 +171,7 @@ class FlowDetailsFragment : BaseFragment() {
     private fun renderFlowContext(ctx: FlowContextState.Ready) {
         val v = view ?: return
         showState("active")
-        v.findViewById<View>(R.id.btn_override_path).visibility =
-            if (ctx.canOverridePath) View.VISIBLE else View.GONE
+        updateOverrideButton(v)
         v.findViewById<TextView>(R.id.flow_title).text =
             getString(R.string.scion_flow_label, ctx.flowId)
         v.findViewById<TextView>(R.id.flow_status_badge).text =
@@ -189,83 +195,47 @@ class FlowDetailsFragment : BaseFragment() {
 
     override fun onResume() {
         super.onResume()
-        updateConfiguredPolicyHeader()
         viewModel?.loadPaths()
+        lifecycleScope.launch {
+            // The summary of the policy comes from the config, which may not be loaded yet.
+            try {
+                selectedTunnel?.getConfigAsync()
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                FlowLog.w("[FLOW-DEBUG] [FlowDetails] onResume: cannot load the config: ${e.message}")
+            }
+            updatePolicyDescription()
+        }
     }
 
-    private fun updateConfiguredPolicyHeader() {
-        val v = view ?: return
-        val tunnel = selectedTunnel ?: return
-        lifecycleScope.launch {
-            try {
-                val config = tunnel.getConfigAsync()
-                val json = config.`interface`.pathPolicy
-                if (!json.isNullOrBlank()) {
-                    val policy = com.wireguard.android.util.PathPolicyParser.parse(json)
-                    v.findViewById<TextView>(R.id.policy_name)?.text = policy.name
-                    val currentSection = viewModel?.pathSection?.value as? PathSectionState.Ready
-                    if (currentSection == null || currentSection.overrideState == com.wireguard.android.model.OverrideState.INACTIVE) {
-                        v.findViewById<TextView>(R.id.policy_description)?.text = policy.summaryDescription
-                    }
-                }
-            } catch (ignored: Exception) {}
-        }
+    private fun updatePolicyDescription() {
+        val section = viewModel?.pathSection?.value as? PathSectionState.Ready ?: return
+        view?.findViewById<TextView>(R.id.policy_description)?.text =
+            configuredPolicySummary(section) ?: section.policyDescription()?.let(::getString).orEmpty()
     }
 
     private fun renderPathSection(section: PathSectionState.Ready) {
         val v = view ?: return
         showState("active")
 
-        val configuredPolicy = try {
-            val json = selectedTunnel?.config?.`interface`?.pathPolicy
-            if (!json.isNullOrBlank()) com.wireguard.android.util.PathPolicyParser.parse(json) else null
-        } catch (ignored: Exception) { null }
-
-        val displayName = configuredPolicy?.name ?: section.policyName ?: section.policyState.name
-        v.findViewById<TextView>(R.id.policy_name).text = displayName
-
-        val description = if (configuredPolicy != null && section.overrideState == com.wireguard.android.model.OverrideState.INACTIVE) {
-            configuredPolicy.summaryDescription
-        } else {
-            policyDescription(section)
-        }
-        v.findViewById<TextView>(R.id.policy_description).text = description
+        v.findViewById<TextView>(R.id.policy_name).text = section.policyName ?: section.policyState.name
+        updatePolicyDescription()
 
         val policyBadge = v.findViewById<TextView>(R.id.policy_state_badge)
+        val badge = section.policyBadge()
+        policyBadge.visibility = if (badge != null) View.VISIBLE else View.GONE
+        policyBadge.text = badge?.let(::getString)
+        policyBadge.backgroundTintList = section.policyBadgeTint()?.let { ContextCompat.getColorStateList(v.context, it) }
+
         val restoreBtn = v.findViewById<TextView>(R.id.btn_restore_automatic)
-        when (section.policyState) {
-            PolicyState.NONE, PolicyState.UNKNOWN -> {
-                policyBadge.visibility = View.GONE
-                restoreBtn.visibility = View.GONE
-            }
-            PolicyState.DEFAULT, PolicyState.CONFIGURED -> {
-                policyBadge.text = getString(R.string.recommended)
-                policyBadge.visibility = View.VISIBLE
-                restoreBtn.visibility = View.GONE
-            }
-            PolicyState.FALLBACK -> {
-                policyBadge.text = getString(R.string.policy_fallback_notice)
-                policyBadge.visibility = View.VISIBLE
-                restoreBtn.visibility = View.GONE
-            }
-        }
+        restoreBtn.visibility =
+            if (section.overrideState != com.wireguard.android.model.OverrideState.INACTIVE) View.VISIBLE else View.GONE
 
-        when (section.overrideState) {
-            com.wireguard.android.model.OverrideState.ACTIVE -> {
-                policyBadge.text = getString(R.string.per_flow_override_active)
-                policyBadge.visibility = View.VISIBLE
-                restoreBtn.visibility = View.VISIBLE
-            }
-            com.wireguard.android.model.OverrideState.STALE -> {
-                policyBadge.text = "Override unavailable"
-                policyBadge.visibility = View.VISIBLE
-                restoreBtn.visibility = View.VISIBLE
-            }
-            else -> {}
-        }
-
+        updateOverrideButton(v)
         v.findViewById<TextView>(R.id.paths_available_count).text =
-            getString(R.string.paths_available, section.paths.size)
+            if (section.isBlocked) getString(R.string.policy_blocked_paths)
+            else getString(R.string.paths_available, section.paths.size)
 
         // Diff-based path card rendering: only rebuild if effective path changed or container is empty
         val effectivePath = section.effectivePath ?: section.paths.firstOrNull()
@@ -356,17 +326,26 @@ class FlowDetailsFragment : BaseFragment() {
 
     private fun formatPacketRate(pps: Long): String = "$pps pkt/s"
 
-    private fun policyDescription(section: PathSectionState.Ready): String = when (section.overrideState) {
-        com.wireguard.android.model.OverrideState.ACTIVE ->
-            "Per-flow override active. The configured automatic policy remains available and can be restored at any time."
-        com.wireguard.android.model.OverrideState.STALE ->
-            "Override path is no longer available. Using automatic fallback."
-        else -> when (section.policyState) {
-            PolicyState.FALLBACK -> "Policy engine is in fallback mode. Some automatic selection features may be unavailable."
-            PolicyState.CONFIGURED -> "Using the configured policy to automatically select the best path for this flow."
-            PolicyState.DEFAULT -> "Automatically choosing the best path. No per-flow override is active."
-            else -> ""
+    /** What the policy that applies to this flow does, or null if there is something else to say. */
+    private fun configuredPolicySummary(section: PathSectionState.Ready): String? {
+        if (section.policyState != PolicyState.CONFIGURED ||
+            section.overrideState != com.wireguard.android.model.OverrideState.INACTIVE
+        ) return null
+        val json = selectedTunnel?.config?.`interface`?.pathPolicy
+        if (json.isNullOrBlank()) return null
+        return try {
+            PathPolicyParser.parse(json, section.policyName).takeIf { it.name == section.policyName }?.summaryDescription
+        } catch (_: Exception) {
+            null
         }
+    }
+
+    /** A blocked flow has no paths to choose from. */
+    private fun updateOverrideButton(v: View) {
+        val canOverride = (viewModel?.flowContext?.value as? FlowContextState.Ready)?.canOverridePath == true
+        val noPaths = (viewModel?.pathSection?.value as? PathSectionState.Ready)?.paths?.isEmpty() == true
+        v.findViewById<View>(R.id.btn_override_path).visibility =
+            if (canOverride && !noPaths) View.VISIBLE else View.GONE
     }
 
     companion object {

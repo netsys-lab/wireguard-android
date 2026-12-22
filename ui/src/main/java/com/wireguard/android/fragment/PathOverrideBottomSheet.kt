@@ -21,6 +21,7 @@ import kotlinx.coroutines.launch
 import com.wireguard.android.util.closesOverrideSelection
 import com.wireguard.android.util.overrideMessage
 import com.wireguard.android.util.ScitraNotify
+import com.wireguard.android.util.policyLabel
 
 class PathOverrideFragment : BaseFragment() {
 
@@ -86,7 +87,7 @@ class PathOverrideFragment : BaseFragment() {
         } else ""
 
         val policy = if (section is com.wireguard.android.model.PathSectionState.Ready) {
-            section.policyName ?: section.policyState.name
+            section.policyLabel(view.context)
         } else ""
 
         view.findViewById<TextView>(R.id.ob_context_destination).text = dest

@@ -8,16 +8,18 @@ import (
 	bootstrap "golang.zx2c4.com/wireguard/translator/bootstrap"
 )
 
+// bootstrapInitError returns the JSON the app receives when bootstrap or SCION
+// init fails. Only an init that was cancelled has no code.
 func bootstrapInitError(err error) string {
-	if errors.Is(err, bootstrap.ErrHTTPNotAllowed) {
-		return bootstrap.ErrHTTPNotAllowed.Error()
+	var be *bootstrap.Error
+	if !errors.As(err, &be) {
+		be = &bootstrap.Error{Detail: err.Error()}
 	}
-	var cert *bootstrap.UntrustedCertificateError
-	if errors.As(err, &cert) {
-		return cert.Error()
+	raw, err := json.Marshal(be)
+	if err != nil {
+		return err.Error()
 	}
-	// A server can put arbitrary text in an HTTP error response.
-	return "bootstrap_failed: " + err.Error()
+	return string(raw)
 }
 
 func parseBootstrapTrust(raw string) (bootstrap.Options, error) {
@@ -39,14 +41,21 @@ func parseBootstrapTrust(raw string) (bootstrap.Options, error) {
 	}, nil
 }
 
-func mockBootstrapResult(scenario string, trust bootstrap.Options) string {
+// mockBootstrapResult simulates the bootstrap. A scenario named like an error
+// code fails with that code; exceptions the user granted turn it into "ok".
+func mockBootstrapResult(scenario, rawAddress string, trust bootstrap.Options) string {
 	const fingerprint = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
-	switch scenario {
-	case "http_not_allowed":
-		if !trust.AllowHTTP {
-			return "http_not_allowed"
+	address, err := bootstrap.NormalizeAddress(rawAddress)
+	if err != nil {
+		address = strings.TrimSpace(rawAddress)
+	}
+	result := &bootstrap.Error{Code: bootstrap.Code(scenario), Address: address, Detail: "mock: " + scenario}
+	switch result.Code {
+	case bootstrap.CodeHTTPAvailable, bootstrap.CodeHTTPNotAllowed:
+		if trust.AllowHTTP {
+			return "ok"
 		}
-	case "untrusted_certificate":
+	case bootstrap.CodeUntrustedCertificate:
 		if trust.AllowInsecureTLS {
 			return "ok"
 		}
@@ -55,7 +64,16 @@ func mockBootstrapResult(scenario string, trust bootstrap.Options) string {
 				return "ok"
 			}
 		}
-		return "untrusted_certificate sha256=" + fingerprint + ": mock certificate"
+		result.FingerprintSHA256 = fingerprint
+		result.CertReason = bootstrap.CertReasonUnknownAuthority
+	case bootstrap.CodeRedirectNotAllowed:
+		result.RedirectTarget = "https://other.example.org/topology"
+	case bootstrap.CodeServerError:
+		result.HTTPStatus = 404
+	case bootstrap.CodeInvalidAddress, bootstrap.CodeDNSNotFound, bootstrap.CodeUnreachable,
+		bootstrap.CodeTLSFailed, bootstrap.CodeInvalidResponse, bootstrap.CodeSCIONInitFailed:
+	default:
+		return "ok"
 	}
-	return "ok"
+	return bootstrapInitError(result)
 }

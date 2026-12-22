@@ -20,6 +20,7 @@ import com.wireguard.android.util.closesOverrideSelection
 import com.wireguard.android.util.applySystemBarPadding
 import com.wireguard.android.util.overrideMessage
 import com.wireguard.android.util.ScitraNotify
+import com.wireguard.android.util.policyLabel
 
 class AllPathsFragment : BaseFragment() {
 
@@ -76,7 +77,7 @@ class AllPathsFragment : BaseFragment() {
             "${ctx.destinationIA ?: ""} · ${ctx.remoteEndpoint}"
         } else ""
         view.findViewById<TextView>(R.id.ap_context_destination).text = destination
-        view.findViewById<TextView>(R.id.ap_context_policy).text = section.policyName ?: section.policyState.name
+        view.findViewById<TextView>(R.id.ap_context_policy).text = section.policyLabel(view.context)
         view.findViewById<TextView>(R.id.ap_context_override).text =
             if (section.overrideState != com.wireguard.android.model.OverrideState.INACTIVE)
                 getString(R.string.per_flow_override_active)

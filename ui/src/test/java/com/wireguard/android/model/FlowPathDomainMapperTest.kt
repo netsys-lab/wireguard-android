@@ -74,6 +74,9 @@ class FlowPathDomainMapperTest {
             "none" to PolicyState.NONE,
             "default" to PolicyState.DEFAULT,
             "configured" to PolicyState.CONFIGURED,
+            "failover" to PolicyState.FAILOVER,
+            "blocked" to PolicyState.BLOCKED,
+            null to PolicyState.UNKNOWN,
             "" to PolicyState.UNKNOWN,
             "unknown" to PolicyState.UNKNOWN,
         )
@@ -88,14 +91,14 @@ class FlowPathDomainMapperTest {
     }
 
     @Test
-    fun `policy fallback overrides policy state`() {
+    fun `only the policy mode decides the policy state`() {
         val dto = FlowPathsResponseDto(
             flowId = 1, state = FlowPathsState.READY,
             policyMode = "configured",
             policyFallbackApplied = true,
         )
         val domain = FlowPathDomainMapper.toDomain(dto)
-        assertEquals(PolicyState.FALLBACK, domain.policyState)
+        assertEquals(PolicyState.CONFIGURED, domain.policyState)
     }
 
     @Test

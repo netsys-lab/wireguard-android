@@ -438,10 +438,17 @@ func (m *MockDevice) SCIONPathsForFlowJSON(flowID int64) string {
 		}
 
 		if m.scenario == ScenarioPolicyFallback {
-			policyName = "HighBandwidthFailover"
-			policyMode = "configured"
+			// Like the backend, policyName stays the name of the policy that found no path.
+			policyName = "HighestBandwidth"
+			policyMode = "failover"
 			policyFallback = true
 			policyWinner = "fp_frankfurt_transit"
+		} else if m.scenario == ScenarioPolicyBlocked {
+			policyName = "HighestBandwidth"
+			policyMode = "blocked"
+			policyFallback = true
+			policyWinner = ""
+			paths = []MockFlowPathDTO{}
 		} else if m.scenario == ScenarioGlobeShowcase {
 			policyName = "GlobalIntercontinental"
 			policyMode = "configured"

@@ -120,11 +120,19 @@ func TestMockDevice_PolicyFallback(t *testing.T) {
 	if !resp.PolicyFallbackApplied {
 		t.Errorf("Expected PolicyFallbackApplied to be true")
 	}
-	if resp.PolicyMode != "configured" {
-		t.Errorf("Expected policyMode configured, got %s", resp.PolicyMode)
+	if resp.PolicyMode != "failover" {
+		t.Errorf("Expected policyMode failover, got %s", resp.PolicyMode)
 	}
 	if resp.EffectiveFingerprint != "fp_frankfurt_transit" {
 		t.Errorf("Expected fallback winner fp_frankfurt_transit, got %s", resp.EffectiveFingerprint)
+	}
+}
+
+func TestMockDevice_PolicyBlocked(t *testing.T) {
+	const want = `{"flowId":1,"state":"ready","paths":[],"policyName":"HighestBandwidth",` +
+		`"policyMode":"blocked","policyFallbackApplied":true}`
+	if got := NewMockDevice(ScenarioPolicyBlocked).SCIONPathsForFlowJSON(1); got != want {
+		t.Errorf("got %s, want %s", got, want)
 	}
 }
 

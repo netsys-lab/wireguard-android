@@ -2,10 +2,12 @@ package com.wireguard.android.util
 
 import android.app.Activity
 import android.app.Application.ActivityLifecycleCallbacks
+import android.content.Context
 import android.os.Bundle
 import androidx.appcompat.app.AlertDialog
 import com.wireguard.android.R
 import com.wireguard.android.activity.TunnelToggleActivity
+import com.wireguard.android.backend.BootstrapError
 import com.wireguard.android.backend.BootstrapTrust
 import com.wireguard.android.backend.GoBackend
 
@@ -28,11 +30,17 @@ internal class BootstrapTrustDialogs : ActivityLifecycleCallbacks {
         clearDialog()
         if (failure == null || host.isFinishing) return
 
+        val error = failure.error
         val exception = failure.exception
         val message = when (exception) {
-            BootstrapTrust.HTTP -> host.getString(R.string.bootstrap_allow_http, failure.address)
-            null -> host.getString(scionInitMessage(failure.error))
-            else -> host.getString(R.string.bootstrap_trust_certificate, failure.address, formatFingerprint(exception))
+            BootstrapTrust.HTTP -> host.getString(
+                if (error.code == BootstrapError.HTTP_AVAILABLE) R.string.bootstrap_http_available
+                else R.string.bootstrap_allow_http,
+                error.address
+            )
+            null -> host.scionInitText(error)
+            else -> host.getString(R.string.bootstrap_trust_certificate, error.address,
+                host.getString(certificateReason(error.certReason)), formatFingerprint(exception))
         }
         val builder = AlertDialog.Builder(host)
             .setTitle(R.string.bootstrap_failed)
@@ -56,7 +64,7 @@ internal class BootstrapTrustDialogs : ActivityLifecycleCallbacks {
                 val details = shown.getButton(AlertDialog.BUTTON_NEUTRAL)
                 details.setOnClickListener {
                     expanded = !expanded
-                    shown.setMessage(if (expanded) "$message\n\n${failure.error}" else message)
+                    shown.setMessage(if (expanded) "$message\n\n${error.detail}" else message)
                     details.setText(if (expanded) R.string.scion_error_hide_details else R.string.scion_error_details)
                 }
             }
@@ -65,7 +73,7 @@ internal class BootstrapTrustDialogs : ActivityLifecycleCallbacks {
 
     private fun decline(host: Activity, failure: GoBackend.BootstrapFailure) {
         backend?.resolveBootstrapFailure(failure, false)
-        ScitraNotify.error(host.findViewById<android.view.View>(android.R.id.content), failure.error)
+        ScitraNotify.error(host.findViewById<android.view.View>(android.R.id.content), host.scionInitText(failure.error))
     }
 
     private fun clearDialog() {
@@ -95,8 +103,32 @@ internal class BootstrapTrustDialogs : ActivityLifecycleCallbacks {
 
 internal fun formatFingerprint(fingerprint: String): String = fingerprint.chunked(4).joinToString(" ")
 
-internal fun scionInitMessage(error: String): Int = when {
-    "response exceeds" in error && "bytes" in error -> R.string.scion_init_invalid_response
-    "invalid bootstrap baseURL" in error && "missing host" in error -> R.string.scion_init_invalid_address
+/** Message for an error the user cannot allow, or has declined to allow. */
+internal fun scionInitMessage(error: BootstrapError): Int = when (error.code) {
+    BootstrapError.INVALID_ADDRESS -> R.string.scion_init_invalid_address
+    BootstrapError.DNS_NOT_FOUND -> R.string.scion_init_dns_not_found
+    BootstrapError.UNREACHABLE -> R.string.scion_init_unreachable
+    BootstrapError.HTTP_AVAILABLE, BootstrapError.HTTP_NOT_ALLOWED -> R.string.scion_init_http_not_allowed
+    BootstrapError.REDIRECT_NOT_ALLOWED ->
+        if (error.redirectTarget != null) R.string.scion_init_redirect else R.string.scion_init_failed
+    BootstrapError.UNTRUSTED_CERTIFICATE -> R.string.scion_init_untrusted_certificate
+    BootstrapError.TLS_FAILED -> R.string.scion_init_tls_failed
+    BootstrapError.SERVER_ERROR ->
+        if (error.httpStatus > 0) R.string.scion_init_server_error else R.string.scion_init_failed
+    BootstrapError.INVALID_RESPONSE -> R.string.scion_init_invalid_response
+    BootstrapError.SCION_INIT_FAILED -> R.string.scion_init_after_bootstrap
     else -> R.string.scion_init_failed
+}
+
+internal fun certificateReason(reason: String?): Int = when (reason) {
+    "unknown_authority" -> R.string.bootstrap_certificate_unknown_authority
+    "expired" -> R.string.bootstrap_certificate_expired
+    "name_mismatch" -> R.string.bootstrap_certificate_name_mismatch
+    else -> R.string.bootstrap_certificate_invalid
+}
+
+private fun Context.scionInitText(error: BootstrapError): String = when (val message = scionInitMessage(error)) {
+    R.string.scion_init_redirect -> getString(message, error.redirectTarget)
+    R.string.scion_init_server_error -> getString(message, error.httpStatus)
+    else -> getString(message)
 }

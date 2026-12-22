@@ -201,7 +201,7 @@ class FlowPathViewModelTest {
             effectiveFingerprint = "fp1",
             overrideState = OverrideState.STALE,
             overrideFingerprint = "fp1",
-            policyState = PolicyState.FALLBACK,
+            policyState = PolicyState.FAILOVER,
             policyName = "Fallback Policy",
             policyFallbackApplied = true,
         )
@@ -213,7 +213,7 @@ class FlowPathViewModelTest {
         val ready = section as PathSectionState.Ready
         assertEquals(OverrideState.STALE, ready.overrideState)
         assertEquals("fp1", ready.overrideFingerprint)
-        assertEquals(PolicyState.FALLBACK, ready.policyState)
+        assertEquals(PolicyState.FAILOVER, ready.policyState)
         assertEquals("Fallback Policy", ready.policyName)
     }
 

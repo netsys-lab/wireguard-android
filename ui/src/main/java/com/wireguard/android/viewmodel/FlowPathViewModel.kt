@@ -12,6 +12,7 @@ import com.wireguard.android.model.OverrideState
 import com.wireguard.android.model.PathBadge
 import com.wireguard.android.model.PathDetailsUiModel
 import com.wireguard.android.model.PathSectionState
+import com.wireguard.android.model.PolicyState
 import com.wireguard.android.util.CandidateSelector
 import com.wireguard.android.util.FlowPathRepository
 import com.wireguard.android.util.FlowPathUiMapper
@@ -115,22 +116,7 @@ class FlowPathViewModel(
                 }
                 pathsLoaded = true
 
-                val configuredName = try {
-                    val config = (_tunnel as? com.wireguard.android.model.ObservableTunnel)?.getConfigAsync()
-                    val json = config?.`interface`?.pathPolicy
-                    if (!json.isNullOrBlank()) com.wireguard.android.util.PathPolicyParser.parse(json).name else null
-                } catch (ignored: Exception) { null }
-
-                val updatedState = if (configuredName != null) {
-                    state.copy(
-                        policyName = configuredName,
-                        policyState = com.wireguard.android.model.PolicyState.CONFIGURED
-                    )
-                } else {
-                    state
-                }
-
-                _pathSection.value = FlowPathUiMapper.toPathSection(updatedState, effectiveDomain)
+                _pathSection.value = FlowPathUiMapper.toPathSection(state, effectiveDomain)
             }.onFailure { e ->
                 FlowLog.w("[FLOW-DEBUG] [FlowPathVM] loadPaths: FAILED for flowId=$_flowId: ${e.message}")
                 _pathSection.value = PathSectionState.Error(e.message ?: "Failed to load paths")
@@ -215,7 +201,8 @@ class FlowPathViewModel(
                 "Selected by manual override"
             effectiveFp == fingerprint -> {
                 val name = policyName ?: "automatic"
-                "Selected automatically by the \"$name\" policy"
+                if (state?.policyState == PolicyState.FAILOVER) "Selected automatically by the failover of the \"$name\" policy"
+                else "Selected automatically by the \"$name\" policy"
             }
             else -> ""
         }

@@ -4,29 +4,55 @@ import (
 	"errors"
 	"fmt"
 	"reflect"
-	"strings"
 	"testing"
 
 	bootstrap "golang.zx2c4.com/wireguard/translator/bootstrap"
 )
 
-func TestBootstrapTrustErrorsAndMock(t *testing.T) {
-	if got := bootstrapInitError(fmt.Errorf("wrapped: %w", bootstrap.ErrHTTPNotAllowed)); got != "http_not_allowed" {
-		t.Fatal(got)
+const testFingerprint = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+
+func TestBootstrapInitError(t *testing.T) {
+	wrapped := fmt.Errorf("wrapped: %w", &bootstrap.Error{
+		Code: bootstrap.CodeUntrustedCertificate, Address: "https://h", Detail: "x509",
+		FingerprintSHA256: testFingerprint, CertReason: bootstrap.CertReasonExpired,
+		Err: errors.New("cause"),
+	})
+	want := `{"code":"untrusted_certificate","address":"https://h","detail":"x509","fingerprintSha256":"` +
+		testFingerprint + `","certReason":"expired"}`
+	if got := bootstrapInitError(wrapped); got != want {
+		t.Errorf("got %s, want %s", got, want)
 	}
-	if got := bootstrapInitError(errors.New("remote body: http_not_allowed")); !strings.HasPrefix(got, "bootstrap_failed: ") {
-		t.Fatal(got)
+	// Text that looks like a code must not become one.
+	want = `{"code":"","address":"","detail":"device closed: http_not_allowed"}`
+	if got := bootstrapInitError(errors.New("device closed: http_not_allowed")); got != want {
+		t.Errorf("got %s, want %s", got, want)
 	}
-	if got := mockBootstrapResult("http_not_allowed", bootstrap.Options{AllowHTTP: true}); got != "ok" {
-		t.Fatal(got)
+}
+
+func TestMockBootstrapResult(t *testing.T) {
+	const prefix = `{"code":"%s","address":"http://h:1","detail":"mock: %[1]s"`
+	extra := map[string]string{
+		"invalid_address": "", "dns_not_found": "", "unreachable": "", "http_available": "",
+		"http_not_allowed": "", "tls_failed": "", "invalid_response": "", "scion_init_failed": "",
+		"redirect_not_allowed":  `,"redirectTarget":"https://other.example.org/topology"`,
+		"untrusted_certificate": `,"fingerprintSha256":"` + testFingerprint + `","certReason":"unknown_authority"`,
+		"server_error":          `,"httpStatus":404`,
 	}
-	got := mockBootstrapResult("untrusted_certificate", bootstrap.Options{})
-	fp, _, _ := strings.Cut(strings.TrimPrefix(got, "untrusted_certificate sha256="), ":")
-	if len(fp) != 64 {
-		t.Fatal(got)
+	for code, fields := range extra {
+		want := fmt.Sprintf(prefix, code) + fields + "}"
+		if got := mockBootstrapResult(code, "http://H:1/", bootstrap.Options{}); got != want {
+			t.Errorf("got %s, want %s", got, want)
+		}
 	}
-	if got := mockBootstrapResult("untrusted_certificate", bootstrap.Options{TrustedCertSHA256: []string{fp}}); got != "ok" {
-		t.Fatal(got)
+
+	granted := bootstrap.Options{AllowHTTP: true, TrustedCertSHA256: []string{testFingerprint}}
+	for _, scenario := range []string{"http_available", "http_not_allowed", "untrusted_certificate", "default"} {
+		if got := mockBootstrapResult(scenario, "http://h:1", granted); got != "ok" {
+			t.Errorf("%s with exceptions: got %s", scenario, got)
+		}
+	}
+	if got := mockBootstrapResult("untrusted_certificate", "h", bootstrap.Options{AllowHTTP: true}); got == "ok" {
+		t.Error("an HTTP exception must not accept a certificate")
 	}
 }
 

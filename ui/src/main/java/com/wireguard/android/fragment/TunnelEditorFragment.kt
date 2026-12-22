@@ -46,9 +46,7 @@ import com.wireguard.android.util.ScitraNotify
 import com.wireguard.android.viewmodel.ConfigProxy
 import com.wireguard.config.Config
 import com.wireguard.config.Interface.TunnelMode
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import org.json.JSONObject
 
 /**
@@ -301,7 +299,7 @@ class TunnelEditorFragment : BaseFragment(), MenuProvider {
 
         val allowed = BootstrapTrust.HTTP in BootstrapTrust(requireContext()).exceptions(address)
         binding.bootstrapHttpStatus.setText(
-            if (allowed) R.string.bootstrap_http_allowed else R.string.bootstrap_http_blocked
+            if (allowed) R.string.bootstrap_http_allowed else R.string.bootstrap_http_hint
         )
         binding.bootstrapHttpRevoke.isVisible = allowed
     }
@@ -379,31 +377,6 @@ class TunnelEditorFragment : BaseFragment(), MenuProvider {
             Log.e(TAG, message, e)
             ScitraNotify.error(binding!!.mainContainer, error)
             return
-        }
-        val bootstrapUrl = newConfig.`interface`.bootstrapUrl
-        if (newConfig.`interface`.tunnelMode == TunnelMode.SCION &&
-            isHttpBootstrap(bootstrapUrl)
-        ) {
-            val trust = BootstrapTrust(requireContext())
-            if (BootstrapTrust.HTTP !in trust.exceptions(bootstrapUrl)) {
-                if (bootstrapHttpDialog?.isShowing == true) return
-                bootstrapHttpDialog = AlertDialog.Builder(requireContext())
-                    .setTitle(R.string.bootstrap_http_save_title)
-                    .setMessage(getString(R.string.bootstrap_http_save_message, bootstrapUrl))
-                    .setNegativeButton(android.R.string.cancel, null)
-                    .setPositiveButton(R.string.bootstrap_http_save_confirm) { _, _ ->
-                        viewLifecycleOwner.lifecycleScope.launch {
-                            if (withContext(Dispatchers.IO) { trust.allowHttp(bootstrapUrl) }) {
-                                refreshBootstrapHttpStatus()
-                                saveConfig(newConfig)
-                            } else {
-                                ScitraNotify.error(binding.mainContainer, R.string.bootstrap_http_save_failed)
-                            }
-                        }
-                    }
-                    .show()
-                return
-            }
         }
         saveConfig(newConfig)
     }

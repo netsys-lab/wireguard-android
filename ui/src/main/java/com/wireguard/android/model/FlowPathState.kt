@@ -31,5 +31,6 @@ enum class PolicyState {
     NONE,
     DEFAULT,
     CONFIGURED,
-    FALLBACK,
+    FAILOVER,
+    BLOCKED,
 }

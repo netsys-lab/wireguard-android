@@ -719,16 +719,14 @@ public final class GoBackend implements Backend {
     }
 
     public static final class BootstrapFailure {
-        public final String address;
-        public final String error;
+        public final BootstrapError error;
         @Nullable public final String exception;
         private final Object attempt;
         private final Runnable retry;
 
-        private BootstrapFailure(final Object attempt, final String address, final String error,
+        private BootstrapFailure(final Object attempt, final BootstrapError error,
                                  @Nullable final String exception, final Runnable retry) {
             this.attempt = attempt;
-            this.address = address;
             this.error = error;
             this.exception = exception;
             this.retry = retry;
@@ -767,20 +765,24 @@ public final class GoBackend implements Backend {
                 return;
             }
             Log.e(TAG_SCION, "SCION bootstrap/init failed: " + result);
-            final String exception = BootstrapTrust.requiredException(result, exceptions);
-            publishBootstrapFailure(new BootstrapFailure(attempt, address, result, exception, () ->
+            final BootstrapError error = BootstrapError.parse(result, address);
+            final String exception = error.requiredException(exceptions);
+            publishBootstrapFailure(new BootstrapFailure(attempt, error, exception, () ->
                     CompletableFuture.runAsync(() -> {
                         if (bootstrapAttempt != attempt || exception == null)
                             return;
                         if (store.allow(address, exception)) {
                             runBootstrap(attempt, address, store, init);
                         } else {
-                            publishBootstrapFailure(new BootstrapFailure(attempt, address, result, null, () -> { }));
+                            publishBootstrapFailure(new BootstrapFailure(attempt,
+                                    BootstrapError.withoutCode(address, "The exception could not be saved. " + error.detail),
+                                    null, () -> { }));
                         }
                     })));
         }).exceptionally(error -> {
             Log.e(TAG_SCION, "SCION bootstrap/init error", error);
-            publishBootstrapFailure(new BootstrapFailure(attempt, address, error.toString(), null, () -> { }));
+            publishBootstrapFailure(new BootstrapFailure(attempt,
+                    BootstrapError.withoutCode(address, error.toString()), null, () -> { }));
             return null;
         });
     }
