@@ -326,8 +326,7 @@ class PathPolicyDialogFragment : DialogFragment() {
             } catch (e: Exception) {
                 withContext(Dispatchers.Main.immediate) {
                     val msg = "Error loading apps: ${e.message}"
-                    (dialog?.window?.decorView ?: view)?.let { ScitraNotify.error(it, msg) }
-                        ?: context?.let { ScitraNotify.error(it, msg) }
+                    ScitraNotify.error(this@PathPolicyDialogFragment, msg)
                 }
             }
         }
@@ -603,8 +602,7 @@ class PathPolicyDialogFragment : DialogFragment() {
             updateNavigationButtons()
         }
 
-        (dialog?.window?.decorView ?: view)?.let { ScitraNotify.info(it, "Advanced configuration enabled") }
-            ?: context?.let { ScitraNotify.info(it, "Advanced configuration enabled") }
+        ScitraNotify.info(this, "Advanced configuration enabled")
     }
 
     // ========== ACL MANAGEMENT ==========
@@ -822,8 +820,7 @@ class PathPolicyDialogFragment : DialogFragment() {
             }
 
         } catch (e: Exception) {
-            (dialog?.window?.decorView ?: view)?.let { ScitraNotify.error(it, "Error reading policy JSON") }
-                ?: context?.let { ScitraNotify.error(it, "Error reading policy JSON") }
+            ScitraNotify.error(this, "Error reading policy JSON")
         }
     }
 
@@ -1141,8 +1138,7 @@ class PathPolicyDialogFragment : DialogFragment() {
             syncJsonFromCurrentUi()
         } catch (e: Exception) {
             val msg = "Invalid configuration: ${e.message}"
-            (dialog?.window?.decorView ?: view)?.let { ScitraNotify.error(it, msg) }
-                ?: context?.let { ScitraNotify.error(it, msg) }
+            ScitraNotify.error(this, msg)
             return
         }
 
@@ -1150,8 +1146,7 @@ class PathPolicyDialogFragment : DialogFragment() {
         val policies = json.optJSONObject("policies")
         if (policies == null || policies.length() == 0) {
             val msg = "Policy configuration is empty. Please configure at least one policy."
-            (dialog?.window?.decorView ?: view)?.let { ScitraNotify.warning(it, msg) }
-                ?: context?.let { ScitraNotify.warning(it, msg) }
+            ScitraNotify.warning(this, msg)
             return
         }
 
@@ -1159,8 +1154,7 @@ class PathPolicyDialogFragment : DialogFragment() {
         val policyName = view?.findViewById<EditText>(R.id.et_policy_name)?.text?.toString()?.trim()
         if (policyName.isNullOrEmpty()) {
             val msg = "Policy name was empty — using \"default\"."
-            (dialog?.window?.decorView ?: view)?.let { ScitraNotify.info(it, msg) }
-                ?: context?.let { ScitraNotify.info(it, msg) }
+            ScitraNotify.info(this, msg)
         }
 
         currentJson = json.toString(2)

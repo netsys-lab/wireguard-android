@@ -62,15 +62,16 @@ class TunnelEditorFragment : BaseFragment(), MenuProvider {
         val rawContents = result.contents
         if (rawContents != null) {
             val extracted = extractBootstrapUrl(rawContents)
+            val v = binding?.mainContainer ?: view
             if (extracted.isNotEmpty()) {
                 binding?.config?.`interface`?.bootstrapUrl = extracted
                 binding?.bootstrapUrlText?.setText(extracted)
                 binding?.bootstrapUrlLayout?.error = null
-                val ctx = context ?: Application.get()
-                ScitraNotify.info(ctx, R.string.scan_bootstrap_url_success)
+                if (v != null) ScitraNotify.success(v, R.string.scan_bootstrap_url_success)
+                else ScitraNotify.success(this, R.string.scan_bootstrap_url_success)
             } else {
-                val ctx = context ?: Application.get()
-                ScitraNotify.info(ctx, R.string.scan_bootstrap_url_error)
+                if (v != null) ScitraNotify.error(v, R.string.scan_bootstrap_url_error)
+                else ScitraNotify.error(this, R.string.scan_bootstrap_url_error)
             }
         }
     }
@@ -79,6 +80,7 @@ class TunnelEditorFragment : BaseFragment(), MenuProvider {
         if (uri == null) return@registerForActivityResult
         lifecycleScope.launch {
             val contentResolver = context?.contentResolver ?: return@launch
+            val v = binding?.mainContainer ?: view
             try {
                 val scanner = QrCodeFromFileScanner(contentResolver, QRCodeReader())
                 val result = scanner.scan(uri)
@@ -87,24 +89,26 @@ class TunnelEditorFragment : BaseFragment(), MenuProvider {
                     binding?.config?.`interface`?.bootstrapUrl = extracted
                     binding?.bootstrapUrlText?.setText(extracted)
                     binding?.bootstrapUrlLayout?.error = null
-                    val ctx = context ?: Application.get()
-                    ScitraNotify.info(ctx, R.string.scan_bootstrap_url_success)
+                    if (v != null) ScitraNotify.success(v, R.string.scan_bootstrap_url_success)
+                    else ScitraNotify.success(this@TunnelEditorFragment, R.string.scan_bootstrap_url_success)
                 } else {
-                    val ctx = context ?: Application.get()
-                    ScitraNotify.info(ctx, R.string.scan_bootstrap_url_error)
+                    if (v != null) ScitraNotify.error(v, R.string.scan_bootstrap_url_error)
+                    else ScitraNotify.error(this@TunnelEditorFragment, R.string.scan_bootstrap_url_error)
                 }
             } catch (e: Exception) {
                 Log.e(TAG, "Failed to decode QR code from image", e)
-                val ctx = context ?: Application.get()
-                ScitraNotify.info(ctx, R.string.error_no_qr_found)
+                if (v != null) ScitraNotify.error(v, R.string.error_no_qr_found)
+                else ScitraNotify.error(this@TunnelEditorFragment, R.string.error_no_qr_found)
             }
         }
     }
 
     private fun startQrScan() {
+        val v = binding?.mainContainer ?: view
         val ctx = context ?: return
         if (ctx.packageManager?.hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY) != true) {
-            ScitraNotify.info(ctx, R.string.error_no_camera)
+            if (v != null) ScitraNotify.warning(v, R.string.error_no_camera)
+            else ScitraNotify.warning(this, R.string.error_no_camera)
             imageFileScanLauncher.launch("image/*")
             return
         }
@@ -212,7 +216,7 @@ class TunnelEditorFragment : BaseFragment(), MenuProvider {
             if (binding != null)
                 ScitraNotify.success(binding.mainContainer, message)
             else
-                ScitraNotify.info(ctx, message)
+                ScitraNotify.success(ctx, message)
             onFinished()
         } else {
             val error = ErrorMessages[throwable]
@@ -222,7 +226,7 @@ class TunnelEditorFragment : BaseFragment(), MenuProvider {
             if (binding != null)
                 ScitraNotify.error(binding.mainContainer, message)
             else
-                ScitraNotify.info(ctx, message)
+                ScitraNotify.error(ctx, message)
         }
     }
 
@@ -272,7 +276,7 @@ class TunnelEditorFragment : BaseFragment(), MenuProvider {
             if (isAdded && binding != null) {
                 ScitraNotify.success(binding.mainContainer, R.string.path_routing_applied)
             } else if (isAdded && ctx != null) {
-                ScitraNotify.info(ctx, R.string.path_routing_applied)
+                ScitraNotify.success(ctx, R.string.path_routing_applied)
             }
         }
     }
@@ -541,7 +545,7 @@ class TunnelEditorFragment : BaseFragment(), MenuProvider {
             if (binding != null)
                 ScitraNotify.success(binding.mainContainer, message)
             else
-                ScitraNotify.info(ctx, message)
+                ScitraNotify.success(ctx, message)
             onFinished()
         } else {
             val error = ErrorMessages[throwable]
@@ -551,7 +555,7 @@ class TunnelEditorFragment : BaseFragment(), MenuProvider {
             if (binding != null)
                 ScitraNotify.error(binding.mainContainer, message)
             else
-                ScitraNotify.info(ctx, message)
+                ScitraNotify.error(ctx, message)
         }
     }
 
@@ -579,7 +583,7 @@ class TunnelEditorFragment : BaseFragment(), MenuProvider {
             if (binding != null)
                 ScitraNotify.error(binding.mainContainer, message)
             else
-                ScitraNotify.info(ctx, message)
+                ScitraNotify.error(ctx, message)
         }
     }
 

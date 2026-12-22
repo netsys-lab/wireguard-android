@@ -184,8 +184,7 @@ class PathRoutingDialogFragment : DialogFragment() {
             if (!isAdded || isStateSaved) return@setOnClickListener
             val customPolicyNames = policiesMap.keys.filter { it != "default" }
             if (customPolicyNames.isEmpty()) {
-                val ctx = context ?: return@setOnClickListener
-                ScitraNotify.warning(ctx, "Please create at least one custom policy in your library before adding a matcher.")
+                ScitraNotify.warning(this, "Please create at least one custom policy in your library before adding a matcher.")
                 return@setOnClickListener
             }
             val dialog = MatcherEditorDialogFragment.newInstance(
@@ -460,7 +459,6 @@ class PathRoutingDialogFragment : DialogFragment() {
         }
 
     private fun duplicatePolicy(name: String, entry: ScitraPolicyEntry) {
-        val ctx = context ?: return
         var newName = "${name}_copy"
         var counter = 2
         while (policiesMap.containsKey(newName)) {
@@ -469,7 +467,7 @@ class PathRoutingDialogFragment : DialogFragment() {
         }
         policiesMap[newName] = entry.copy()
         renderPoliciesLibrary()
-        ScitraNotify.info(ctx, "Created duplicate policy '$newName'")
+        ScitraNotify.info(this, "Created duplicate policy '$newName'")
     }
 
     private fun confirmDeletePolicy(name: String) {
@@ -517,7 +515,7 @@ class PathRoutingDialogFragment : DialogFragment() {
                 val parsed = PathPolicyParser.parseConfig(jsonContent)
 
                 if (parsed.policies.isEmpty() && parsed.matchers.isEmpty()) {
-                    ScitraNotify.info(ctx, "Imported file does not contain valid scitra-policy definitions.")
+                    ScitraNotify.error(this, "Imported file does not contain valid scitra-policy definitions.")
                     return
                 }
 
@@ -541,13 +539,13 @@ class PathRoutingDialogFragment : DialogFragment() {
 
                 val issues = PathPolicyParser.validateConfig(parsed)
                 if (issues.isNotEmpty()) {
-                    ScitraNotify.warning(ctx, "Imported with ${issues.size} validation warning(s). Check matchers and policies.")
+                    ScitraNotify.warning(this, "Imported with ${issues.size} validation warning(s). Check matchers and policies.")
                 } else {
-                    ScitraNotify.success(ctx, "Successfully imported ${parsed.matchers.size} matcher(s) and ${parsed.policies.size} policy/policies.")
+                    ScitraNotify.success(this, "Successfully imported ${parsed.matchers.size} matcher(s) and ${parsed.policies.size} policy/policies.")
                 }
             }
         } catch (e: Exception) {
-            ScitraNotify.info(ctx, "Failed to import JSON: ${e.message}")
+            ScitraNotify.error(this, "Failed to import JSON: ${e.message}")
         }
     }
 
@@ -565,9 +563,9 @@ class PathRoutingDialogFragment : DialogFragment() {
                 outputStream.write(jsonString.toByteArray(StandardCharsets.UTF_8))
                 outputStream.flush()
             }
-            ScitraNotify.info(ctx, "scitra-policy.json exported successfully!")
+            ScitraNotify.success(this, "scitra-policy.json exported successfully!")
         } catch (e: Exception) {
-            ScitraNotify.info(ctx, "Failed to export JSON: ${e.message}")
+            ScitraNotify.error(this, "Failed to export JSON: ${e.message}")
         }
     }
 
@@ -598,7 +596,7 @@ class PathRoutingDialogFragment : DialogFragment() {
                 val clipboard = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
                 val clip = ClipData.newPlainText("scitra-policy.json", jsonString)
                 clipboard?.setPrimaryClip(clip)
-                ScitraNotify.info(ctx, "JSON copied to clipboard!")
+                ScitraNotify.success(this, "JSON copied to clipboard!")
             }
             .setNegativeButton("Close", null)
             .show()

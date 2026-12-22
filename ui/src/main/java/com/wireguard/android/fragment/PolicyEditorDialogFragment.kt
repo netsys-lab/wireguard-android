@@ -417,7 +417,7 @@ class PolicyEditorDialogFragment : DialogFragment() {
         ).filter { (key, _) -> !activeOrdering.contains(key) }
 
         if (availableCriteria.isEmpty()) {
-            ScitraNotify.info(ctx, "All sorting criteria have already been added.")
+            ScitraNotify.info(this, "All sorting criteria have already been added.")
             return
         }
 

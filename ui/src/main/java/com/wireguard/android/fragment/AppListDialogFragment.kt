@@ -69,8 +69,8 @@ class AppListDialogFragment : DialogFragment() {
             } catch (e: Throwable) {
                 withContext(Dispatchers.Main.immediate) {
                     val error = ErrorMessages[e]
-                    val message = activity.getString(R.string.error_fetching_apps, error)
-                    ScitraNotify.info(activity, message)
+                    val message = getString(R.string.error_fetching_apps, error)
+                    ScitraNotify.error(this@AppListDialogFragment, message)
                     dismissAllowingStateLoss()
                 }
             }

@@ -78,15 +78,18 @@ class FlowDetailsFragment : BaseFragment() {
             lifecycleScope.launch {
                 try {
                     TunnelPolicyHelper.savePolicyJson(targetTunnel, json)
-                    val ctx = context ?: return@launch
                     if (!isAdded) return@launch
-                    ScitraNotify.info(ctx, R.string.path_routing_applied)
+                    ScitraNotify.success(this@FlowDetailsFragment, R.string.path_routing_applied)
                     updatePolicyDescription()
                     viewModel?.loadPaths()
                 } catch (t: kotlinx.coroutines.CancellationException) {
                     throw t
                 } catch (t: Exception) {
-                    if (isAdded) context?.let { showPolicyError(it, t) }
+                    if (isAdded) {
+                        val msg = context?.getString(R.string.policy_card_save_error) ?: "Failed to save path policies"
+                        ScitraNotify.error(this@FlowDetailsFragment, msg)
+                        context?.let { showPolicyError(it, t) }
+                    }
                 }
             }
         }
@@ -226,7 +229,9 @@ class FlowDetailsFragment : BaseFragment() {
         val badge = section.policyBadge()
         policyBadge.visibility = if (badge != null) View.VISIBLE else View.GONE
         policyBadge.text = badge?.let(::getString)
-        policyBadge.backgroundTintList = section.policyBadgeTint()?.let { ContextCompat.getColorStateList(v.context, it) }
+        val badgeTint = section.policyBadgeTint()
+        policyBadge.backgroundTintList = badgeTint?.let { ContextCompat.getColorStateList(v.context, it) }
+        policyBadge.setTextColor(ContextCompat.getColor(v.context, badgeTint ?: R.color.scitra_success))
 
         val restoreBtn = v.findViewById<TextView>(R.id.btn_restore_automatic)
         restoreBtn.visibility =

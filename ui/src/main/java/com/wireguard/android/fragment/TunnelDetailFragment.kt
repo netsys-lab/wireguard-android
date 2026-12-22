@@ -145,14 +145,20 @@ class TunnelDetailFragment : BaseFragment() {
                     if (v != null) {
                         ScitraNotify.success(v, R.string.path_routing_applied)
                     } else {
-                        ScitraNotify.info(ctx, R.string.path_routing_applied)
+                        ScitraNotify.success(this@TunnelDetailFragment, R.string.path_routing_applied)
                     }
                     updatePathRoutingSummary(tunnel)
                     updateFlows()
                 } catch (t: kotlinx.coroutines.CancellationException) {
                     throw t
                 } catch (t: Exception) {
-                    if (isAdded) context?.let { showPolicyError(it, t) }
+                    if (isAdded) {
+                        val v = binding?.root ?: view
+                        val msg = context?.getString(R.string.policy_card_save_error) ?: "Failed to save path policies"
+                        if (v != null) ScitraNotify.error(v, msg)
+                        else ScitraNotify.error(this@TunnelDetailFragment, msg)
+                        context?.let { showPolicyError(it, t) }
+                    }
                 }
             }
         }
