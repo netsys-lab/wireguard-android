@@ -523,8 +523,6 @@
     <string name="override_scion_starting">SCION is still starting. Try again shortly.</string>
     <string name="override_path_expired">This path is no longer available.</string>
     <string name="override_failed_code">Could not set the path (%1$s).</string>
-    <string name="flow_tx_totals">↑ %1$d pkt\n%2$s\n%3$s</string>
-    <string name="flow_rx_totals">↓ %1$d pkt\n%2$s\n%3$s</string>
     <string name="policy_not_applied">Policy not applied</string>
     <string name="policy_previous_kept">The previous policy remains in effect.</string>
     <string name="policy_protocol_any">Any</string>
@@ -619,5 +617,16 @@
         <item quantity="one">%d policy</item>
         <item quantity="other">%d policies</item>
     </plurals>
+    <string name="path_routing_drag_to_reorder">Drag to reorder</string>
+    <string name="path_routing_more_actions">More actions</string>
+    <string name="path_routing_move_up">Move up</string>
+    <string name="path_routing_move_down">Move down</string>
+    <string name="path_routing_duplicate">Duplicate</string>
+    <string name="path_routing_all_traffic">All traffic</string>
+    <string name="path_routing_policy_unused">Unused</string>
+    <string name="path_routing_policy_any_path">Any path</string>
+    <plurals name="path_routing_policy_used_by">
+        <item quantity="one">%d matcher</item>
+        <item quantity="other">%d matchers</item>
+    </plurals>
 </resources>
-

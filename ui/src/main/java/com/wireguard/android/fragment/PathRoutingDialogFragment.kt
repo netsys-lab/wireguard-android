@@ -4,24 +4,33 @@
  */
 package com.wireguard.android.fragment
 
+import android.annotation.SuppressLint
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.net.Uri
 import android.os.Bundle
+import android.text.SpannableString
+import android.text.style.ForegroundColorSpan
 import android.view.LayoutInflater
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
-import android.widget.ImageButton
-import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.StringRes
 import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.widget.PopupMenu
 import androidx.core.os.bundleOf
+import androidx.core.view.isVisible
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.setFragmentResult
 import androidx.lifecycle.lifecycleScope
+import androidx.recyclerview.widget.ItemTouchHelper
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import java.util.Collections
 import com.wireguard.android.R
 import com.wireguard.android.model.ScitraMatcher
 import com.wireguard.android.model.ScitraPolicyConfig
@@ -48,7 +57,9 @@ class PathRoutingDialogFragment : DialogFragment() {
     private lateinit var tvMatchersSectionTitle: TextView
     private lateinit var btnAddMatcher: View
     private lateinit var tvMatchersEmpty: View
-    private lateinit var layoutMatchersContainer: LinearLayout
+    private lateinit var layoutMatchersContainer: RecyclerView
+    private lateinit var matcherAdapter: MatcherAdapter
+    private lateinit var matcherTouchHelper: ItemTouchHelper
 
     private lateinit var tvPoliciesSectionTitle: TextView
     private lateinit var btnAddPolicy: View
@@ -144,6 +155,16 @@ class PathRoutingDialogFragment : DialogFragment() {
         btnAddPolicy = root.findViewById(R.id.btn_add_policy)
         tvPoliciesEmpty = root.findViewById(R.id.tv_policies_empty)
         layoutPoliciesContainer = root.findViewById(R.id.layout_policies_container)
+
+        // Matchers: a non-scrolling list inside the screen's ScrollView, reordered by dragging.
+        matcherAdapter = MatcherAdapter()
+        layoutMatchersContainer.layoutManager = LinearLayoutManager(inflater.context)
+        layoutMatchersContainer.adapter = matcherAdapter
+        matcherTouchHelper = ItemTouchHelper(MatcherDragCallback())
+        matcherTouchHelper.attachToRecyclerView(layoutMatchersContainer)
+        // Clip row ripples to the rounded group background.
+        layoutMatchersContainer.clipToOutline = true
+        layoutPoliciesContainer.clipToOutline = true
 
         // Close / Cancel / Apply
         root.findViewById<View>(R.id.btn_close_manager).setOnClickListener { dismiss() }
@@ -256,7 +277,8 @@ class PathRoutingDialogFragment : DialogFragment() {
                 matchersList.add(matcher)
             }
 
-            renderMatchersList()
+            // Policy rows show how many matchers use them, so refresh both lists.
+            renderAll()
         }
     }
 
@@ -296,178 +318,145 @@ class PathRoutingDialogFragment : DialogFragment() {
             .show()
     }
 
+    @SuppressLint("NotifyDataSetChanged")
     private fun renderMatchersList() {
-        layoutMatchersContainer.removeAllViews()
         val count = matchersList.size
         tvMatchersSectionTitle.text = "Traffic Matchers ($count)"
+        tvMatchersEmpty.isVisible = count == 0
+        matcherAdapter.notifyDataSetChanged()
+    }
 
-        if (count == 0) {
-            tvMatchersEmpty.visibility = View.VISIBLE
-            return
-        }
-        tvMatchersEmpty.visibility = View.GONE
+    private fun openMatcherEditor(index: Int) {
+        if (!isAdded || isStateSaved) return
+        val matcher = matchersList.getOrNull(index) ?: return
+        val dialog = MatcherEditorDialogFragment.newInstance(
+            matcherIndex = index,
+            matcher = matcher,
+            availablePolicies = policiesMap.keys.filter { it != "default" }
+        )
+        dialog.show(childFragmentManager, MatcherEditorDialogFragment.TAG)
+    }
 
+    private fun showMatcherMenu(anchor: View, index: Int) {
         val ctx = context ?: return
-        val inflater = LayoutInflater.from(ctx)
-
-        for (i in 0 until count) {
-            val m = matchersList[i]
-            val item = inflater.inflate(R.layout.item_manager_matcher_entry, layoutMatchersContainer, false)
-
-            val tvRank = item.findViewById<TextView>(R.id.tv_matcher_rank)
-            val tvPolicyChip = item.findViewById<TextView>(R.id.tv_matcher_target_policy)
-            val tvApp = item.findViewById<TextView>(R.id.tv_matcher_app)
-            val btnUp = item.findViewById<ImageButton>(R.id.btn_matcher_up)
-            val btnDown = item.findViewById<ImageButton>(R.id.btn_matcher_down)
-            val btnEdit = item.findViewById<ImageButton>(R.id.btn_matcher_edit)
-            val btnDelete = item.findViewById<ImageButton>(R.id.btn_matcher_delete)
-
-            val displayPolicy = sanitizeName(m.policy) ?: m.policy
-            tvRank.text = "#${i + 1}"
-            tvPolicyChip.text = "→ Policy: $displayPolicy"
-
-            // Target scope line
-            if (m.appNames.isNotEmpty()) {
-                tvApp.text = formatAppScope(m.appNames)
-                tvApp.visibility = View.VISIBLE
-            } else {
-                val criteria = mutableListOf<String>()
-                if (!m.protocol.isNullOrBlank()) criteria.add(m.protocol.uppercase())
-                if (!m.destination.isNullOrBlank()) criteria.add("To: ${m.destination}")
-                if (!m.source.isNullOrBlank()) criteria.add("From: ${m.source}")
-                if (m.trafficClass != null) criteria.add("DSCP: ${m.trafficClass}")
-
-                if (criteria.isNotEmpty()) {
-                    tvApp.text = criteria.joinToString(" • ")
-                    tvApp.visibility = View.VISIBLE
-                } else {
-                    tvApp.visibility = View.GONE
-                }
+        if (index !in matchersList.indices) return
+        val popup = PopupMenu(ctx, anchor)
+        popup.menu.add(0, MENU_EDIT, 0, R.string.edit)
+        if (index > 0) popup.menu.add(0, MENU_MOVE_UP, 1, R.string.path_routing_move_up)
+        if (index < matchersList.lastIndex) popup.menu.add(0, MENU_MOVE_DOWN, 2, R.string.path_routing_move_down)
+        popup.menu.add(0, MENU_DELETE, 3, destructiveTitle(ctx, R.string.delete))
+        popup.setOnMenuItemClickListener { item ->
+            when (item.itemId) {
+                MENU_EDIT -> openMatcherEditor(index)
+                MENU_MOVE_UP -> moveMatcher(index, index - 1)
+                MENU_MOVE_DOWN -> moveMatcher(index, index + 1)
+                MENU_DELETE -> deleteMatcher(index)
             }
-
-            // Clicking card opens editor
-            item.setOnClickListener {
-                btnEdit.performClick()
-            }
-
-            // Reorder Up
-            if (i == 0) {
-                btnUp.alpha = 0.25f
-                btnUp.isEnabled = false
-            } else {
-                btnUp.alpha = 1.0f
-                btnUp.isEnabled = true
-                val prev = i - 1
-                val curr = i
-                btnUp.setOnClickListener {
-                    if (curr in 1 until matchersList.size && prev == curr - 1) {
-                        val temp = matchersList[curr]
-                        matchersList[curr] = matchersList[prev]
-                        matchersList[prev] = temp
-                        renderMatchersList()
-                    }
-                }
-            }
-
-            // Reorder Down
-            if (i == count - 1) {
-                btnDown.alpha = 0.25f
-                btnDown.isEnabled = false
-            } else {
-                btnDown.alpha = 1.0f
-                btnDown.isEnabled = true
-                val next = i + 1
-                val curr = i
-                btnDown.setOnClickListener {
-                    if (curr in 0 until matchersList.size - 1 && next == curr + 1) {
-                        val temp = matchersList[curr]
-                        matchersList[curr] = matchersList[next]
-                        matchersList[next] = temp
-                        renderMatchersList()
-                    }
-                }
-            }
-
-            // Edit
-            val currentIndex = i
-            btnEdit.setOnClickListener {
-                if (!isAdded || isStateSaved) return@setOnClickListener
-                val customPolicyNames = policiesMap.keys.filter { it != "default" }
-                val dialog = MatcherEditorDialogFragment.newInstance(
-                    matcherIndex = currentIndex,
-                    matcher = m,
-                    availablePolicies = customPolicyNames
-                )
-                dialog.show(childFragmentManager, MatcherEditorDialogFragment.TAG)
-            }
-
-            // Delete
-            btnDelete.setOnClickListener {
-                if (currentIndex in matchersList.indices) {
-                    matchersList.removeAt(currentIndex)
-                    renderMatchersList()
-                }
-            }
-
-            layoutMatchersContainer.addView(item)
+            true
         }
+        popup.show()
+    }
+
+    private fun moveMatcher(from: Int, to: Int) {
+        if (from !in matchersList.indices || to !in matchersList.indices) return
+        Collections.swap(matchersList, from, to)
+        matcherAdapter.notifyItemMoved(from, to)
+        // Rebind both rows so rank numbers and the last-row divider stay correct.
+        matcherAdapter.notifyItemChanged(from)
+        matcherAdapter.notifyItemChanged(to)
+    }
+
+    private fun deleteMatcher(index: Int) {
+        if (index !in matchersList.indices) return
+        matchersList.removeAt(index)
+        renderAll()
+    }
+
+    /** One-line description of what a matcher catches, e.g. "Camera, Chrome · TCP". */
+    private fun describeMatcherScope(m: ScitraMatcher): String {
+        val parts = mutableListOf<String>()
+        if (m.appNames.isNotEmpty()) parts.add(formatAppScope(m.appNames))
+        if (!m.protocol.isNullOrBlank()) parts.add(m.protocol.uppercase())
+        if (!m.destination.isNullOrBlank()) parts.add("To: ${m.destination}")
+        if (!m.source.isNullOrBlank()) parts.add("From: ${m.source}")
+        if (m.trafficClass != null) parts.add("DSCP: ${m.trafficClass}")
+        return if (parts.isEmpty()) getString(R.string.path_routing_all_traffic) else parts.joinToString(" · ")
     }
 
     private fun renderPoliciesLibrary() {
         layoutPoliciesContainer.removeAllViews()
-        val customPolicies = policiesMap.filter { it.key != "default" }
+        val customPolicies = policiesMap.entries.filter { it.key != "default" }
         val count = customPolicies.size
         tvPoliciesSectionTitle.text = "Policy Library ($count)"
-
-        if (count == 0) {
-            tvPoliciesEmpty.visibility = View.VISIBLE
-            return
-        }
-        tvPoliciesEmpty.visibility = View.GONE
+        tvPoliciesEmpty.isVisible = count == 0
+        if (count == 0) return
 
         val ctx = context ?: return
         val inflater = LayoutInflater.from(ctx)
 
-        for ((name, entry) in customPolicies) {
+        customPolicies.forEachIndexed { i, (name, entry) ->
             val item = inflater.inflate(R.layout.item_manager_policy_entry, layoutPoliciesContainer, false)
 
-            val tvName = item.findViewById<TextView>(R.id.tv_policy_entry_name)
-            val btnDuplicate = item.findViewById<ImageButton>(R.id.btn_policy_duplicate)
-            val btnEdit = item.findViewById<ImageButton>(R.id.btn_policy_edit)
-            val btnDelete = item.findViewById<ImageButton>(R.id.btn_policy_delete)
-
-            tvName.text = name
-
-            // Clicking card opens editor
-            item.setOnClickListener {
-                btnEdit.performClick()
-            }
-
-            // Edit
-            btnEdit.setOnClickListener {
-                if (!isAdded || isStateSaved) return@setOnClickListener
-                val dialog = PolicyEditorDialogFragment.newInstance(
-                    originalPolicyName = name,
-                    policyEntry = entry,
-                    existingPolicies = policiesMap.keys.toList(),
-                    isDefault = false
-                )
-                dialog.show(childFragmentManager, PolicyEditorDialogFragment.TAG)
-            }
-
-            // Duplicate
-            btnDuplicate.setOnClickListener {
-                duplicatePolicy(name, entry)
-            }
-
-            // Delete
-            btnDelete.setOnClickListener {
-                confirmDeletePolicy(name)
-            }
+            item.findViewById<TextView>(R.id.tv_policy_entry_name).text = name
+            item.findViewById<TextView>(R.id.tv_policy_entry_summary).text = summarizePolicy(name, entry)
+            item.findViewById<View>(R.id.divider_policy).isVisible = i < customPolicies.lastIndex
+            item.findViewById<View>(R.id.row_policy).setOnClickListener { openPolicyEditor(name, entry) }
+            item.findViewById<View>(R.id.btn_policy_more).setOnClickListener { showPolicyMenu(it, name, entry) }
 
             layoutPoliciesContainer.addView(item)
         }
     }
+
+    private fun openPolicyEditor(name: String, entry: ScitraPolicyEntry) {
+        if (!isAdded || isStateSaved) return
+        val dialog = PolicyEditorDialogFragment.newInstance(
+            originalPolicyName = name,
+            policyEntry = entry,
+            existingPolicies = policiesMap.keys.toList(),
+            isDefault = false
+        )
+        dialog.show(childFragmentManager, PolicyEditorDialogFragment.TAG)
+    }
+
+    private fun showPolicyMenu(anchor: View, name: String, entry: ScitraPolicyEntry) {
+        val ctx = context ?: return
+        val popup = PopupMenu(ctx, anchor)
+        popup.menu.add(0, MENU_EDIT, 0, R.string.edit)
+        popup.menu.add(0, MENU_DUPLICATE, 1, R.string.path_routing_duplicate)
+        popup.menu.add(0, MENU_DELETE, 2, destructiveTitle(ctx, R.string.delete))
+        popup.setOnMenuItemClickListener { item ->
+            when (item.itemId) {
+                MENU_EDIT -> openPolicyEditor(name, entry)
+                MENU_DUPLICATE -> duplicatePolicy(name, entry)
+                MENU_DELETE -> confirmDeletePolicy(name)
+            }
+            true
+        }
+        popup.show()
+    }
+
+    /** e.g. "2 matchers · Lowest Latency · MTU ≥1400" — usage first, since it matters for deleting. */
+    private fun summarizePolicy(name: String, entry: ScitraPolicyEntry): String {
+        val parts = mutableListOf<String>()
+        val uses = matchersList.count { it.policy == name }
+        parts.add(
+            if (uses == 0) getString(R.string.path_routing_policy_unused)
+            else resources.getQuantityString(R.plurals.path_routing_policy_used_by, uses, uses)
+        )
+        entry.ordering.firstOrNull()?.let { parts.add(keyToReadable(it)) }
+        entry.requirements.minMtu?.let { parts.add("MTU ≥$it") }
+        entry.requirements.maxMetaLat?.let { parts.add("≤$it ms") }
+        entry.requirements.minMetaBw?.let { parts.add("≥$it kbps") }
+        if (parts.size == 1 && entry.acl.isEmpty() && entry.sequence.isNullOrBlank()) {
+            parts.add(getString(R.string.path_routing_policy_any_path))
+        }
+        return parts.joinToString(" · ")
+    }
+
+    private fun destructiveTitle(ctx: Context, @StringRes title: Int): CharSequence =
+        SpannableString(getString(title)).apply {
+            setSpan(ForegroundColorSpan(ctx.getColor(R.color.scitra_error)), 0, length, 0)
+        }
 
     private fun duplicatePolicy(name: String, entry: ScitraPolicyEntry) {
         var newName = "${name}_copy"
@@ -664,13 +653,14 @@ class PathRoutingDialogFragment : DialogFragment() {
     }
 
     private fun markPolicyError(text: String) {
-        val matcherLabels = (0 until layoutMatchersContainer.childCount).map { index ->
-            layoutMatchersContainer.getChildAt(index).findViewById<TextView>(R.id.tv_matcher_rank)
+        // RecyclerView child order is not adapter order, so look rows up by position.
+        val matcherLabels = matchersList.indices.map { position ->
+            (layoutMatchersContainer.findViewHolderForAdapterPosition(position) as? MatcherAdapter.Holder)?.rank
         }
         val policyLabels = (0 until layoutPoliciesContainer.childCount).map { index ->
             layoutPoliciesContainer.getChildAt(index).findViewById<TextView>(R.id.tv_policy_entry_name)
         }
-        (matcherLabels + policyLabels + tvDefaultPolicySummary).forEach { it.error = null }
+        (matcherLabels.filterNotNull() + policyLabels + tvDefaultPolicySummary).forEach { it.error = null }
         val matcherIndex = Regex("""matcher\[(\d+)]""").find(text)?.groupValues?.get(1)?.toIntOrNull()
             ?: Regex("""Matcher #(\d+)""").find(text)?.groupValues?.get(1)?.toIntOrNull()?.minus(1)
         val label = if (matcherIndex != null) {
@@ -704,7 +694,7 @@ class PathRoutingDialogFragment : DialogFragment() {
         return if (trimmed == "(None)" || trimmed == "none" || trimmed.isEmpty()) null else trimmed
     }
 
-    /** "App: Chrome" or "Apps: Chrome, YouTube +2" (labels if installed, else package names). */
+    /** "Chrome" or "Chrome, YouTube +2" (labels if installed, else package names). */
     private fun formatAppScope(packages: List<String>): String {
         val pm = context?.packageManager
         val labels = packages.map { pkg ->
@@ -714,10 +704,9 @@ class PathRoutingDialogFragment : DialogFragment() {
                 pkg
             }
         }
-        if (labels.size == 1) return "App: ${labels[0]}"
         val shown = labels.take(2).joinToString(", ")
         val more = labels.size - 2
-        return if (more > 0) "Apps: $shown +$more" else "Apps: $shown"
+        return if (more > 0) "$shown +$more" else shown
     }
 
     private fun keyToReadable(key: String): String {
@@ -733,8 +722,95 @@ class PathRoutingDialogFragment : DialogFragment() {
         }
     }
 
+    // =========================================================================
+    // Matcher list
+    // =========================================================================
+
+    private inner class MatcherAdapter : RecyclerView.Adapter<MatcherAdapter.Holder>() {
+
+        inner class Holder(view: View) : RecyclerView.ViewHolder(view) {
+            val row: View = view.findViewById(R.id.row_matcher)
+            val handle: View = view.findViewById(R.id.iv_matcher_drag_handle)
+            val rank: TextView = view.findViewById(R.id.tv_matcher_rank)
+            val scope: TextView = view.findViewById(R.id.tv_matcher_app)
+            val policy: TextView = view.findViewById(R.id.tv_matcher_target_policy)
+            val more: View = view.findViewById(R.id.btn_matcher_more)
+            val divider: View = view.findViewById(R.id.divider_matcher)
+        }
+
+        override fun getItemCount() = matchersList.size
+
+        @SuppressLint("ClickableViewAccessibility") // Move up/down in the menu is the accessible path.
+        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Holder {
+            val view = LayoutInflater.from(parent.context)
+                .inflate(R.layout.item_manager_matcher_entry, parent, false)
+            return Holder(view).apply {
+                row.setOnClickListener {
+                    bindingAdapterPosition.takeIf { it != RecyclerView.NO_POSITION }?.let(::openMatcherEditor)
+                }
+                more.setOnClickListener { anchor ->
+                    bindingAdapterPosition.takeIf { it != RecyclerView.NO_POSITION }
+                        ?.let { showMatcherMenu(anchor, it) }
+                }
+                handle.setOnTouchListener { _, event ->
+                    if (event.actionMasked == MotionEvent.ACTION_DOWN) matcherTouchHelper.startDrag(this)
+                    false
+                }
+            }
+        }
+
+        override fun onBindViewHolder(holder: Holder, position: Int) {
+            val m = matchersList[position]
+            holder.rank.text = (position + 1).toString()
+            holder.rank.error = null
+            holder.scope.text = describeMatcherScope(m)
+            holder.policy.text = "→ ${sanitizeName(m.policy) ?: m.policy}"
+            holder.handle.visibility = if (itemCount > 1) View.VISIBLE else View.INVISIBLE
+            holder.divider.isVisible = position < itemCount - 1
+        }
+    }
+
+    private inner class MatcherDragCallback :
+        ItemTouchHelper.SimpleCallback(ItemTouchHelper.UP or ItemTouchHelper.DOWN, 0) {
+
+        override fun onMove(
+            recyclerView: RecyclerView,
+            viewHolder: RecyclerView.ViewHolder,
+            target: RecyclerView.ViewHolder
+        ): Boolean {
+            val from = viewHolder.bindingAdapterPosition
+            val to = target.bindingAdapterPosition
+            if (from == RecyclerView.NO_POSITION || to == RecyclerView.NO_POSITION) return false
+            Collections.swap(matchersList, from, to)
+            matcherAdapter.notifyItemMoved(from, to)
+            return true
+        }
+
+        override fun onSwiped(viewHolder: RecyclerView.ViewHolder, direction: Int) = Unit
+
+        override fun onSelectedChanged(viewHolder: RecyclerView.ViewHolder?, actionState: Int) {
+            super.onSelectedChanged(viewHolder, actionState)
+            // Give the lifted row an opaque surface so rows beneath don't show through.
+            if (actionState == ItemTouchHelper.ACTION_STATE_DRAG) {
+                viewHolder?.itemView?.setBackgroundResource(R.drawable.scitra_row_group_bg)
+            }
+        }
+
+        override fun clearView(recyclerView: RecyclerView, viewHolder: RecyclerView.ViewHolder) {
+            super.clearView(recyclerView, viewHolder)
+            viewHolder.itemView.background = null
+            // Renumber ranks and fix dividers once the drop settles (not mid-layout).
+            recyclerView.post { matcherAdapter.notifyItemRangeChanged(0, matchersList.size) }
+        }
+    }
+
     companion object {
         const val TAG = "PathRoutingDialogFragment"
+        private const val MENU_EDIT = 1
+        private const val MENU_MOVE_UP = 2
+        private const val MENU_MOVE_DOWN = 3
+        private const val MENU_DUPLICATE = 4
+        private const val MENU_DELETE = 5
         const val REQUEST_KEY_PATH_ROUTING = "request_key_path_routing"
         const val KEY_RESULT_JSON = "key_result_json"
         const val KEY_RESULT_TUNNEL_NAME = "key_result_tunnel_name"

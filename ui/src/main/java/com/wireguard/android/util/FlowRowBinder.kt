@@ -13,6 +13,10 @@ import com.wireguard.android.model.formatFlowEndpoint
 
 object FlowRowBinder {
 
+    /**
+     * Binds one flow row: destination with a status dot, a muted "protocol · transport · address"
+     * line, and the live TX/RX rates. Packet and byte totals are left to the flow details screen.
+     */
     fun bindFlowRow(
         parent: LinearLayout,
         data: FlowRowData,
@@ -23,47 +27,32 @@ object FlowRowBinder {
         val row = inflater.inflate(R.layout.flow_row, parent, false) as LinearLayout
 
         val statusDot = row.findViewById<ImageView>(R.id.flow_row_status_dot)
-        val protoView = row.findViewById<TextView>(R.id.flow_row_protocol)
-        val scionBadge = row.findViewById<TextView>(R.id.flow_row_scion_badge)
         val dstView = row.findViewById<TextView>(R.id.flow_row_destination)
-        val secondaryDstView = row.findViewById<TextView>(R.id.flow_row_secondary_dst)
+        val detailsView = row.findViewById<TextView>(R.id.flow_row_details)
         val txView = row.findViewById<TextView>(R.id.flow_row_tx)
         val rxView = row.findViewById<TextView>(R.id.flow_row_rx)
         val chevron = row.findViewById<ImageView>(R.id.flow_row_chevron)
 
+        val flow = data.flow
+        val isSCION = flow.egressKindEnum == FlowEgressKind.SCION
+
         statusDot.setColorFilter(ContextCompat.getColor(context, data.statusDotColorRes))
 
-        val protoLabel = buildProtocolLabel(data)
-        protoView.text = protoLabel
-        protoView.setTextColor(ContextCompat.getColor(context, R.color.scitra_primary))
-
-        val isSCION = data.flow.egressKindEnum == FlowEgressKind.SCION
-        scionBadge.visibility = if (isSCION) View.VISIBLE else View.GONE
-
-        val flow = data.flow
         val endpoint = flow.endpointA
         dstView.text = data.displayDestination ?: formatFlowEndpoint(endpoint.address, endpoint.port, flow.protocol)
-        dstView.setTextColor(ContextCompat.getColor(context, R.color.scitra_on_surface))
 
-        if (data.displaySecondary != null) {
-            secondaryDstView.text = data.displaySecondary
-            secondaryDstView.setTextColor(ContextCompat.getColor(context, R.color.scitra_on_surface_variant))
-            secondaryDstView.visibility = View.VISIBLE
-        } else {
-            secondaryDstView.visibility = View.GONE
-        }
+        detailsView.text = listOfNotNull(
+            data.protocolLabel,
+            if (isSCION) context.getString(R.string.flow_scion_badge_label) else "IPv${flow.ipVersion}",
+            data.displaySecondary,
+        ).joinToString(" · ")
 
-        txView.text = context.getString(R.string.flow_tx_totals, flow.txPackets, QuantityFormatter.formatBytes(flow.txBytes),
-            FlowRateFormatter.formatDirectionRate(data.rates.txBitsPerSec, data.rates.txPktsPerSec))
-        txView.setTextColor(ContextCompat.getColor(context, R.color.scitra_on_surface_variant))
+        txView.text = data.txRateText
+        rxView.text = data.rxRateText
 
-        rxView.text = context.getString(R.string.flow_rx_totals, flow.rxPackets, QuantityFormatter.formatBytes(flow.rxBytes),
-            FlowRateFormatter.formatDirectionRate(data.rates.rxBitsPerSec, data.rates.rxPktsPerSec))
-        rxView.setTextColor(ContextCompat.getColor(context, R.color.scitra_on_surface_variant))
-
+        // Only SCION flows have a details screen, so only they look and act tappable.
         chevron.visibility = if (isSCION) View.VISIBLE else View.INVISIBLE
-
-        if (onClick != null) {
+        if (onClick != null && isSCION) {
             row.isClickable = true
             row.isFocusable = true
             row.setOnClickListener { onClick(data) }
@@ -71,7 +60,7 @@ object FlowRowBinder {
 
         row.contentDescription = context.getString(
             R.string.flow_row_content_description,
-            protoLabel,
+            data.protocolLabel,
             data.displayDestination.orEmpty(),
             data.statusLabel,
             data.txRateText,
@@ -81,14 +70,4 @@ object FlowRowBinder {
 
         return row
     }
-
-    private fun buildProtocolLabel(data: FlowRowData): String {
-        return if (data.scionBadgeVisible) {
-            data.protocolLabel
-        } else {
-            val ipVer = "v${data.flow.ipVersion}"
-            "${data.protocolLabel}·$ipVer"
-        }
-    }
-
 }
