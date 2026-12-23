@@ -10,6 +10,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.time.Instant
 
 class GoMockBackendJsonTest {
 
@@ -196,6 +197,30 @@ class GoMockBackendJsonTest {
         assertEquals(PolicyState.FAILOVER, domain.policyState)
         assertEquals("HighestBandwidth", domain.policyName)
         assertTrue(domain.policyFallbackApplied)
+    }
+
+    @Test
+    fun testParseBrokenPath() {
+        val json = """
+            {
+                "flowId": 1,
+                "state": "ready",
+                "overrideState": "stale",
+                "overrideFingerprint": "fp_broken",
+                "effectiveFingerprint": "fp_good",
+                "paths": [
+                    {"fingerprint": "fp_good", "current": true},
+                    {"fingerprint": "fp_null", "brokenSince": null, "blockReason": null},
+                    {"fingerprint": "fp_old_backend", "blockedUntil": "2026-12-21T14:08:07Z"},
+                    {"fingerprint": "fp_broken", "brokenSince": "2026-12-21T14:03:07Z", "blockReason": "scmp"}
+                ]
+            }
+        """.trimIndent()
+
+        val state = FlowPathDomainMapper.toDomain(parseFlowPathsResponse(json))
+        assertEquals(OverrideState.STALE, state.overrideState)
+        assertEquals(listOf(null, null, null, Instant.parse("2026-12-21T14:03:07Z")), state.paths.map { it.brokenSince })
+        assertEquals("scmp", state.paths.last().blockReason)
     }
 
     @Test

@@ -44,6 +44,7 @@ class FlowDetailsFragment : BaseFragment() {
     private var lastRenderedFingerprint: String? = null
     private var lastRenderedPolicyName: String? = null
     private var lastRenderedOverrideState: com.wireguard.android.model.OverrideState? = null
+    private var lastRenderedBrokenSince: java.time.Instant? = null
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -61,6 +62,7 @@ class FlowDetailsFragment : BaseFragment() {
         lastRenderedFingerprint = null
         lastRenderedPolicyName = null
         lastRenderedOverrideState = null
+        lastRenderedBrokenSince = null
 
         view.findViewById<View>(R.id.btn_back).setOnClickListener {
             activity?.onBackPressedDispatcher?.onBackPressed()
@@ -130,6 +132,7 @@ class FlowDetailsFragment : BaseFragment() {
         lastRenderedFingerprint = null
         lastRenderedPolicyName = null
         lastRenderedOverrideState = null
+        lastRenderedBrokenSince = null
         super.onDestroyView()
     }
 
@@ -248,7 +251,9 @@ class FlowDetailsFragment : BaseFragment() {
         val newPolicyName = section.policyName
         val newOverrideState = section.overrideState
         val pathContainer = v.findViewById<LinearLayout>(R.id.current_path_container)
+        val newBrokenSince = effectivePath?.brokenSince
         val pathChanged = newFingerprint != lastRenderedFingerprint
+                || newBrokenSince != lastRenderedBrokenSince
                 || newPolicyName != lastRenderedPolicyName
                 || newOverrideState != lastRenderedOverrideState
                 || pathContainer.childCount == 0
@@ -257,6 +262,7 @@ class FlowDetailsFragment : BaseFragment() {
             lastRenderedFingerprint = newFingerprint
             lastRenderedPolicyName = newPolicyName
             lastRenderedOverrideState = newOverrideState
+            lastRenderedBrokenSince = newBrokenSince
 
             pathContainer.removeAllViews()
             if (effectivePath != null) {

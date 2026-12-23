@@ -306,6 +306,11 @@
     <string name="policy_default_description">Der beste Pfad wird automatisch gewählt. Kein Pfad ist manuell festgelegt.</string>
     <string name="override_unavailable">Manueller Pfad nicht verfügbar</string>
     <string name="override_unavailable_description">Der manuell gewählte Pfad ist nicht mehr verfügbar. Der Pfad wird automatisch gewählt.</string>
+    <string name="override_broken_description">Der manuell gewählte Pfad ist ausgefallen. Solange wird der Pfad automatisch gewählt.</string>
+    <string name="path_broken_since">Ausgefallen seit %1$s</string>
+    <string name="path_broken_since_router">Ausgefallen seit %1$s (Router-Meldung)</string>
+    <string name="path_broken_confirm">Dieser Pfad wurde als ausgefallen gemeldet. Trotzdem nutzen?</string>
+    <string name="path_broken_use_anyway">Trotzdem nutzen</string>
     <string name="override_active_description">Der Pfad ist für diesen Flow manuell festgelegt. Die automatische Auswahl lässt sich jederzeit wiederherstellen.</string>
     <string name="policy_not_applied">Policy nicht übernommen</string>
     <string name="policy_previous_kept">Die vorherige Policy bleibt aktiv.</string>

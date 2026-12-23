@@ -20,6 +20,7 @@ type MockDevice struct {
 	activeOverrides   map[int64]string
 	overrideTimestamp map[int64]time.Time
 	pendingCounts     map[int64]int
+	brokenSince       map[string]time.Time // by fingerprint
 	localIA           string
 	localIPv4         string
 	localIPv6         string
@@ -38,6 +39,7 @@ func NewMockDevice(scenario string) *MockDevice {
 		activeOverrides:   make(map[int64]string),
 		overrideTimestamp: make(map[int64]time.Time),
 		pendingCounts:     make(map[int64]int),
+		brokenSince:       brokenPaths(scenario),
 		localIA:           "64-2:0:49",
 		localIPv4:         "192.168.1.100",
 		localIPv6:         "fd00:f00d::1",
@@ -46,12 +48,26 @@ func NewMockDevice(scenario string) *MockDevice {
 	}
 }
 
+// brokenPaths returns the paths a router has reported as failed when scenario starts.
+// Unlike the backend, which forgets them with the next path refresh, the mock keeps them
+// until the user selects the path.
+func brokenPaths(scenario string) map[string]time.Time {
+	switch scenario {
+	case ScenarioBrokenPath:
+		return map[string]time.Time{"fp_zurich_direct": time.Now()}
+	case ScenarioStaleOverride:
+		return map[string]time.Time{"fp_frankfurt_transit": time.Now()}
+	}
+	return map[string]time.Time{}
+}
+
 // SetScenario dynamically changes the simulated scenario
 func (m *MockDevice) SetScenario(scenario string) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	m.scenario = scenario
 	m.pendingCounts = make(map[int64]int)
+	m.brokenSince = brokenPaths(scenario)
 	m.activeOverrides = make(map[int64]string)
 	m.overrideTimestamp = make(map[int64]time.Time)
 }
@@ -564,6 +580,24 @@ func (m *MockDevice) SCIONPathsForFlowJSON(flowID int64) string {
 		}
 	}
 
+	// Like the backend, list broken paths last; the first path is the one in use.
+	var broken []MockFlowPathDTO
+	usable := make([]MockFlowPathDTO, 0, len(paths))
+	for _, p := range paths {
+		since, ok := m.brokenSince[p.Fingerprint]
+		if !ok {
+			usable = append(usable, p)
+			continue
+		}
+		p.BrokenSince = since.UTC().Format(time.RFC3339)
+		p.BlockReason = "scmp"
+		broken = append(broken, p)
+	}
+	paths = append(usable, broken...)
+	if _, ok := m.brokenSince[policyWinner]; ok && len(paths) > 0 {
+		policyWinner = paths[0].Fingerprint
+	}
+
 	overrideFp := m.activeOverrides[flowID]
 	if m.scenario == ScenarioStaleOverride && overrideFp == "" && flowID == 1 {
 		// Default stale override candidate for demonstration
@@ -571,17 +605,12 @@ func (m *MockDevice) SCIONPathsForFlowJSON(flowID int64) string {
 	}
 	overrideState := ""
 	if overrideFp != "" {
-		inPaths := false
-		for _, p := range paths {
+		overrideState = "stale"
+		for _, p := range usable {
 			if p.Fingerprint == overrideFp {
-				inPaths = true
+				overrideState = "active"
 				break
 			}
-		}
-		if m.scenario == ScenarioStaleOverride || !inPaths {
-			overrideState = "stale"
-		} else {
-			overrideState = "active"
 		}
 	}
 
@@ -661,6 +690,7 @@ func (m *MockDevice) overrideKnownPath(flowID int64, fingerprint string) error {
 		defer m.mu.Unlock()
 		m.activeOverrides[flowID] = fingerprint
 		m.overrideTimestamp[flowID] = time.Now()
+		delete(m.brokenSince, fingerprint)
 		return nil
 	}
 	return fmt.Errorf("unknown_fingerprint")

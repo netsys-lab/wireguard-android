@@ -121,6 +121,8 @@ object FlowPathUiMapper {
             isCurrent = false,
             isIntraAs = domain.isIntraAs,
             intermediateAsCount = intermediateAsCount,
+            brokenSince = domain.brokenSince,
+            blockReason = domain.blockReason,
         )
     }
 
@@ -203,6 +205,8 @@ object FlowPathUiMapper {
             geoSummary = geoSummary,
             hops = hops,
             geoCoordinates = validCoordinates,
+            brokenSince = domain.brokenSince,
+            blockReason = domain.blockReason,
         )
     }
 

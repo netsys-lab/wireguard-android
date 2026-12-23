@@ -35,6 +35,18 @@
             android:orientation="horizontal" />
     </LinearLayout>
 
+    <!-- Shown if the path is down -->
+    <TextView
+        android:id="@+id/pc_broken"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/spacing_s"
+        android:textColor="@color/scitra_error"
+        android:textSize="@dimen/text_label"
+        android:textStyle="bold"
+        android:visibility="gone"
+        tools:text="Down since 14:03 (router report)" />
+
     <!-- AS Route -->
     <TextView
         android:id="@+id/pc_route"

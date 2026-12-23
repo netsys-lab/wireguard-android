@@ -1,5 +1,7 @@
 package com.wireguard.android.model
 
+import java.time.Instant
+
 data class PathPreviewUiModel(
     val fingerprint: String,
     val badges: List<PathBadge>,
@@ -12,4 +14,6 @@ data class PathPreviewUiModel(
     val isCurrent: Boolean,
     val isIntraAs: Boolean,
     val intermediateAsCount: Int = (interAsLinks - 1).coerceAtLeast(0),
+    val brokenSince: Instant? = null,
+    val blockReason: String? = null,
 )

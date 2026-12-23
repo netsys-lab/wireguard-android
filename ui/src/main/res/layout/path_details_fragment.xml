@@ -61,6 +61,18 @@
                 android:layout_height="wrap_content"
                 android:orientation="horizontal" />
 
+            <!-- Shown if the path is down -->
+            <TextView
+                android:id="@+id/pd_broken"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/spacing_s"
+                android:textColor="@color/scitra_error"
+                android:textSize="@dimen/text_label"
+                android:textStyle="bold"
+                android:visibility="gone"
+                tools:text="Down since 14:03 (router report)" />
+
             <!-- Full AS route -->
             <TextView
                 android:id="@+id/pd_full_route"

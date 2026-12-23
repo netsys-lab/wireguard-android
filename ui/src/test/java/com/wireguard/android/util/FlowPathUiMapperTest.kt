@@ -11,6 +11,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.time.Instant
 
 class FlowPathUiMapperTest {
 
@@ -118,6 +119,17 @@ class FlowPathUiMapperTest {
         assertTrue("Quick candidates must not be empty", quickCandidates.isNotEmpty())
         assertEquals("First candidate should be the effective current path", "fp_frankfurt_transit", quickCandidates[0].fingerprint)
         assertTrue("First candidate should have CURRENT badge", quickCandidates[0].badges.contains(PathBadge.CURRENT))
+    }
+
+    @Test
+    fun testBrokenPathKeepsItsMarkInPreviewAndDetails() {
+        val since = Instant.parse("2026-12-21T14:03:07Z")
+        val broken = samplePath("fp_broken").copy(brokenSince = since, blockReason = "scmp")
+
+        val preview = FlowPathUiMapper.toPreview(broken, emptyList())
+        assertEquals(since to "scmp", preview.brokenSince to preview.blockReason)
+        val details = FlowPathUiMapper.toPathDetails(broken, emptyList(), "")
+        assertEquals(since to "scmp", details.brokenSince to details.blockReason)
     }
 
     @Test

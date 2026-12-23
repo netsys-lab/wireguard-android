@@ -20,6 +20,10 @@ data class FlowPathDomain(
     val bottleneckBandwidthKbps: Long? = null,
     val bandwidthComplete: Boolean = false,
     val interAsLinks: Int = 0,
+    /** Since when the path is considered down, or null if it is usable. */
+    val brokenSince: Instant? = null,
+    /** Who reported the failure: "scmp" for a router. */
+    val blockReason: String? = null,
 ) {
     val isIntraAs: Boolean get() = interfaces.size <= 1
 

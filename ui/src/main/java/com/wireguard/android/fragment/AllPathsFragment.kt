@@ -17,6 +17,7 @@ import com.wireguard.android.viewmodel.FlowPathViewModel
 import com.wireguard.android.util.PathPreviewCardBinder
 import kotlinx.coroutines.launch
 import com.wireguard.android.util.closesOverrideSelection
+import com.wireguard.android.util.confirmPathSelection
 import com.wireguard.android.util.applySystemBarPadding
 import com.wireguard.android.util.overrideMessage
 import com.wireguard.android.util.ScitraNotify
@@ -66,7 +67,8 @@ class AllPathsFragment : BaseFragment() {
         renderPaths()
         updateConfirmButton()
         view.findViewById<View>(R.id.btn_use_selected_path).setOnClickListener {
-            applyOverride()
+            val selected = paths.find { it.fingerprint == selectedFingerprint }
+            confirmPathSelection(requireContext(), selected?.brokenSince) { applyOverride() }
         }
     }
 
@@ -79,9 +81,13 @@ class AllPathsFragment : BaseFragment() {
         view.findViewById<TextView>(R.id.ap_context_destination).text = destination
         view.findViewById<TextView>(R.id.ap_context_policy).text = section.policyLabel(view.context)
         view.findViewById<TextView>(R.id.ap_context_override).text =
-            if (section.overrideState != com.wireguard.android.model.OverrideState.INACTIVE)
-                getString(R.string.per_flow_override_active)
-            else getString(R.string.not_active)
+            getString(
+                when (section.overrideState) {
+                    com.wireguard.android.model.OverrideState.INACTIVE -> R.string.not_active
+                    com.wireguard.android.model.OverrideState.STALE -> R.string.override_unavailable
+                    else -> R.string.per_flow_override_active
+                }
+            )
         view.findViewById<TextView>(R.id.ap_path_count).text =
             getString(R.string.unique_effective_paths, paths.size)
     }

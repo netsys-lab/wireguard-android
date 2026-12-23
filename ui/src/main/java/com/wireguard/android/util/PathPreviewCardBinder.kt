@@ -57,9 +57,17 @@ object PathPreviewCardBinder {
             badgeRow.addView(createBadgeChip(context, badge))
         }
 
+        // Failure
+        val brokenView = card.findViewById<TextView>(R.id.pc_broken)
+        brokenView.text = brokenPathText(context, model.brokenSince, model.blockReason)
+        brokenView.visibility = if (model.brokenSince != null) View.VISIBLE else View.GONE
+
         // Route
         val routeView = card.findViewById<TextView>(R.id.pc_route)
         routeView.text = model.compactRoute
+        if (model.brokenSince != null) {
+            routeView.setTextColor(ContextCompat.getColor(context, R.color.scitra_on_surface_variant))
+        }
 
         // Route visual (show for multi-AS paths with intermediate hops)
         val routeVisual = card.findViewById<View>(R.id.pc_route_visual)

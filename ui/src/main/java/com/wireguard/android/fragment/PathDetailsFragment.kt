@@ -18,7 +18,9 @@ import com.wireguard.android.model.PathBadge
 import com.wireguard.android.model.PathDetailsUiModel
 import com.wireguard.android.model.ObservableTunnel
 import kotlinx.coroutines.launch
+import com.wireguard.android.util.brokenPathText
 import com.wireguard.android.util.closesOverrideSelection
+import com.wireguard.android.util.confirmPathSelection
 import com.wireguard.android.util.overrideMessage
 import com.wireguard.android.util.applySystemBarPadding
 import com.wireguard.android.util.ScitraNotify
@@ -55,25 +57,7 @@ class PathDetailsFragment : BaseFragment() {
             }
         }
         overrideBtn.setOnClickListener {
-            val fp = fingerprint ?: return@setOnClickListener
-            overrideBtn.isEnabled = false
-            vm.applyOverride(fp) { result ->
-                if (result.isSuccess) {
-                    activity?.let { act ->
-                        ScitraNotify.success(
-                            act.findViewById(android.R.id.content),
-                            getString(R.string.override_path_applied),
-                        )
-                        act.onBackPressedDispatcher.onBackPressed()
-                    }
-                } else {
-                    overrideBtn.isEnabled = true
-                    val act = activity ?: return@applyOverride
-                    val error = result.exceptionOrNull()
-                    if (error.closesOverrideSelection()) act.onBackPressedDispatcher.onBackPressed()
-                    error.overrideMessage(act)?.let { ScitraNotify.error(act.findViewById<View>(android.R.id.content), it) }
-                }
-            }
+            confirmPathSelection(requireContext(), pathDetails?.brokenSince) { applyOverride(vm, overrideBtn) }
         }
 
         lifecycleScope.launch {
@@ -97,7 +81,35 @@ class PathDetailsFragment : BaseFragment() {
                     overrideBtn.text = getString(
                         if (isActiveOverride) R.string.per_flow_override_active else R.string.use_this_path
                     )
+
+                    // The details are a snapshot; renew them when the path fails or recovers.
+                    val path = section.paths.find { it.fingerprint == fingerprint }
+                    if (path != null && path.brokenSince != pathDetails?.brokenSince) {
+                        vm.selectPathDetails(path.fingerprint)
+                    }
                 }
+            }
+        }
+    }
+
+    private fun applyOverride(vm: FlowPathViewModel, overrideBtn: TextView) {
+        val fp = fingerprint ?: return
+        overrideBtn.isEnabled = false
+        vm.applyOverride(fp) { result ->
+            if (result.isSuccess) {
+                activity?.let { act ->
+                    ScitraNotify.success(
+                        act.findViewById(android.R.id.content),
+                        getString(R.string.override_path_applied),
+                    )
+                    act.onBackPressedDispatcher.onBackPressed()
+                }
+            } else {
+                overrideBtn.isEnabled = true
+                val act = activity ?: return@applyOverride
+                val error = result.exceptionOrNull()
+                if (error.closesOverrideSelection()) act.onBackPressedDispatcher.onBackPressed()
+                error.overrideMessage(act)?.let { ScitraNotify.error(act.findViewById<View>(android.R.id.content), it) }
             }
         }
     }
@@ -115,6 +127,10 @@ class PathDetailsFragment : BaseFragment() {
         for (badge in details.badges) {
             badgeRow.addView(createBadgeChip(badge))
         }
+
+        val brokenView = view.findViewById<TextView>(R.id.pd_broken)
+        brokenView.text = brokenPathText(view.context, details.brokenSince, details.blockReason)
+        brokenView.visibility = if (details.brokenSince != null) View.VISIBLE else View.GONE
 
         view.findViewById<TextView>(R.id.pd_full_route).text = details.fullRoute
         view.findViewById<TextView>(R.id.pd_selection_source).text = details.selectionSource

@@ -116,6 +116,8 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
     testImplementation(libs.junit)
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.10.2")
+    // org.json is only a stub in local unit tests; the JSON parser tests need a real implementation.
+    testImplementation("org.json:json:20240303")
     coreLibraryDesugaring(libs.desugarJdkLibs)
 }
 

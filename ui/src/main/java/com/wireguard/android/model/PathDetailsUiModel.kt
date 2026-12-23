@@ -1,5 +1,7 @@
 package com.wireguard.android.model
 
+import java.time.Instant
+
 data class PathDetailsUiModel(
     val fingerprint: String,
     val badges: List<PathBadge>,
@@ -13,6 +15,8 @@ data class PathDetailsUiModel(
     val geoSummary: String,
     val hops: List<HopDetailUiModel>,
     val geoCoordinates: List<PathGeoDomain> = emptyList(),
+    val brokenSince: Instant? = null,
+    val blockReason: String? = null,
 )
 
 data class HopDetailUiModel(

@@ -431,6 +431,11 @@
     <string name="policy_default_description">Automatically choosing the best path. No per-flow override is active.</string>
     <string name="override_unavailable">Override unavailable</string>
     <string name="override_unavailable_description">Override path is no longer available. Using automatic fallback.</string>
+    <string name="override_broken_description">The selected path is down. Meanwhile, the path is chosen automatically.</string>
+    <string name="path_broken_since">Down since %1$s</string>
+    <string name="path_broken_since_router">Down since %1$s (router report)</string>
+    <string name="path_broken_confirm">This path was reported as down. Use it anyway?</string>
+    <string name="path_broken_use_anyway">Use anyway</string>
     <string name="override_active_description">Per-flow override active. The configured automatic policy remains available and can be restored at any time.</string>
     <string name="error_loading_paths">Could not load paths</string>
     <string name="override_notice">Overriding a path affects only this flow. The configured automatic policy remains available and can be restored at any time.</string>

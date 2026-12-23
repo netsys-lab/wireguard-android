@@ -49,7 +49,8 @@ object CandidateSelector {
         return candidates
     }
 
-    fun deriveQuickBadgeWinners(paths: List<FlowPathDomain>): Map<String, List<PathBadge>> {
+    fun deriveQuickBadgeWinners(allPaths: List<FlowPathDomain>): Map<String, List<PathBadge>> {
+        val paths = allPaths.filter { it.brokenSince == null }
         if (paths.isEmpty()) return emptyMap()
         val result = mutableMapOf<String, MutableList<PathBadge>>()
 
@@ -69,9 +70,11 @@ object CandidateSelector {
             }
         }
 
-        val minLinks = paths.minOfOrNull { it.interAsLinks }
-        if (minLinks != null) {
-            for (p in paths.filter { it.interAsLinks == minLinks && !it.isIntraAs }) {
+        // 0 links means unknown. No path is the shortest if all are equally long.
+        val withLinks = paths.filter { it.interAsLinks > 0 && !it.isIntraAs }
+        val minLinks = withLinks.minOfOrNull { it.interAsLinks }
+        if (minLinks != null && withLinks.any { it.interAsLinks > minLinks }) {
+            for (p in withLinks.filter { it.interAsLinks == minLinks }) {
                 result.getOrPut(p.fingerprint) { mutableListOf() }.add(PathBadge.SHORTEST_PATH)
             }
         }
@@ -79,7 +82,8 @@ object CandidateSelector {
         return result
     }
 
-    private fun deriveQuickBadgeWinnersFromPreviews(paths: List<PathPreviewUiModel>): Map<String, List<PathBadge>> {
+    private fun deriveQuickBadgeWinnersFromPreviews(allPaths: List<PathPreviewUiModel>): Map<String, List<PathBadge>> {
+        val paths = allPaths.filter { it.brokenSince == null }
         if (paths.isEmpty()) return emptyMap()
         val result = mutableMapOf<String, MutableList<PathBadge>>()
 
@@ -99,9 +103,10 @@ object CandidateSelector {
             }
         }
 
-        val minLinks = paths.minOfOrNull { it.interAsLinks }
-        if (minLinks != null) {
-            for (p in paths.filter { it.interAsLinks == minLinks }) {
+        val withLinks = paths.filter { it.interAsLinks > 0 && !it.isIntraAs }
+        val minLinks = withLinks.minOfOrNull { it.interAsLinks }
+        if (minLinks != null && withLinks.any { it.interAsLinks > minLinks }) {
+            for (p in withLinks.filter { it.interAsLinks == minLinks }) {
                 result.getOrPut(p.fingerprint) { mutableListOf() }.add(PathBadge.SHORTEST_PATH)
             }
         }

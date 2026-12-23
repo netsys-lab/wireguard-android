@@ -19,6 +19,7 @@ import com.wireguard.android.model.PathPreviewUiModel
 import com.wireguard.android.util.PathPreviewCardBinder
 import kotlinx.coroutines.launch
 import com.wireguard.android.util.closesOverrideSelection
+import com.wireguard.android.util.confirmPathSelection
 import com.wireguard.android.util.overrideMessage
 import com.wireguard.android.util.ScitraNotify
 import com.wireguard.android.util.policyLabel
@@ -71,7 +72,8 @@ class PathOverrideFragment : BaseFragment() {
         updateConfirmButton()
 
         view.findViewById<View>(R.id.btn_use_selected_path).setOnClickListener {
-            applyOverride()
+            val selected = candidates.find { it.fingerprint == selectedFingerprint }
+            confirmPathSelection(requireContext(), selected?.brokenSince) { applyOverride() }
         }
         view.findViewById<View>(R.id.btn_cancel_override).setOnClickListener { navigateBack() }
     }

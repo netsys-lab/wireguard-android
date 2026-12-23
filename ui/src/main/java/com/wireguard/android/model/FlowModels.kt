@@ -201,6 +201,8 @@ data class FlowPathDto(
     val bottleneckKbps: Long? = null,
     val bandwidthComplete: Boolean? = null,
     val interAsLinks: Int = 0,
+    val brokenSince: String? = null,
+    val blockReason: String? = null,
 )
 
 data class GeoDto(
@@ -275,6 +277,8 @@ fun parseFlowPathsResponse(json: String): FlowPathsResponseDto {
             bandwidthComplete = if (p.has("bandwidthComplete") && !p.isNull("bandwidthComplete"))
                 p.optBoolean("bandwidthComplete", false) else null,
             interAsLinks = p.optInt("interAsLinks", 0),
+            brokenSince = p.optString("brokenSince", null)?.takeIf { it.isNotEmpty() },
+            blockReason = p.optString("blockReason", null)?.takeIf { it.isNotEmpty() },
             geo = p.optJSONArray("geo")?.let { arr ->
                 (0 until arr.length()).map { j ->
                     val g = arr.getJSONObject(j)

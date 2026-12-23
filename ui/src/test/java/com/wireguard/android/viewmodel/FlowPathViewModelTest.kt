@@ -13,17 +13,33 @@ import com.wireguard.android.model.PathSectionState
 import com.wireguard.android.model.PolicyState
 import com.wireguard.android.util.FlowPathRepository
 import com.wireguard.android.util.FlowRepository
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.setMain
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class FlowPathViewModelTest {
 
     private val testTunnel = Tunnel("test-tunnel")
+
+    // The view model loads in its init block. Unconfined, that is done when the constructor returns;
+    // polling waits for virtual time, which these tests never advance.
+    @Before
+    fun setUp() = Dispatchers.setMain(UnconfinedTestDispatcher())
+
+    @After
+    fun tearDown() = Dispatchers.resetMain()
 
     @Test
     fun `init loads flow context and paths`() {

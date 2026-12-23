@@ -7,6 +7,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.time.Instant
 
 class CandidateSelectorTest {
 
@@ -146,6 +147,42 @@ class CandidateSelectorTest {
         val winners = CandidateSelector.deriveQuickBadgeWinners(paths)
         assertNotNull(winners["fp2"])
         assertTrue(!winners.containsKey("fp1"))
+    }
+
+    @Test
+    fun `equally long paths get no SHORTEST_PATH`() {
+        val paths = listOf(domain("fp1", links = 2), domain("fp2", links = 2))
+        assertTrue(CandidateSelector.deriveQuickBadgeWinners(paths).isEmpty())
+
+        val candidates = CandidateSelector.quickCandidates(listOf(preview("fp1"), preview("fp2")))
+        assertTrue(candidates.all { it.badges.isEmpty() })
+    }
+
+    @Test
+    fun `broken path is not recommended`() {
+        val since = Instant.parse("2026-12-21T14:03:07Z")
+        val broken = domain("broken", latency = 1000, bandwidth = 900_000, links = 1).copy(brokenSince = since)
+        val paths = listOf(
+            domain("fp1", latency = 5000, bandwidth = 100_000, links = 2),
+            domain("fp2", latency = 7000, bandwidth = 50_000, links = 3),
+            broken,
+        )
+        assertTrue(CandidateSelector.deriveBadges(broken, paths).isEmpty())
+        assertEquals(
+            setOf(PathBadge.LOWEST_LATENCY, PathBadge.HIGHEST_BANDWIDTH, PathBadge.SHORTEST_PATH),
+            CandidateSelector.deriveBadges(paths[0], paths).toSet(),
+        )
+
+        val candidates = CandidateSelector.quickCandidates(
+            listOf(
+                preview("fp1").copy(interAsLinks = 2),
+                preview("fp2").copy(interAsLinks = 3),
+                preview("broken").copy(brokenSince = since),
+            )
+        )
+        assertEquals(listOf("fp1", "fp2", "broken"), candidates.map { it.fingerprint })
+        assertEquals(listOf(PathBadge.SHORTEST_PATH), candidates[0].badges)
+        assertTrue(candidates[2].badges.isEmpty())
     }
 
     private fun domain(

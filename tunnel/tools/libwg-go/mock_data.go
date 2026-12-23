@@ -9,6 +9,7 @@ const (
 	ScenarioGlobeShowcase    = "globe_showcase"
 	ScenarioPolicyFallback   = "policy_fallback"
 	ScenarioPolicyBlocked    = "policy_blocked"
+	ScenarioBrokenPath       = "broken_path"
 	ScenarioPendingDiscovery = "pending"
 	ScenarioStaleOverride    = "stale_override"
 	ScenarioMultiFlow        = "multi_flow"
@@ -85,6 +86,8 @@ type MockFlowPathDTO struct {
 	BottleneckKbps     int64        `json:"bottleneckKbps,omitempty"`
 	BandwidthComplete  bool         `json:"bandwidthComplete,omitempty"`
 	InterAsLinks       int          `json:"interAsLinks,omitempty"`
+	BrokenSince        string       `json:"brokenSince,omitempty"`
+	BlockReason        string       `json:"blockReason,omitempty"`
 }
 
 // MockFlowPathsResponse represents the response for wgGetFlowPaths

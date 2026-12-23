@@ -7,6 +7,7 @@ package main
 import (
 	"encoding/json"
 	"testing"
+	"time"
 )
 
 func TestMockDevice_SCIONInfoJSON(t *testing.T) {
@@ -133,6 +134,62 @@ func TestMockDevice_PolicyBlocked(t *testing.T) {
 		`"policyMode":"blocked","policyFallbackApplied":true}`
 	if got := NewMockDevice(ScenarioPolicyBlocked).SCIONPathsForFlowJSON(1); got != want {
 		t.Errorf("got %s, want %s", got, want)
+	}
+}
+
+func mockPaths(t *testing.T, mock *MockDevice) MockFlowPathsResponse {
+	t.Helper()
+	var resp MockFlowPathsResponse
+	if err := json.Unmarshal([]byte(mock.SCIONPathsForFlowJSON(1)), &resp); err != nil {
+		t.Fatalf("Failed to parse paths JSON: %v", err)
+	}
+	return resp
+}
+
+func TestMockDevice_BrokenPath(t *testing.T) {
+	mock := NewMockDevice(ScenarioBrokenPath)
+	resp := mockPaths(t, mock)
+
+	last := len(resp.Paths) - 1
+	for i, p := range resp.Paths {
+		if marked := p.BrokenSince != "" && p.BlockReason == "scmp"; marked != (i == last) {
+			t.Errorf("path %d (%s): brokenSince=%q blockReason=%q", i, p.Fingerprint, p.BrokenSince, p.BlockReason)
+		}
+	}
+	since, err := time.Parse(time.RFC3339, resp.Paths[last].BrokenSince)
+	if err != nil || since.Location() != time.UTC {
+		t.Errorf("brokenSince %q is not RFC 3339 in UTC: %v", resp.Paths[last].BrokenSince, err)
+	}
+	if resp.EffectiveFingerprint != resp.Paths[0].Fingerprint {
+		t.Errorf("Expected the first path to be used, got %s", resp.EffectiveFingerprint)
+	}
+
+	// Selecting the broken path clears its mark.
+	fingerprint := resp.Paths[last].Fingerprint
+	if err := mock.SetFlowPathOverride(1, fingerprint); err != nil {
+		t.Fatalf("Failed to set override: %v", err)
+	}
+	resp = mockPaths(t, mock)
+	if resp.OverrideState != "active" || resp.EffectiveFingerprint != fingerprint {
+		t.Errorf("got overrideState=%s effective=%s", resp.OverrideState, resp.EffectiveFingerprint)
+	}
+	for _, p := range resp.Paths {
+		if p.BrokenSince != "" || p.BlockReason != "" {
+			t.Errorf("path %s is still marked broken", p.Fingerprint)
+		}
+	}
+}
+
+func TestMockDevice_StaleOverrideIsBroken(t *testing.T) {
+	mock := NewMockDevice(ScenarioStaleOverride)
+	resp := mockPaths(t, mock)
+	last := resp.Paths[len(resp.Paths)-1]
+	if resp.OverrideState != "stale" || resp.OverrideFingerprint != last.Fingerprint || last.BrokenSince == "" {
+		t.Errorf("got overrideState=%s override=%s, last path %s brokenSince=%q",
+			resp.OverrideState, resp.OverrideFingerprint, last.Fingerprint, last.BrokenSince)
+	}
+	if resp.EffectiveFingerprint != "fp_zurich_direct" {
+		t.Errorf("Expected fp_zurich_direct to be used instead, got %s", resp.EffectiveFingerprint)
 	}
 }
 

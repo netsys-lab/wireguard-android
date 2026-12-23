@@ -15,6 +15,10 @@ import com.wireguard.android.model.PolicyState
 internal val PathSectionState.Ready.isBlocked: Boolean
     get() = policyState == PolicyState.BLOCKED && overrideState != OverrideState.ACTIVE
 
+/** Whether the manually selected path is still known but down, rather than gone. */
+private val PathSectionState.Ready.isOverrideBroken: Boolean
+    get() = paths.any { it.fingerprint == overrideFingerprint && it.brokenSince != null }
+
 @StringRes
 internal fun PathSectionState.Ready.policyBadge(): Int? = when {
     isBlocked -> R.string.policy_blocked_badge
@@ -37,7 +41,8 @@ internal fun PathSectionState.Ready.policyBadgeTint(): Int? = when (policyBadge(
 internal fun PathSectionState.Ready.policyDescription(): Int? = when {
     isBlocked -> R.string.policy_blocked_description
     overrideState == OverrideState.ACTIVE -> R.string.override_active_description
-    overrideState == OverrideState.STALE -> R.string.override_unavailable_description
+    overrideState == OverrideState.STALE ->
+        if (isOverrideBroken) R.string.override_broken_description else R.string.override_unavailable_description
     policyState == PolicyState.FAILOVER -> R.string.policy_failover_description
     policyState == PolicyState.CONFIGURED -> R.string.policy_configured_description
     policyState == PolicyState.DEFAULT -> R.string.policy_default_description

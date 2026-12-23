@@ -48,14 +48,6 @@ object FlowPathDomainMapper {
             )
         }
 
-        val expiry = dto.expiry?.let { e ->
-            try {
-                Instant.parse(e)
-            } catch (_: Exception) {
-                null
-            }
-        }
-
         return FlowPathDomain(
             fingerprint = dto.fingerprint,
             display = dto.display,
@@ -67,14 +59,22 @@ object FlowPathDomainMapper {
             internalHops = dto.internalHops,
             mtu = dto.mtu,
             nextHop = dto.nextHop,
-            expiry = expiry,
+            expiry = parseInstant(dto.expiry),
             notes = dto.notes,
             totalLatencyMicros = totalLatencyMicros,
             latencyComplete = latencyComplete,
             bottleneckBandwidthKbps = bottleneckBandwidthKbps,
             bandwidthComplete = bandwidthComplete,
             interAsLinks = interAsLinks,
+            brokenSince = parseInstant(dto.brokenSince),
+            blockReason = dto.blockReason,
         )
+    }
+
+    private fun parseInstant(timestamp: String?): Instant? = try {
+        timestamp?.let(Instant::parse)
+    } catch (_: Exception) {
+        null
     }
 
     private fun toQueryState(state: FlowPathsState): PathQueryState = when (state) {

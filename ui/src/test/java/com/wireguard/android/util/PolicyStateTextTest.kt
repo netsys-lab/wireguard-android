@@ -1,6 +1,7 @@
 package com.wireguard.android.util
 
 import com.wireguard.android.R
+import com.wireguard.android.model.FlowPathDomain
 import com.wireguard.android.model.OverrideState
 import com.wireguard.android.model.PathSectionState
 import com.wireguard.android.model.PolicyState
@@ -9,6 +10,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.time.Instant
 
 class PolicyStateTextTest {
     private fun section(policy: PolicyState, override: OverrideState = OverrideState.INACTIVE) =
@@ -46,6 +48,19 @@ class PolicyStateTextTest {
         assertEquals(R.string.per_flow_override_active, section.policyBadge())
         assertEquals(R.string.override_active_description, section.policyDescription())
         assertNull(section.policyBadgeTint())
+    }
+
+    @Test
+    fun brokenManualPathIsNotDescribedAsGone() {
+        val gone = section(PolicyState.DEFAULT, OverrideState.STALE).copy(overrideFingerprint = "fp")
+        assertEquals(R.string.override_unavailable_description, gone.policyDescription())
+
+        val path = FlowPathDomain(
+            fingerprint = "fp", interfaces = emptyList(), brokenSince = Instant.parse("2026-12-21T14:03:07Z"),
+        )
+        val broken = gone.copy(paths = listOf(FlowPathUiMapper.toPreview(path, emptyList())))
+        assertEquals(R.string.override_broken_description, broken.policyDescription())
+        assertEquals(R.string.override_unavailable, broken.policyBadge())
     }
 
     @Test
