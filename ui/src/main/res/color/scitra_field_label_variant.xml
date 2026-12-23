@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Label above an input field; it is activated while the field shows an error. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:color="?attr/colorError" android:state_activated="true" />
+    <item android:color="@color/scitra_on_surface_variant" />
+</selector>

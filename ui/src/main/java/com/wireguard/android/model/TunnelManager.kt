@@ -34,6 +34,9 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+/** The name of a tunnel is not valid, or another tunnel has it already. */
+class TunnelNameException(message: String) : IllegalArgumentException(message)
+
 /**
  * Maintains and mediates changes to the set of available WireGuard tunnels,
  */
@@ -53,9 +56,9 @@ class TunnelManager(private val configStore: ConfigStore) : BaseObservable() {
 
     suspend fun create(name: String, config: Config?): ObservableTunnel = withContext(Dispatchers.Main.immediate) {
         if (Tunnel.isNameInvalid(name))
-            throw IllegalArgumentException(context.getString(R.string.tunnel_error_invalid_name))
+            throw TunnelNameException(context.getString(R.string.tunnel_error_invalid_name))
         if (tunnelMap.containsKey(name))
-            throw IllegalArgumentException(context.getString(R.string.tunnel_error_already_exists, name))
+            throw TunnelNameException(context.getString(R.string.tunnel_error_already_exists, name))
         addToList(name, withContext(Dispatchers.IO) { configStore.create(name, config!!) }, Tunnel.State.DOWN)
     }
 
@@ -161,9 +164,9 @@ class TunnelManager(private val configStore: ConfigStore) : BaseObservable() {
 
     suspend fun setTunnelName(tunnel: ObservableTunnel, name: String): String = withContext(Dispatchers.Main.immediate) {
         if (Tunnel.isNameInvalid(name))
-            throw IllegalArgumentException(context.getString(R.string.tunnel_error_invalid_name))
+            throw TunnelNameException(context.getString(R.string.tunnel_error_invalid_name))
         if (tunnelMap.containsKey(name)) {
-            throw IllegalArgumentException(context.getString(R.string.tunnel_error_already_exists, name))
+            throw TunnelNameException(context.getString(R.string.tunnel_error_already_exists, name))
         }
         val originalState = tunnel.state
         val wasLastUsed = tunnel == lastUsedTunnel

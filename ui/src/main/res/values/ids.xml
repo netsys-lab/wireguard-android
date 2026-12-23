@@ -3,6 +3,7 @@
   ~ SPDX-License-Identifier: Apache-2.0
   -->
 <resources>
+    <item name="field_error_text" type="id" />
     <item name="item_change_listener" type="id" />
     <item name="update_prompt" type="id" />
 </resources>

@@ -21,12 +21,22 @@ import androidx.appcompat.app.AlertDialog
 import androidx.core.os.bundleOf
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.setFragmentResult
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.withStarted
 import com.google.android.material.color.MaterialColors
 import com.wireguard.android.R
+import com.wireguard.android.model.ScitraPolicyConfig
 import com.wireguard.android.model.ScitraPolicyEntry
 import com.wireguard.android.model.ScitraRequirements
 import com.wireguard.android.widget.ScitraDropdownAdapter
+import com.wireguard.android.util.FieldError
 import com.wireguard.android.util.PathPolicyParser
+import com.wireguard.android.util.PolicyInput
+import com.wireguard.android.util.PolicyProblem
+import com.wireguard.android.util.clearFieldErrors
+import com.wireguard.android.util.engineError
+import com.wireguard.android.util.show
+import kotlinx.coroutines.launch
 import org.json.JSONArray
 import org.json.JSONObject
 import com.wireguard.android.util.ScitraNotify
@@ -453,25 +463,16 @@ class PolicyEditorDialogFragment : DialogFragment() {
     // =========================================================================
 
     private fun onSaveClicked() {
+        (view as? ViewGroup)?.clearFieldErrors()
+        val errors = mutableListOf<FieldError>()
         val name = etPolicyName.text.toString().trim()
 
         if (name.isEmpty()) {
-            etPolicyName.error = "Policy name is required"
-            etPolicyName.requestFocus()
-            return
-        }
-
-        if (!isDefaultPolicy) {
-            if (name == "default") {
-                etPolicyName.error = "Name 'default' is reserved for the fallback policy"
-                etPolicyName.requestFocus()
-                return
-            }
-            if (originalPolicyName != name && existingPolicies.contains(name)) {
-                etPolicyName.error = "A policy named '$name' already exists"
-                etPolicyName.requestFocus()
-                return
-            }
+            errors += FieldError(etPolicyName, "Policy name is required")
+        } else if (!isDefaultPolicy && name == "default") {
+            errors += FieldError(etPolicyName, "Name 'default' is reserved for the fallback policy")
+        } else if (!isDefaultPolicy && originalPolicyName != name && existingPolicies.contains(name)) {
+            errors += FieldError(etPolicyName, "A policy named '$name' already exists")
         }
 
         fun getCleanSpinnerId(spinner: Spinner): String? {
@@ -498,27 +499,22 @@ class PolicyEditorDialogFragment : DialogFragment() {
         // Requirements
         val minMtuStr = etMinMtu.text.toString().trim()
         val minMtu = minMtuStr.toIntOrNull()
-        if (minMtuStr.isNotEmpty() && (minMtu == null || minMtu < 0)) {
-            etMinMtu.error = "Minimum MTU must be a positive integer"
-            etMinMtu.requestFocus()
-            return
+        if (minMtuStr.isNotEmpty() && (minMtu == null || minMtu !in 0..65535)) {
+            errors += FieldError(etMinMtu, "Minimum MTU must be between 0 and 65535")
         }
 
         val maxLatencyStr = etMaxLatency.text.toString().trim()
         val maxLatency = maxLatencyStr.toIntOrNull()
         if (maxLatencyStr.isNotEmpty() && (maxLatency == null || maxLatency < 0)) {
-            etMaxLatency.error = "Maximum latency must be a positive integer"
-            etMaxLatency.requestFocus()
-            return
+            errors += FieldError(etMaxLatency, "Maximum latency must be a positive integer")
         }
 
         val minBwStr = etMinBandwidth.text.toString().trim()
         val minBw = minBwStr.toLongOrNull()
         if (minBwStr.isNotEmpty() && (minBw == null || minBw < 0)) {
-            etMinBandwidth.error = "Minimum bandwidth must be a positive integer"
-            etMinBandwidth.requestFocus()
-            return
+            errors += FieldError(etMinBandwidth, "Minimum bandwidth must be a positive integer")
         }
+        if (errors.show()) return
 
         val reqs = ScitraRequirements(minMtu = minMtu, maxMetaLat = maxLatency, minMetaBw = minBw)
 
@@ -553,6 +549,29 @@ class PolicyEditorDialogFragment : DialogFragment() {
             selector = selectorVal,
         )
 
+        val saveButton = requireView().findViewById<View>(R.id.btn_save_policy)
+        saveButton.isEnabled = false
+        viewLifecycleOwner.lifecycleScope.launch {
+            // Only the engine knows the hop syntax. References to other policies are checked on apply.
+            val config = ScitraPolicyConfig(policies = linkedMapOf(name to entry.copy(extends = null, failover = null)))
+            val error = config.engineError()?.let { hopError(PolicyProblem(it)) }
+            saveButton.isEnabled = true
+            if (!listOfNotNull(error).show()) lifecycle.withStarted { finishWith(name, entry) }
+        }
+    }
+
+    /** The ACL rule or sequence field that the engine does not accept. */
+    private fun hopError(problem: PolicyProblem): FieldError? {
+        val message = getString(problem.input?.message ?: return null)
+        val input = when (problem.input) {
+            PolicyInput.ACL_RULE -> problem.aclIndex?.let(layoutAclContainer::getChildAt)?.findViewById(R.id.et_acl_value)
+            PolicyInput.SEQUENCE -> etSequence
+            else -> null
+        }
+        return input?.let { FieldError(it, message) }
+    }
+
+    private fun finishWith(name: String, entry: ScitraPolicyEntry) {
         // Serialize entry to pass back
         val entryObj = JSONObject()
         entry.extends?.let { entryObj.put("extends", it) }

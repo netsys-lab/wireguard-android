@@ -68,6 +68,16 @@
             android:textStyle="bold"
             tools:text="→ test" />
 
+        <ImageView
+            android:id="@+id/iv_matcher_error"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:layout_marginStart="@dimen/spacing_s"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_scitra_error"
+            android:visibility="gone"
+            app:tint="?attr/colorError" />
+
         <ImageButton
             android:id="@+id/btn_matcher_more"
             android:layout_width="40dp"
@@ -79,6 +89,12 @@
             app:tint="@color/scitra_on_surface_variant"
             android:contentDescription="@string/path_routing_more_actions" />
     </LinearLayout>
+
+    <TextView
+        android:id="@+id/tv_matcher_error"
+        style="@style/ScitraRowError"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
 
     <View
         android:id="@+id/divider_matcher"

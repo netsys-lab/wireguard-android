@@ -8,6 +8,8 @@ import android.annotation.SuppressLint
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import android.graphics.Rect
+import android.graphics.drawable.Drawable
 import android.net.Uri
 import android.os.Bundle
 import android.text.SpannableString
@@ -22,6 +24,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.widget.PopupMenu
+import androidx.core.content.ContextCompat
 import androidx.core.os.bundleOf
 import androidx.core.view.isVisible
 import androidx.fragment.app.DialogFragment
@@ -37,6 +40,8 @@ import com.wireguard.android.model.ScitraPolicyConfig
 import com.wireguard.android.model.ScitraPolicyEntry
 import com.wireguard.android.model.ScitraRequirements
 import com.wireguard.android.util.PathPolicyParser
+import com.wireguard.android.util.PolicyProblem
+import com.wireguard.android.util.engineError
 import kotlinx.coroutines.launch
 import org.json.JSONObject
 import java.io.BufferedReader
@@ -52,6 +57,8 @@ import com.wireguard.android.util.ScitraNotify
 class PathRoutingDialogFragment : DialogFragment() {
 
     private lateinit var tvDefaultPolicySummary: TextView
+    private lateinit var tvDefaultPolicyError: TextView
+    private var defaultPolicyForeground: Drawable? = null
     private lateinit var cardDefaultPolicy: View
 
     private lateinit var tvMatchersSectionTitle: TextView
@@ -69,6 +76,11 @@ class PathRoutingDialogFragment : DialogFragment() {
     private var currentConfig = ScitraPolicyConfig()
     private val matchersList = mutableListOf<ScitraMatcher>()
     private val policiesMap = LinkedHashMap<String, ScitraPolicyEntry>()
+
+    /** The row that kept the configuration from being applied, until something is changed. */
+    private var rowError: RowError? = null
+
+    private class RowError(val item: Any, val message: String)
 
     // File Import SAF Launcher
     private val fileImportLauncher = registerForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
@@ -144,7 +156,9 @@ class PathRoutingDialogFragment : DialogFragment() {
         val root = inflater.inflate(R.layout.dialog_path_routing, container, false)
 
         tvDefaultPolicySummary = root.findViewById(R.id.tv_default_policy_summary)
+        tvDefaultPolicyError = root.findViewById(R.id.tv_default_policy_error)
         cardDefaultPolicy = root.findViewById(R.id.card_default_policy)
+        defaultPolicyForeground = cardDefaultPolicy.foreground
 
         tvMatchersSectionTitle = root.findViewById(R.id.tv_matchers_section_title)
         btnAddMatcher = root.findViewById(R.id.btn_add_matcher)
@@ -283,6 +297,11 @@ class PathRoutingDialogFragment : DialogFragment() {
     }
 
     private fun renderAll() {
+        rowError = null
+        renderRows()
+    }
+
+    private fun renderRows() {
         renderDefaultPolicyCard()
         renderMatchersList()
         renderPoliciesLibrary()
@@ -290,7 +309,10 @@ class PathRoutingDialogFragment : DialogFragment() {
 
     private fun renderDefaultPolicyCard() {
         tvDefaultPolicySummary.setText(R.string.default_policy_subtitle)
-        tvDefaultPolicySummary.error = null
+        val card = cardDefaultPolicy
+        val error = policiesMap["default"]?.let(::errorFor)
+        showRowError(card, card.findViewById(R.id.iv_default_policy_error), tvDefaultPolicyError, error)
+        if (error == null) card.foreground = defaultPolicyForeground
     }
 
     /** Explains the catch-all default policy; it is intentionally not editable from here. */
@@ -399,6 +421,10 @@ class PathRoutingDialogFragment : DialogFragment() {
 
             item.findViewById<TextView>(R.id.tv_policy_entry_name).text = name
             item.findViewById<TextView>(R.id.tv_policy_entry_summary).text = summarizePolicy(name, entry)
+            showRowError(
+                item.findViewById(R.id.row_policy), item.findViewById(R.id.iv_policy_error),
+                item.findViewById(R.id.tv_policy_error), errorFor(entry)
+            )
             item.findViewById<View>(R.id.divider_policy).isVisible = i < customPolicies.lastIndex
             item.findViewById<View>(R.id.row_policy).setOnClickListener { openPolicyEditor(name, entry) }
             item.findViewById<View>(R.id.btn_policy_more).setOnClickListener { showPolicyMenu(it, name, entry) }
@@ -611,7 +637,7 @@ class PathRoutingDialogFragment : DialogFragment() {
         // Semantic validation check
         val issues = PathPolicyParser.validateConfig(config)
         if (issues.isNotEmpty()) {
-            markPolicyError(issues.first())
+            markRowError(issues.first())
             val ctx = context ?: return
             AlertDialog.Builder(ctx)
                 .setTitle("Invalid Policy Configuration")
@@ -623,19 +649,13 @@ class PathRoutingDialogFragment : DialogFragment() {
 
         val jsonString = PathPolicyParser.serializeConfig(config, 2)
         lifecycleScope.launch {
-            try {
-                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                    val backend = com.wireguard.android.Application.getBackend()
-                    if (backend is com.wireguard.android.backend.GoBackend) backend.validatePolicy(jsonString)
-                }
-            } catch (e: kotlinx.coroutines.CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                markPolicyError(e.message.orEmpty())
+            val error = config.engineError()
+            if (error != null) {
+                markRowError(error)
                 context?.let {
                     AlertDialog.Builder(it)
                         .setTitle(R.string.policy_not_applied)
-                        .setMessage(e.message)
+                        .setMessage(error)
                         .setPositiveButton(android.R.string.ok, null)
                         .show()
                 }
@@ -652,24 +672,23 @@ class PathRoutingDialogFragment : DialogFragment() {
         }
     }
 
-    private fun markPolicyError(text: String) {
-        // RecyclerView child order is not adapter order, so look rows up by position.
-        val matcherLabels = matchersList.indices.map { position ->
-            (layoutMatchersContainer.findViewHolderForAdapterPosition(position) as? MatcherAdapter.Holder)?.rank
-        }
-        val policyLabels = (0 until layoutPoliciesContainer.childCount).map { index ->
-            layoutPoliciesContainer.getChildAt(index).findViewById<TextView>(R.id.tv_policy_entry_name)
-        }
-        (matcherLabels.filterNotNull() + policyLabels + tvDefaultPolicySummary).forEach { it.error = null }
-        val matcherIndex = Regex("""matcher\[(\d+)]""").find(text)?.groupValues?.get(1)?.toIntOrNull()
-            ?: Regex("""Matcher #(\d+)""").find(text)?.groupValues?.get(1)?.toIntOrNull()?.minus(1)
-        val label = if (matcherIndex != null) {
-            matcherLabels.getOrNull(matcherIndex)
-        } else {
-            val name = Regex("""[Pp]olicy ["']([^"']+)["']:""").find(text)?.groupValues?.get(1)
-            if (name == "default") tvDefaultPolicySummary else policyLabels.firstOrNull { it.text.toString() == name }
-        }
-        label?.error = text
+    private fun markRowError(text: String) {
+        val problem = PolicyProblem(text)
+        val item = problem.matcherIndex?.let(matchersList::getOrNull) ?: problem.policyName?.let(policiesMap::get)
+        rowError = item?.let { RowError(it, problem.input?.let { input -> getString(input.message) } ?: problem.detail) }
+        renderRows()
+    }
+
+    /** Compares by identity: rows can be equal, and a row that was edited is a new object. */
+    private fun errorFor(item: Any) = rowError?.takeIf { it.item === item }?.message
+
+    /** Marks a row the way an input field with an error is marked. */
+    private fun showRowError(row: View, icon: View, text: TextView, message: String?) {
+        row.foreground = if (message == null) null else ContextCompat.getDrawable(row.context, R.drawable.scitra_error_outline)
+        icon.isVisible = message != null
+        text.text = message
+        text.isVisible = message != null
+        if (message != null) text.post { text.requestRectangleOnScreen(Rect(0, -row.height, text.width, text.height)) }
     }
 
     // =========================================================================
@@ -735,6 +754,8 @@ class PathRoutingDialogFragment : DialogFragment() {
             val scope: TextView = view.findViewById(R.id.tv_matcher_app)
             val policy: TextView = view.findViewById(R.id.tv_matcher_target_policy)
             val more: View = view.findViewById(R.id.btn_matcher_more)
+            val errorIcon: View = view.findViewById(R.id.iv_matcher_error)
+            val errorText: TextView = view.findViewById(R.id.tv_matcher_error)
             val divider: View = view.findViewById(R.id.divider_matcher)
         }
 
@@ -762,7 +783,7 @@ class PathRoutingDialogFragment : DialogFragment() {
         override fun onBindViewHolder(holder: Holder, position: Int) {
             val m = matchersList[position]
             holder.rank.text = (position + 1).toString()
-            holder.rank.error = null
+            showRowError(holder.row, holder.errorIcon, holder.errorText, errorFor(m))
             holder.scope.text = describeMatcherScope(m)
             holder.policy.text = "→ ${sanitizeName(m.policy) ?: m.policy}"
             holder.handle.visibility = if (itemCount > 1) View.VISIBLE else View.INVISIBLE

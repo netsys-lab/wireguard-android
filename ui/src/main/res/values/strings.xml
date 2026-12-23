@@ -581,6 +581,15 @@
     <string name="tunnel_mode_switched_scion">Switched to SCION mode</string>
     <string name="tunnel_mode_switched_ip">Switched to IP mode</string>
     <string name="error_bootstrap_url_required">Please add a Bootstrap URL for SCION mode</string>
+    <string name="error_name_required">Please add a name</string>
+    <string name="error_private_key_required">Please add or generate a private key</string>
+    <string name="error_public_key_required">Please add the public key of the peer</string>
+    <string name="error_listen_port">0 to 65535</string>
+    <string name="error_policy_acl_rule">Please enter a hop like 1, 1-64512 or 1-64512#20</string>
+    <string name="error_policy_sequence">Please enter hops like 1-64512#20 0*</string>
+    <string name="error_matcher_isd_as">Please enter an ISD-AS like 1-64512</string>
+    <string name="error_matcher_ip">Please enter an IP address like 10.0.0.1</string>
+    <string name="error_matcher_source">Please enter an address like 1-64512 or [1-64512,10.0.0.1]:443</string>
 
     <!-- Scitra Notification Titles -->
     <string name="notification_title_success">Success</string>

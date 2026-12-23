@@ -5,14 +5,19 @@
 package com.wireguard.android.fragment
 
 import android.app.Dialog
+import android.content.DialogInterface
 import android.os.Bundle
 import android.view.WindowManager
+import android.widget.Button
+import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.DialogFragment
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.wireguard.android.Application
 import com.wireguard.android.R
 import com.wireguard.android.databinding.ConfigNamingDialogFragmentBinding
+import com.wireguard.android.util.ErrorMessages
+import com.wireguard.android.util.markError
 import com.wireguard.config.BadConfigException
 import com.wireguard.config.Config
 import kotlinx.coroutines.launch
@@ -24,16 +29,22 @@ class ConfigNamingDialogFragment : DialogFragment() {
     private var binding: ConfigNamingDialogFragmentBinding? = null
     private var config: Config? = null
 
-    private fun createTunnelAndDismiss() {
+    private fun createTunnelAndDismiss(button: Button) {
         val binding = binding ?: return
         val activity = activity ?: return
         val name = binding.tunnelNameText.text.toString()
+        if (name.isEmpty()) {
+            binding.tunnelNameText.markError(getString(R.string.error_name_required))
+            return
+        }
+        button.isEnabled = false
         activity.lifecycleScope.launch {
             try {
                 Application.getTunnelManager().create(name, config)
-                dismiss()
+                dismissAllowingStateLoss()
             } catch (e: Throwable) {
-                binding.tunnelNameTextLayout.error = e.message
+                binding.tunnelNameText.markError(ErrorMessages[e])
+                button.isEnabled = true
             }
         }
     }
@@ -62,11 +73,20 @@ class ConfigNamingDialogFragment : DialogFragment() {
             executePendingBindings()
             alertDialogBuilder.setView(root)
         }
-        alertDialogBuilder.setPositiveButton(R.string.create_tunnel) { _, _ -> createTunnelAndDismiss() }
+        alertDialogBuilder.setPositiveButton(R.string.create_tunnel, null)
         alertDialogBuilder.setNegativeButton(R.string.cancel) { _, _ -> dismiss() }
         val dialog = alertDialogBuilder.create()
         dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE)
         return dialog
+    }
+
+    override fun onStart() {
+        super.onStart()
+        // A listener set through the builder would close the dialog, and with it the scanned
+        // config, before the user can correct the name.
+        (dialog as? AlertDialog)?.getButton(DialogInterface.BUTTON_POSITIVE)?.let { button ->
+            button.setOnClickListener { createTunnelAndDismiss(button) }
+        }
     }
 
     companion object {

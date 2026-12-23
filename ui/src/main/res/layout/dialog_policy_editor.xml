@@ -106,8 +106,9 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:labelFor="@id/et_policy_name"
                         android:text="Policy Name"
-                        android:textColor="@color/scitra_on_surface"
+                        android:textColor="@color/scitra_field_label"
                         android:textSize="@dimen/text_body"
                         android:textStyle="bold" />
 
@@ -126,18 +127,20 @@
                         android:visibility="gone" />
                 </LinearLayout>
 
-                <EditText
-                    android:id="@+id/et_policy_name"
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/ScitraFormField"
                     android:layout_width="match_parent"
-                    android:layout_height="48dp"
-                    android:hint="e.g. p1, low_latency, video_stream"
-                    android:background="@drawable/scitra_dashed_item_bg"
-                    android:paddingHorizontal="@dimen/spacing_l"
-                    android:textColor="@color/scitra_on_surface"
-                    android:textColorHint="@color/scitra_on_surface_variant"
-                    android:textSize="@dimen/text_body"
-                    android:singleLine="true"
-                    android:layout_marginBottom="@dimen/spacing_l" />
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="@dimen/spacing_l">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/et_policy_name"
+                        style="@style/ScitraFormField.Input"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:hint="e.g. p1, low_latency, video_stream"
+                        android:singleLine="true" />
+                </com.google.android.material.textfield.TextInputLayout>
 
                 <!-- Extends Combobox/Spinner -->
                 <TextView
@@ -249,75 +252,84 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:labelFor="@id/et_min_mtu"
                     android:text="MIN MTU (BYTES)"
-                    android:textColor="@color/scitra_on_surface_variant"
+                    android:textColor="@color/scitra_field_label_variant"
                     android:textSize="@dimen/text_label_small"
                     android:textStyle="bold"
                     android:letterSpacing="0.05"
                     android:layout_marginBottom="@dimen/spacing_xs" />
 
-                <EditText
-                    android:id="@+id/et_min_mtu"
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/ScitraFormField"
                     android:layout_width="match_parent"
-                    android:layout_height="48dp"
-                    android:hint="e.g. 1420"
-                    android:inputType="number"
-                    android:background="@drawable/scitra_dashed_item_bg"
-                    android:paddingHorizontal="@dimen/spacing_l"
-                    android:textColor="@color/scitra_on_surface"
-                    android:textColorHint="@color/scitra_on_surface_variant"
-                    android:textSize="@dimen/text_body"
-                    android:singleLine="true"
-                    android:layout_marginBottom="@dimen/spacing_l" />
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="@dimen/spacing_l">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/et_min_mtu"
+                        style="@style/ScitraFormField.Input"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:hint="e.g. 1420"
+                        android:inputType="number"
+                        android:singleLine="true" />
+                </com.google.android.material.textfield.TextInputLayout>
 
                 <!-- Max Latency -->
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:labelFor="@id/et_max_latency"
                     android:text="MAX LATENCY (MS)"
-                    android:textColor="@color/scitra_on_surface_variant"
+                    android:textColor="@color/scitra_field_label_variant"
                     android:textSize="@dimen/text_label_small"
                     android:textStyle="bold"
                     android:letterSpacing="0.05"
                     android:layout_marginBottom="@dimen/spacing_xs" />
 
-                <EditText
-                    android:id="@+id/et_max_latency"
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/ScitraFormField"
                     android:layout_width="match_parent"
-                    android:layout_height="48dp"
-                    android:hint="e.g. 50"
-                    android:inputType="number"
-                    android:background="@drawable/scitra_dashed_item_bg"
-                    android:paddingHorizontal="@dimen/spacing_l"
-                    android:textColor="@color/scitra_on_surface"
-                    android:textColorHint="@color/scitra_on_surface_variant"
-                    android:textSize="@dimen/text_body"
-                    android:singleLine="true"
-                    android:layout_marginBottom="@dimen/spacing_l" />
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="@dimen/spacing_l">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/et_max_latency"
+                        style="@style/ScitraFormField.Input"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:hint="e.g. 50"
+                        android:inputType="number"
+                        android:singleLine="true" />
+                </com.google.android.material.textfield.TextInputLayout>
 
                 <!-- Min Bandwidth -->
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:labelFor="@id/et_min_bandwidth"
                     android:text="MIN BANDWIDTH (KBIT/S)"
-                    android:textColor="@color/scitra_on_surface_variant"
+                    android:textColor="@color/scitra_field_label_variant"
                     android:textSize="@dimen/text_label_small"
                     android:textStyle="bold"
                     android:letterSpacing="0.05"
                     android:layout_marginBottom="@dimen/spacing_xs" />
 
-                <EditText
-                    android:id="@+id/et_min_bandwidth"
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/ScitraFormField"
                     android:layout_width="match_parent"
-                    android:layout_height="48dp"
-                    android:hint="e.g. 100000"
-                    android:inputType="number"
-                    android:background="@drawable/scitra_dashed_item_bg"
-                    android:paddingHorizontal="@dimen/spacing_l"
-                    android:textColor="@color/scitra_on_surface"
-                    android:textColorHint="@color/scitra_on_surface_variant"
-                    android:textSize="@dimen/text_body"
-                    android:singleLine="true" />
+                    android:layout_height="wrap_content">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/et_min_bandwidth"
+                        style="@style/ScitraFormField.Input"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:hint="e.g. 100000"
+                        android:inputType="number"
+                        android:singleLine="true" />
+                </com.google.android.material.textfield.TextInputLayout>
 
             </LinearLayout>
 
@@ -381,8 +393,9 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:labelFor="@id/et_sequence"
                     android:text="Hop Sequence (Regex)"
-                    android:textColor="@color/scitra_on_surface"
+                    android:textColor="@color/scitra_field_label"
                     android:textSize="@dimen/text_body"
                     android:textStyle="bold"
                     android:layout_marginBottom="@dimen/spacing_xxs" />
@@ -395,17 +408,19 @@
                     android:textSize="@dimen/text_label_small"
                     android:layout_marginBottom="@dimen/spacing_s" />
 
-                <EditText
-                    android:id="@+id/et_sequence"
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/ScitraFormField"
                     android:layout_width="match_parent"
-                    android:layout_height="48dp"
-                    android:hint="e.g. 1-64512#20 0*"
-                    android:background="@drawable/scitra_dashed_item_bg"
-                    android:paddingHorizontal="@dimen/spacing_l"
-                    android:textColor="@color/scitra_on_surface"
-                    android:textColorHint="@color/scitra_on_surface_variant"
-                    android:textSize="@dimen/text_body"
-                    android:singleLine="true" />
+                    android:layout_height="wrap_content">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/et_sequence"
+                        style="@style/ScitraFormField.Input"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:hint="e.g. 1-64512#20 0*"
+                        android:singleLine="true" />
+                </com.google.android.material.textfield.TextInputLayout>
 
             </LinearLayout>
 

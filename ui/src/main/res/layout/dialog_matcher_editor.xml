@@ -338,78 +338,88 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:labelFor="@id/et_dest_isd_as"
                     android:text="Destination ISD-AS"
-                    android:textColor="@color/scitra_on_surface"
+                    android:textColor="@color/scitra_field_label"
                     android:textSize="@dimen/text_body"
                     android:textStyle="bold"
                     android:layout_marginBottom="@dimen/spacing_xs" />
 
-                <EditText
-                    android:id="@+id/et_dest_isd_as"
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/ScitraFormField"
                     android:layout_width="match_parent"
-                    android:layout_height="48dp"
-                    android:hint="any, e.g. 1-64514"
-                    android:background="@drawable/scitra_dashed_item_bg"
-                    android:paddingHorizontal="@dimen/spacing_l"
-                    android:textColor="@color/scitra_on_surface"
-                    android:textColorHint="@color/scitra_on_surface_variant"
-                    android:textSize="@dimen/text_body"
-                    android:singleLine="true"
-                    android:layout_marginBottom="@dimen/spacing_m" />
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="@dimen/spacing_m">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/et_dest_isd_as"
+                        style="@style/ScitraFormField.Input"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:hint="any, e.g. 1-64514"
+                        android:singleLine="true" />
+                </com.google.android.material.textfield.TextInputLayout>
 
                 <!-- Destination IP -->
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:labelFor="@id/et_dest_ip"
                     android:text="Destination IP"
-                    android:textColor="@color/scitra_on_surface"
+                    android:textColor="@color/scitra_field_label"
                     android:textSize="@dimen/text_body"
                     android:textStyle="bold"
                     android:layout_marginBottom="@dimen/spacing_xs" />
 
-                <EditText
-                    android:id="@+id/et_dest_ip"
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/ScitraFormField"
                     android:layout_width="match_parent"
-                    android:layout_height="48dp"
-                    android:hint="any"
-                    android:background="@drawable/scitra_dashed_item_bg"
-                    android:paddingHorizontal="@dimen/spacing_l"
-                    android:textColor="@color/scitra_on_surface"
-                    android:textColorHint="@color/scitra_on_surface_variant"
-                    android:textSize="@dimen/text_body"
-                    android:singleLine="true"
-                    android:layout_marginBottom="@dimen/spacing_m" />
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="@dimen/spacing_m">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/et_dest_ip"
+                        style="@style/ScitraFormField.Input"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:hint="any"
+                        android:singleLine="true" />
+                </com.google.android.material.textfield.TextInputLayout>
 
                 <!-- Destination Port -->
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:labelFor="@id/et_dest_port"
                     android:text="Destination Port"
-                    android:textColor="@color/scitra_on_surface"
+                    android:textColor="@color/scitra_field_label"
                     android:textSize="@dimen/text_body"
                     android:textStyle="bold"
                     android:layout_marginBottom="@dimen/spacing_xs" />
 
-                <EditText
-                    android:id="@+id/et_dest_port"
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/ScitraFormField"
                     android:layout_width="match_parent"
-                    android:layout_height="48dp"
-                    android:hint="any"
-                    android:inputType="number"
-                    android:background="@drawable/scitra_dashed_item_bg"
-                    android:paddingHorizontal="@dimen/spacing_l"
-                    android:textColor="@color/scitra_on_surface"
-                    android:textColorHint="@color/scitra_on_surface_variant"
-                    android:textSize="@dimen/text_body"
-                    android:singleLine="true"
-                    android:layout_marginBottom="@dimen/spacing_l" />
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="@dimen/spacing_l">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/et_dest_port"
+                        style="@style/ScitraFormField.Input"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:hint="any"
+                        android:inputType="number"
+                        android:singleLine="true" />
+                </com.google.android.material.textfield.TextInputLayout>
 
                 <!-- Source Address -->
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:labelFor="@id/et_source"
                     android:text="Source SCION Address"
-                    android:textColor="@color/scitra_on_surface"
+                    android:textColor="@color/scitra_field_label"
                     android:textSize="@dimen/text_body"
                     android:textStyle="bold"
                     android:layout_marginBottom="@dimen/spacing_xxs" />
@@ -422,25 +432,28 @@
                     android:textSize="@dimen/text_label_small"
                     android:layout_marginBottom="@dimen/spacing_s" />
 
-                <EditText
-                    android:id="@+id/et_source"
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/ScitraFormField"
                     android:layout_width="match_parent"
-                    android:layout_height="48dp"
-                    android:hint="e.g. 1-64512"
-                    android:background="@drawable/scitra_dashed_item_bg"
-                    android:paddingHorizontal="@dimen/spacing_l"
-                    android:textColor="@color/scitra_on_surface"
-                    android:textColorHint="@color/scitra_on_surface_variant"
-                    android:textSize="@dimen/text_body"
-                    android:singleLine="true"
-                    android:layout_marginBottom="@dimen/spacing_l" />
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="@dimen/spacing_l">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/et_source"
+                        style="@style/ScitraFormField.Input"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:hint="e.g. 1-64512"
+                        android:singleLine="true" />
+                </com.google.android.material.textfield.TextInputLayout>
 
                 <!-- Traffic Class (DSCP) -->
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:labelFor="@id/et_traffic_class"
                     android:text="Traffic Class (DSCP 0..63)"
-                    android:textColor="@color/scitra_on_surface"
+                    android:textColor="@color/scitra_field_label"
                     android:textSize="@dimen/text_body"
                     android:textStyle="bold"
                     android:layout_marginBottom="@dimen/spacing_xxs" />
@@ -453,18 +466,20 @@
                     android:textSize="@dimen/text_label_small"
                     android:layout_marginBottom="@dimen/spacing_s" />
 
-                <EditText
-                    android:id="@+id/et_traffic_class"
+                <com.google.android.material.textfield.TextInputLayout
+                    style="@style/ScitraFormField"
                     android:layout_width="match_parent"
-                    android:layout_height="48dp"
-                    android:hint="e.g. 46"
-                    android:inputType="number"
-                    android:background="@drawable/scitra_dashed_item_bg"
-                    android:paddingHorizontal="@dimen/spacing_l"
-                    android:textColor="@color/scitra_on_surface"
-                    android:textColorHint="@color/scitra_on_surface_variant"
-                    android:textSize="@dimen/text_body"
-                    android:singleLine="true" />
+                    android:layout_height="wrap_content">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/et_traffic_class"
+                        style="@style/ScitraFormField.Input"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:hint="e.g. 46"
+                        android:inputType="number"
+                        android:singleLine="true" />
+                </com.google.android.material.textfield.TextInputLayout>
 
             </LinearLayout>
 

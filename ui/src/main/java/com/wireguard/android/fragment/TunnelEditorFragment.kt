@@ -25,6 +25,7 @@ import androidx.core.os.BundleCompat
 import androidx.core.view.MenuProvider
 import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
+import androidx.databinding.DataBindingUtil
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import com.google.zxing.qrcode.QRCodeReader
@@ -35,15 +36,22 @@ import com.wireguard.android.R
 import com.wireguard.android.backend.Tunnel
 import com.wireguard.android.backend.BootstrapTrust
 import com.wireguard.android.databinding.TunnelEditorFragmentBinding
+import com.wireguard.android.databinding.TunnelEditorPeerBinding
 import com.wireguard.android.model.ObservableTunnel
+import com.wireguard.android.model.TunnelNameException
 import com.wireguard.android.util.AdminKnobs
 import com.wireguard.android.util.BiometricAuthenticator
 import com.wireguard.android.util.ErrorMessages
+import com.wireguard.android.util.FieldError
 import com.wireguard.android.util.PathRoutingLauncher
 import com.wireguard.android.util.QrCodeFromFileScanner
 import com.wireguard.android.util.ScionTunnelHelper
 import com.wireguard.android.util.ScitraNotify
+import com.wireguard.android.util.clearError
+import com.wireguard.android.util.clearFieldErrors
+import com.wireguard.android.util.show
 import com.wireguard.android.viewmodel.ConfigProxy
+import com.wireguard.config.BadConfigException
 import com.wireguard.config.Config
 import com.wireguard.config.Interface.TunnelMode
 import kotlinx.coroutines.launch
@@ -66,7 +74,6 @@ class TunnelEditorFragment : BaseFragment(), MenuProvider {
             if (extracted.isNotEmpty()) {
                 binding?.config?.`interface`?.bootstrapUrl = extracted
                 binding?.bootstrapUrlText?.setText(extracted)
-                binding?.bootstrapUrlLayout?.error = null
                 if (v != null) ScitraNotify.success(v, R.string.scan_bootstrap_url_success)
                 else ScitraNotify.success(this, R.string.scan_bootstrap_url_success)
             } else {
@@ -88,7 +95,6 @@ class TunnelEditorFragment : BaseFragment(), MenuProvider {
                 if (extracted.isNotEmpty()) {
                     binding?.config?.`interface`?.bootstrapUrl = extracted
                     binding?.bootstrapUrlText?.setText(extracted)
-                    binding?.bootstrapUrlLayout?.error = null
                     if (v != null) ScitraNotify.success(v, R.string.scan_bootstrap_url_success)
                     else ScitraNotify.success(this@TunnelEditorFragment, R.string.scan_bootstrap_url_success)
                 } else {
@@ -189,7 +195,7 @@ class TunnelEditorFragment : BaseFragment(), MenuProvider {
             binding.tabScion.setTextColor(context.getColor(R.color.scitra_on_surface_variant))
             binding.tabIp.setBackgroundResource(R.drawable.scitra_tab_selected_bg)
             binding.tabIp.setTextColor(context.getColor(R.color.scitra_on_primary))
-            binding.bootstrapUrlLayout.error = null
+            binding.bootstrapUrlText.clearError()
             binding.bootstrapUrlLayout.visibility = View.GONE
             binding.cardPathRouting.visibility = View.GONE
         }
@@ -248,12 +254,14 @@ class TunnelEditorFragment : BaseFragment(), MenuProvider {
                 imageFileScanLauncher.launch("image/*")
                 true
             }
-            bootstrapUrlText.doAfterTextChanged {
-                if (!it.isNullOrBlank()) {
-                    bootstrapUrlLayout.error = null
-                }
-                refreshBootstrapHttpStatus()
-            }
+            // Scanning a URL or generating a key is the quickest way to fix a missing one, so the
+            // error icon must not replace those buttons.
+            bootstrapUrlLayout.errorIconDrawable = null
+            privateKeyTextLayout.errorIconDrawable = null
+            // These two are so narrow that the error icon would hide part of the number.
+            listenPortLabelLayout.errorIconDrawable = null
+            mtuLabelLayout.errorIconDrawable = null
+            bootstrapUrlText.doAfterTextChanged { refreshBootstrapHttpStatus() }
             bootstrapHttpRevoke.setOnClickListener { confirmBootstrapHttpRevocation() }
         }
         return binding?.root
@@ -347,19 +355,19 @@ class TunnelEditorFragment : BaseFragment(), MenuProvider {
 
     fun onSaveClick() {
         val binding = binding ?: return
+        val scion = isScionMode || binding.config?.`interface`?.tunnelMode == "SCION"
 
-        // In SCION mode, validate that Bootstrap URL is not empty
-        if (isScionMode || binding.config?.`interface`?.tunnelMode == "SCION") {
-            val bootstrapUrl = binding.bootstrapUrlText.text?.toString()?.trim().orEmpty()
-            if (bootstrapUrl.isEmpty()) {
-                binding.bootstrapUrlLayout.error = getString(R.string.error_bootstrap_url_required)
-                binding.bootstrapUrlText.requestFocus()
-                ScitraNotify.error(binding.mainContainer, R.string.error_bootstrap_url_required)
-                return
-            } else {
-                binding.bootstrapUrlLayout.error = null
-            }
+        binding.mainContainer.clearFieldErrors()
+        val errors = listOfNotNull(
+            nameError(binding),
+            if (scion && binding.bootstrapUrlText.text.isNullOrBlank())
+                FieldError(binding.bootstrapUrlText, getString(R.string.error_bootstrap_url_required))
+            else null,
+            configError(binding)
+        )
+        if (errors.show()) return
 
+        if (scion) {
             // PathPolicy-JSON vom Dialog übernehmen (SCION-Modus)
             binding.config?.`interface`?.pathPolicy = pathPolicyJson
             // Ensure all peers contain fc00::/8 in SCION mode before resolving
@@ -383,6 +391,77 @@ class TunnelEditorFragment : BaseFragment(), MenuProvider {
             return
         }
         saveConfig(newConfig)
+    }
+
+    private fun nameError(binding: TunnelEditorFragmentBinding): FieldError? {
+        val name = binding.name.orEmpty()
+        if (!Tunnel.isNameInvalid(name)) return null
+        val message = if (name.isEmpty()) R.string.error_name_required else R.string.tunnel_error_invalid_name
+        return FieldError(binding.interfaceNameText, getString(message))
+    }
+
+    /** The first input, from the top of the form, that the config does not accept. */
+    private fun configError(binding: TunnelEditorFragmentBinding): FieldError? {
+        val config = binding.config ?: return null
+        try {
+            config.`interface`.resolve()
+        } catch (e: BadConfigException) {
+            val input = when (e.location) {
+                BadConfigException.Location.PRIVATE_KEY -> binding.privateKeyText
+                BadConfigException.Location.ADDRESS -> binding.addressesLabelText
+                BadConfigException.Location.LISTEN_PORT -> binding.listenPortText
+                BadConfigException.Location.DNS -> binding.dnsServersText
+                BadConfigException.Location.MTU -> binding.mtuText
+                else -> null
+            }
+            return input?.let { fieldError(it, e) }
+        }
+        config.peers.forEachIndexed { index, peer ->
+            try {
+                peer.resolve()
+            } catch (e: BadConfigException) {
+                val row = binding.peersLayout.getChildAt(index) ?: return null
+                val peerBinding = DataBindingUtil.getBinding<TunnelEditorPeerBinding>(row) ?: return null
+                val input = when (e.location) {
+                    BadConfigException.Location.PUBLIC_KEY -> peerBinding.publicKeyText
+                    BadConfigException.Location.PRE_SHARED_KEY -> peerBinding.preSharedKeyText
+                    BadConfigException.Location.PERSISTENT_KEEPALIVE -> peerBinding.persistentKeepaliveText
+                    BadConfigException.Location.ENDPOINT -> peerBinding.endpointText
+                    BadConfigException.Location.ALLOWED_IPS -> peerBinding.allowedIpsText
+                    else -> null
+                }
+                if (!advancedMode && (input === peerBinding.preSharedKeyText || input === peerBinding.persistentKeepaliveText)) {
+                    // The field is hidden; the user has to see it to correct it.
+                    toggleAdvancedMode()
+                    peerBinding.executePendingBindings()
+                }
+                return input?.let { fieldError(it, e) }
+            }
+        }
+        return null
+    }
+
+    private fun fieldError(input: EditText, e: BadConfigException): FieldError {
+        val missing = e.reason == BadConfigException.Reason.MISSING_ATTRIBUTE
+        val full = when {
+            missing && e.location == BadConfigException.Location.PRIVATE_KEY -> getString(R.string.error_private_key_required)
+            missing && e.location == BadConfigException.Location.PUBLIC_KEY -> getString(R.string.error_public_key_required)
+            else -> ErrorMessages[e]
+        }
+        // These two fields have room for a few words only; the notification has the full text.
+        val short = when (e.location) {
+            BadConfigException.Location.LISTEN_PORT -> getString(R.string.error_listen_port)
+            BadConfigException.Location.MTU -> getString(R.string.bad_config_reason_invalid_number)
+            else -> full
+        }
+        return FieldError(input, short, full)
+    }
+
+    /** Shows [message] at the name field if the name is the problem. */
+    private fun showNameError(throwable: Throwable, message: String): Boolean {
+        val binding = binding ?: return false
+        if (throwable !is TunnelNameException) return false
+        return listOf(FieldError(binding.interfaceNameText, ErrorMessages[throwable], message)).show()
     }
 
     private fun saveConfig(newConfig: Config) {
@@ -551,6 +630,7 @@ class TunnelEditorFragment : BaseFragment(), MenuProvider {
             val error = ErrorMessages[throwable]
             val message = ctx.getString(R.string.tunnel_create_error, error)
             Log.e(TAG, message, throwable)
+            if (showNameError(throwable, message)) return
             val binding = binding
             if (binding != null)
                 ScitraNotify.error(binding.mainContainer, message)
@@ -579,6 +659,7 @@ class TunnelEditorFragment : BaseFragment(), MenuProvider {
             val error = ErrorMessages[throwable]
             val message = ctx.getString(R.string.tunnel_rename_error, error)
             Log.e(TAG, message, throwable)
+            if (showNameError(throwable, message)) return
             val binding = binding
             if (binding != null)
                 ScitraNotify.error(binding.mainContainer, message)

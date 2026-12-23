@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Marks a list row the way an input field with an error is marked. -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:inset="@dimen/spacing_xs">
+    <shape android:shape="rectangle">
+        <corners android:radius="@dimen/corner_s" />
+        <stroke
+            android:width="2dp"
+            android:color="?attr/colorError" />
+    </shape>
+</inset>

@@ -20,10 +20,21 @@ import android.widget.TextView
 import androidx.core.os.bundleOf
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.setFragmentResult
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.withStarted
 import com.wireguard.android.R
 import com.wireguard.android.model.ScitraMatcher
+import com.wireguard.android.model.ScitraPolicyConfig
+import com.wireguard.android.model.ScitraPolicyEntry
+import com.wireguard.android.util.FieldError
 import com.wireguard.android.util.PathPolicyParser
+import com.wireguard.android.util.PolicyInput
+import com.wireguard.android.util.PolicyProblem
+import com.wireguard.android.util.clearFieldErrors
+import com.wireguard.android.util.engineError
+import com.wireguard.android.util.show
 import com.wireguard.android.widget.ScitraDropdownAdapter
+import kotlinx.coroutines.launch
 import org.json.JSONObject
 import com.wireguard.android.util.ScitraNotify
 
@@ -320,26 +331,23 @@ class MatcherEditorDialogFragment : DialogFragment() {
             return
         }
 
-        // Validate Traffic Class (DSCP)
-        val tcStr = etTrafficClass.text.toString().trim()
-        val tc = tcStr.toIntOrNull()
-        if (tcStr.isNotEmpty() && (tc == null || tc !in 0..63)) {
-            etTrafficClass.error = "Traffic class (DSCP) must be between 0 and 63"
-            etTrafficClass.requestFocus()
-            return
-        }
+        (view as? ViewGroup)?.clearFieldErrors()
+        val errors = mutableListOf<FieldError>()
 
         val destIsdAs = etDestIsdAs.text.toString().trim()
         val destIp = etDestIp.text.toString().trim()
         val destPortStr = etDestPort.text.toString().trim()
-        if (destPortStr.isNotEmpty()) {
-            val portNum = destPortStr.toIntOrNull()
-            if (portNum == null || portNum !in 0..65535) {
-                etDestPort.error = "Destination port must be between 0 and 65535"
-                etDestPort.requestFocus()
-                return
-            }
+        if (destPortStr.isNotEmpty() && destPortStr.toIntOrNull() !in 0..65535) {
+            errors += FieldError(etDestPort, "Destination port must be between 0 and 65535")
         }
+
+        // Validate Traffic Class (DSCP)
+        val tcStr = etTrafficClass.text.toString().trim()
+        val tc = tcStr.toIntOrNull()
+        if (tcStr.isNotEmpty() && tc !in 0..63) {
+            errors += FieldError(etTrafficClass, "Traffic class (DSCP) must be between 0 and 63")
+        }
+        if (errors.show()) return
 
         val source = etSource.text.toString().trim().takeIf { it.isNotEmpty() }
         val dest = PathPolicyParser.buildDestination(destIsdAs, destIp, destPortStr)
@@ -355,6 +363,29 @@ class MatcherEditorDialogFragment : DialogFragment() {
             appUid = if (selectedApps.size == 1) selectedAppUid else null,
         )
 
+        btnSaveMatcher.isEnabled = false
+        viewLifecycleOwner.lifecycleScope.launch {
+            // Only the engine knows the address syntax, so let it check this matcher on its own.
+            val config = ScitraPolicyConfig(matchers = listOf(matcher), policies = linkedMapOf(matcher.policy to ScitraPolicyEntry()))
+            val error = config.engineError()?.let { addressError(PolicyProblem(it)) }
+            btnSaveMatcher.isEnabled = true
+            if (!listOfNotNull(error).show()) lifecycle.withStarted { finishWith(matcher) }
+        }
+    }
+
+    /** The address field that the engine does not accept. */
+    private fun addressError(problem: PolicyProblem): FieldError? {
+        val message = getString(problem.input?.message ?: return null)
+        val input = when (problem.input) {
+            PolicyInput.DESTINATION_ISD_AS -> etDestIsdAs
+            PolicyInput.DESTINATION_IP -> etDestIp
+            PolicyInput.SOURCE -> etSource
+            else -> null
+        }
+        return input?.let { FieldError(it, message) }
+    }
+
+    private fun finishWith(matcher: ScitraMatcher) {
         val mObj = PathPolicyParser.matcherToJson(matcher)
 
         setFragmentResult(

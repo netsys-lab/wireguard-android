@@ -311,6 +311,13 @@
                         </com.google.android.material.textfield.TextInputLayout>
 
 
+                        <androidx.constraintlayout.widget.Barrier
+                            android:id="@+id/addresses_row_bottom"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            app:barrierDirection="bottom"
+                            app:constraint_referenced_ids="addresses_label_layout,listen_port_label_layout" />
+
                         <com.google.android.material.textfield.TextInputLayout
                             android:id="@+id/dns_servers_label_layout"
                             android:layout_width="0dp"
@@ -321,7 +328,7 @@
                             app:layout_constraintHorizontal_chainStyle="spread"
                             app:layout_constraintHorizontal_weight="0.7"
                             app:layout_constraintStart_toStartOf="parent"
-                            app:layout_constraintTop_toBottomOf="@+id/addresses_label_layout">
+                            app:layout_constraintTop_toBottomOf="@id/addresses_row_bottom">
 
                             <com.google.android.material.textfield.TextInputEditText
                                 android:id="@+id/dns_servers_text"
@@ -345,7 +352,7 @@
                             app:layout_constraintEnd_toEndOf="parent"
                             app:layout_constraintHorizontal_weight="0.3"
                             app:layout_constraintStart_toEndOf="@id/dns_servers_label_layout"
-                            app:layout_constraintTop_toBottomOf="@id/addresses_label_layout">
+                            app:layout_constraintTop_toBottomOf="@id/addresses_row_bottom">
 
                             <com.google.android.material.textfield.TextInputEditText
                                 android:id="@+id/mtu_text"
@@ -361,6 +368,13 @@
                                 android:textAlignment="center" />
                         </com.google.android.material.textfield.TextInputLayout>
 
+                        <androidx.constraintlayout.widget.Barrier
+                            android:id="@+id/dns_row_bottom"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            app:barrierDirection="bottom"
+                            app:constraint_referenced_ids="dns_servers_label_layout,mtu_label_layout" />
+
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/set_excluded_applications"
                             style="@style/Widget.Material3.Button.TextButton"
@@ -374,7 +388,7 @@
                             app:layout_constraintBottom_toBottomOf="parent"
                             app:layout_constraintEnd_toEndOf="parent"
                             app:layout_constraintStart_toStartOf="parent"
-                            app:layout_constraintTop_toBottomOf="@id/mtu_label_layout"
+                            app:layout_constraintTop_toBottomOf="@id/dns_row_bottom"
                             app:rippleColor="@color/scitra_primary"
                             tools:text="4 excluded applications" />
                     </androidx.constraintlayout.widget.ConstraintLayout>

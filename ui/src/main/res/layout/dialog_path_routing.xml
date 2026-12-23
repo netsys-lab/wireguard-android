@@ -282,7 +282,23 @@
                     android:importantForAccessibility="no"
                     android:src="@drawable/ic_scitra_info"
                     app:tint="@color/scitra_on_surface_variant" />
+
+                <ImageView
+                    android:id="@+id/iv_default_policy_error"
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:layout_marginStart="@dimen/spacing_s"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_scitra_error"
+                    android:visibility="gone"
+                    app:tint="?attr/colorError" />
             </LinearLayout>
+
+            <TextView
+                android:id="@+id/tv_default_policy_error"
+                style="@style/ScitraRowError"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
 
         </LinearLayout>
     </ScrollView>

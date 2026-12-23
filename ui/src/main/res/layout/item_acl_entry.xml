@@ -13,6 +13,8 @@
         android:id="@+id/tv_acl_type"
         android:layout_width="wrap_content"
         android:layout_height="28dp"
+        android:layout_gravity="top"
+        android:layout_marginTop="10dp"
         android:gravity="center"
         android:paddingHorizontal="@dimen/spacing_m"
         android:text="+"
@@ -22,26 +24,30 @@
         android:background="@drawable/scitra_chip_unselected" />
 
     <!-- ACL value -->
-    <EditText
-        android:id="@+id/et_acl_value"
+    <com.google.android.material.textfield.TextInputLayout
+        style="@style/ScitraFormField"
         android:layout_width="0dp"
-        android:layout_height="40dp"
+        android:layout_height="wrap_content"
         android:layout_weight="1"
-        android:layout_marginStart="@dimen/spacing_s"
-        android:hint="Hop predicate (e.g. 666)"
-        android:background="@drawable/scitra_dashed_item_bg"
-        android:paddingHorizontal="@dimen/spacing_m"
-        android:textColor="@color/scitra_on_surface"
-        android:textColorHint="@color/scitra_on_surface_variant"
-        android:textSize="@dimen/text_body"
-        android:singleLine="true" />
+        android:layout_marginStart="@dimen/spacing_s">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/et_acl_value"
+            style="@style/ScitraFormField.Input"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Hop predicate (e.g. 666)"
+            android:singleLine="true" />
+    </com.google.android.material.textfield.TextInputLayout>
 
     <!-- Delete button -->
     <ImageView
         android:id="@+id/btn_delete_acl"
         android:layout_width="32dp"
         android:layout_height="32dp"
+        android:layout_gravity="top"
         android:layout_marginStart="@dimen/spacing_s"
+        android:layout_marginTop="@dimen/spacing_s"
         android:src="@android:drawable/ic_menu_close_clear_cancel"
         android:tint="?attr/colorError"
         android:scaleType="centerInside"
