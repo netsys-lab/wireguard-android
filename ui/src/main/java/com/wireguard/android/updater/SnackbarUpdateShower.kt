@@ -38,8 +38,13 @@ class SnackbarUpdateShower(private val fragment: Fragment) {
 
         private fun makeSnackbar(fragment: Fragment, view: View, anchor: View?): Snackbar {
             val snackbar = Snackbar.make(fragment.requireContext(), view, "", Snackbar.LENGTH_INDEFINITE)
-            if (anchor != null)
+            if (anchor != null) {
                 snackbar.anchorView = anchor
+                // The prompt can show before the anchor is laid out, so keep following it.
+                snackbar.isAnchorViewLayoutListenerEnabled = true
+            }
+            // Lets in-app notifications find the prompt and stay above it.
+            snackbar.view.id = R.id.update_prompt
             snackbar.setTextMaxLines(6)
             snackbar.behavior = object : BaseTransientBottomBar.Behavior() {
                 override fun canSwipeDismissView(child: View): Boolean {

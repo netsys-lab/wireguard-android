@@ -12,6 +12,9 @@
         <item name="materialCardViewStyle">@style/WireGuardTheme.MaterialCardView</item>
         <item name="toolbarStyle">@style/WireGuardTheme.Toolbar</item>
         <item name="bottomSheetDialogTheme">@style/WireGuardTheme.BottomSheetDialog</item>
+        <item name="snackbarStyle">@style/ScitraSnackbar</item>
+        <item name="snackbarTextViewStyle">@style/ScitraSnackbar.Text</item>
+        <item name="snackbarButtonStyle">@style/ScitraSnackbar.Button</item>
         <item name="android:statusBarColor">@color/scitra_background</item>
         <item name="android:navigationBarColor">@color/scitra_background</item>
         <item name="android:windowLightStatusBar">true</item>
@@ -41,6 +44,24 @@
         <item name="strokeColor">@color/scitra_outline_variant</item>
         <item name="strokeWidth">1dp</item>
         <item name="cardElevation">0dp</item>
+    </style>
+
+    <!-- Snackbars (the update prompt) match the in-app notification card. -->
+    <style name="ScitraSnackbar" parent="Widget.Material3.Snackbar">
+        <item name="backgroundTint">@color/scitra_notification_bg</item>
+        <item name="shapeAppearance">@style/ScitraSnackbar.Shape</item>
+    </style>
+
+    <style name="ScitraSnackbar.Shape" parent="ShapeAppearance.Material3.Corner.Medium">
+        <item name="cornerSize">@dimen/corner_m</item>
+    </style>
+
+    <style name="ScitraSnackbar.Text" parent="Widget.Material3.Snackbar.TextView">
+        <item name="android:textColor">@color/scitra_notification_title</item>
+    </style>
+
+    <style name="ScitraSnackbar.Button" parent="Widget.Material3.Button.TextButton.Snackbar">
+        <item name="android:textColor">@color/scitra_notification_info</item>
     </style>
 
     <style name="WireGuardTheme.BottomSheetDialog" parent="ThemeOverlay.Material3.BottomSheetDialog">

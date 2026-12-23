@@ -80,8 +80,8 @@ class TvMainActivity : AppCompatActivity() {
     }) { data ->
         if (data == null) return@registerForActivityResult
         lifecycleScope.launch {
-            TunnelImporter.importTunnel(contentResolver, data) {
-                ScitraNotify.info(binding.root, it)
+            TunnelImporter.importTunnel(contentResolver, data) { message, type ->
+                ScitraNotify.show(binding.root, message, type)
             }
         }
     }
@@ -181,8 +181,8 @@ class TvMainActivity : AppCompatActivity() {
                         files.clear()
                         filesRoot.set("")
                         lifecycleScope.launch {
-                            TunnelImporter.importTunnel(contentResolver, uri) {
-                                ScitraNotify.info(this@TvMainActivity.binding.root, it)
+                            TunnelImporter.importTunnel(contentResolver, uri) { message, type ->
+                                ScitraNotify.show(this@TvMainActivity.binding.root, message, type)
                             }
                         }
                         runOnUiThread {

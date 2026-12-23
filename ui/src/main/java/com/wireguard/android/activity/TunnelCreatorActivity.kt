@@ -7,6 +7,7 @@ package com.wireguard.android.activity
 import android.os.Bundle
 import com.wireguard.android.R
 import com.wireguard.android.model.ObservableTunnel
+import com.wireguard.android.util.ScitraNotify
 
 /**
  * Standalone activity for creating tunnels.
@@ -18,6 +19,7 @@ class TunnelCreatorActivity : BaseActivity() {
     }
 
     override fun onSelectedTunnelChanged(oldTunnel: ObservableTunnel?, newTunnel: ObservableTunnel?): Boolean {
+        ScitraNotify.handOff()
         finish()
         return true
     }

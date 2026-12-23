@@ -160,6 +160,7 @@
     <string name="log_export_success">Saved to “%s”</string>
     <string name="log_export_title">Export log file</string>
     <string name="log_clear_title">Clear Log</string>
+    <string name="log_clear_success">Log cleared</string>
     <string name="log_share_title">Share log file</string>
     <string name="log_saver_activity_label">Save log</string>
     <string name="log_viewer_pref_summary">Logs may assist with debugging</string>
@@ -599,6 +600,7 @@
     <string name="path_routing_desc">Route apps and traffic over specific SCION paths using matchers and policies.</string>
     <string name="path_routing_status_default">Default only</string>
     <string name="path_routing_status_custom">Custom</string>
+    <string name="notification_dismiss">Dismiss message</string>
     <string name="path_routing_applied">Path routing applied</string>
     <string name="path_routing_no_tunnel">No SCION tunnel to set up path routing for</string>
 

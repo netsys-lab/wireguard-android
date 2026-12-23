@@ -205,7 +205,7 @@ class LogViewerActivity : AppCompatActivity() {
         logLines.clear()
         rawLogLines.clear()
         logAdapter.notifyDataSetChanged()
-        ScitraNotify.info(binding.root, getString(R.string.log_clear_title))
+        ScitraNotify.success(binding.root, R.string.log_clear_success)
     }
 
     private suspend fun streamingLog() = withContext(Dispatchers.IO) {

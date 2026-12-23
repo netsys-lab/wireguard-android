@@ -144,15 +144,15 @@ class TunnelListFragment : BaseFragment() {
                 try {
                     val qrCodeFromFileScanner = QrCodeFromFileScanner(contentResolver, QRCodeReader())
                     val result = qrCodeFromFileScanner.scan(data)
-                    TunnelImporter.importTunnel(parentFragmentManager, result.text) { showSnackbar(it) }
+                    TunnelImporter.importTunnel(parentFragmentManager, result.text, ::showMessage)
                 } catch (e: Exception) {
                     val error = ErrorMessages[e]
                     val message = Application.get().resources.getString(R.string.import_error, error)
                     Log.e(TAG, message, e)
-                    showSnackbar(message)
+                    showMessage(message, ScitraNotify.Type.ERROR)
                 }
             } else {
-                TunnelImporter.importTunnel(contentResolver, data) { showSnackbar(it) }
+                TunnelImporter.importTunnel(contentResolver, data, ::showMessage)
             }
         }
     }
@@ -161,7 +161,7 @@ class TunnelListFragment : BaseFragment() {
         val qrCode = result.contents
         val activity = activity
         if (qrCode != null && activity != null) {
-            activity.lifecycleScope.launch { TunnelImporter.importTunnel(parentFragmentManager, qrCode) { showSnackbar(it) } }
+            activity.lifecycleScope.launch { TunnelImporter.importTunnel(parentFragmentManager, qrCode, ::showMessage) }
         }
     }
 
@@ -267,7 +267,7 @@ class TunnelListFragment : BaseFragment() {
             btnPathRouting.setOnClickListener { openPathRouting() }
 
             executePendingBindings()
-            snackbarUpdateShower.attach(mainContainer, null)
+            snackbarUpdateShower.attach(mainContainer, listBottomBar)
         }
         backPressedCallback = requireActivity().onBackPressedDispatcher.addCallback(this) { actionMode?.finish() }
         backPressedCallback?.isEnabled = false
@@ -308,6 +308,7 @@ class TunnelListFragment : BaseFragment() {
             }
 
             var deletedCount = 0
+            var failedCount = 0
             var firstThrowable: Throwable? = null
 
             for (tunnel in tunnelsToDelete) {
@@ -315,6 +316,7 @@ class TunnelListFragment : BaseFragment() {
                     tunnel.deleteAsync()
                     deletedCount++
                 } catch (e: Throwable) {
+                    failedCount++
                     Log.e(TAG, "Failed to delete tunnel ${tunnel.name}", e)
                     if (firstThrowable == null) {
                         firstThrowable = e
@@ -322,21 +324,20 @@ class TunnelListFragment : BaseFragment() {
                 }
             }
 
-            onTunnelDeletionFinished(deletedCount, firstThrowable)
+            onTunnelDeletionFinished(deletedCount, failedCount, firstThrowable)
         }
     }
 
-    private fun onTunnelDeletionFinished(count: Int, throwable: Throwable?) {
-        val message: String
+    private fun onTunnelDeletionFinished(deletedCount: Int, failedCount: Int, throwable: Throwable?) {
         val ctx = activity ?: Application.get()
         if (throwable == null) {
-            message = ctx.resources.getQuantityString(R.plurals.delete_success, count, count)
+            showMessage(ctx.resources.getQuantityString(R.plurals.delete_success, deletedCount, deletedCount), ScitraNotify.Type.SUCCESS)
         } else {
             val error = ErrorMessages[throwable]
-            message = ctx.resources.getQuantityString(R.plurals.delete_error, count, count, error)
+            val message = ctx.resources.getQuantityString(R.plurals.delete_error, failedCount, failedCount, error)
             Log.e(TAG, message, throwable)
+            showMessage(message, ScitraNotify.Type.ERROR)
         }
-        showSnackbar(message)
     }
 
     private fun getActiveOrPrimaryScionTunnel(): ObservableTunnel? {
@@ -403,12 +404,12 @@ class TunnelListFragment : BaseFragment() {
         }
     }
 
-    private fun showSnackbar(message: CharSequence) {
+    private fun showMessage(message: CharSequence, type: ScitraNotify.Type) {
         val binding = binding
         if (binding != null)
-            ScitraNotify.show(binding.mainContainer, message)
+            ScitraNotify.show(binding.mainContainer, message, type)
         else
-            ScitraNotify.info(this, message)
+            ScitraNotify.show(this, message, type)
     }
 
     private fun viewForTunnel(tunnel: ObservableTunnel): MultiselectableRelativeLayout? {

@@ -27,6 +27,7 @@ import com.wireguard.android.fragment.TunnelDetailFragment
 import com.wireguard.android.fragment.TunnelEditorFragment
 import com.wireguard.android.fragment.TunnelListFragment
 import com.wireguard.android.model.ObservableTunnel
+import com.wireguard.android.util.ScitraNotify
 
 /**
  * CRUD interface for WireGuard tunnels. This activity serves as the main entry point to the
@@ -127,6 +128,11 @@ class MainActivity : BaseActivity(), FragmentManager.OnBackStackChangedListener 
                 }
                 .start()
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        ScitraNotify.showHandedOff(this)
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {

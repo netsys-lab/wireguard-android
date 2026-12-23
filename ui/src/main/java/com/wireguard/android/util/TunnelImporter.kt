@@ -28,7 +28,7 @@ import java.util.zip.ZipEntry
 import java.util.zip.ZipInputStream
 
 object TunnelImporter {
-    suspend fun importTunnel(contentResolver: ContentResolver, uri: Uri, messageCallback: (CharSequence) -> Unit) = withContext(Dispatchers.IO) {
+    suspend fun importTunnel(contentResolver: ContentResolver, uri: Uri, messageCallback: (CharSequence, ScitraNotify.Type) -> Unit) = withContext(Dispatchers.IO) {
         val context = Application.get().applicationContext
         val futureTunnels = ArrayList<Deferred<ObservableTunnel>>()
         val throwables = ArrayList<Throwable>()
@@ -113,7 +113,7 @@ object TunnelImporter {
         }
     }
 
-    fun importTunnel(parentFragmentManager: FragmentManager, configText: String, messageCallback: (CharSequence) -> Unit) {
+    fun importTunnel(parentFragmentManager: FragmentManager, configText: String, messageCallback: (CharSequence, ScitraNotify.Type) -> Unit) {
         try {
             // Ensure the config text is parseable before proceeding…
             Config.parse(ByteArrayInputStream(configText.toByteArray(StandardCharsets.UTF_8)))
@@ -125,7 +125,11 @@ object TunnelImporter {
         }
     }
 
-    private fun onTunnelImportFinished(tunnels: List<ObservableTunnel>, throwables: Collection<Throwable>, messageCallback: (CharSequence) -> Unit) {
+    private fun onTunnelImportFinished(
+        tunnels: List<ObservableTunnel>,
+        throwables: Collection<Throwable>,
+        messageCallback: (CharSequence, ScitraNotify.Type) -> Unit
+    ) {
         val context = Application.get().applicationContext
         var message = ""
         for (throwable in throwables) {
@@ -148,7 +152,13 @@ object TunnelImporter {
                 tunnels.size, tunnels.size + throwables.size
             )
 
-        messageCallback(message)
+        messageCallback(message, resultType(tunnels.size, throwables.size))
+    }
+
+    internal fun resultType(imported: Int, failed: Int) = when {
+        failed == 0 -> ScitraNotify.Type.SUCCESS
+        imported == 0 -> ScitraNotify.Type.ERROR
+        else -> ScitraNotify.Type.WARNING
     }
 
     private const val TAG = "WireGuard/TunnelImporter"

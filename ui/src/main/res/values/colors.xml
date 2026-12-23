@@ -101,9 +101,13 @@
     <color name="scitra_error">#EF4444</color>
     <color name="scitra_code_bg">#F3F4F6</color>
 
-    <!-- Scitra Notification Bento Colors -->
-    <color name="scitra_notification_bg">#FFFFFF</color>
-    <color name="scitra_notification_border">#CBD2DF</color>
-    <color name="scitra_notification_title">#1A1C20</color>
-    <color name="scitra_notification_message">#5A6577</color>
+    <!-- In-app notifications: a dark card in both themes, so only the card itself changes at night. -->
+    <color name="scitra_notification_bg">#1F2126</color>
+    <color name="scitra_notification_border">#1F2126</color>
+    <color name="scitra_notification_title">#F1F0F4</color>
+    <color name="scitra_notification_message">#C4C6D0</color>
+    <color name="scitra_notification_success">#34D399</color>
+    <color name="scitra_notification_error">#FF8A80</color>
+    <color name="scitra_notification_warning">#FBBF24</color>
+    <color name="scitra_notification_info">#A6C8FF</color>
 </resources>

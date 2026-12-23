@@ -1,92 +1,89 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.google.android.material.card.MaterialCardView
+<!-- In-app notification card, placed by NotificationOverlay. Dark in both themes. -->
+<LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/notification_card"
     android:layout_width="wrap_content"
     android:layout_height="wrap_content"
-    android:layout_gravity="bottom|center_horizontal"
-    android:layout_marginStart="@dimen/spacing_xl"
-    android:layout_marginEnd="@dimen/spacing_xl"
-    android:layout_marginBottom="@dimen/spacing_xl"
-    app:cardCornerRadius="@dimen/corner_xl"
-    app:cardElevation="10dp"
-    app:strokeWidth="1.5dp"
-    app:strokeColor="@color/scitra_notification_border"
-    app:cardBackgroundColor="@color/scitra_notification_bg">
+    android:background="@drawable/scitra_notification_bg"
+    android:elevation="6dp"
+    android:minHeight="48dp"
+    android:orientation="horizontal"
+    android:paddingStart="@dimen/spacing_l">
 
+    <ImageView
+        android:id="@+id/notification_icon"
+        android:layout_width="20dp"
+        android:layout_height="20dp"
+        android:layout_marginTop="14dp"
+        android:importantForAccessibility="no"
+        tools:src="@drawable/ic_scitra_check_circle"
+        tools:tint="@color/scitra_notification_success" />
+
+    <!-- Title (optional) and message -->
     <LinearLayout
-        android:layout_width="wrap_content"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="center_vertical"
-        android:paddingStart="@dimen/spacing_m"
-        android:paddingEnd="@dimen/spacing_l"
-        android:paddingTop="@dimen/spacing_s"
-        android:paddingBottom="@dimen/spacing_s">
+        android:layout_marginStart="@dimen/spacing_m"
+        android:layout_marginEnd="@dimen/spacing_l"
+        android:layout_weight="1"
+        android:orientation="vertical"
+        android:paddingVertical="14dp">
 
-        <!-- Tonal Status Icon Badge -->
-        <FrameLayout
-            android:id="@+id/notification_icon_container"
-            android:layout_width="28dp"
-            android:layout_height="28dp"
-            android:background="@drawable/scitra_notification_icon_bg">
-
-            <ImageView
-                android:id="@+id/notification_icon"
-                android:layout_width="16dp"
-                android:layout_height="16dp"
-                android:layout_gravity="center"
-                tools:src="@drawable/ic_check" />
-        </FrameLayout>
-
-        <!-- Content Column (Optional Title + Message) -->
-        <LinearLayout
-            android:id="@+id/content_container"
+        <TextView
+            android:id="@+id/notification_title"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:layout_marginStart="@dimen/spacing_m">
-
-            <TextView
-                android:id="@+id/notification_title"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:maxWidth="250dp"
-                android:textSize="@dimen/text_body"
-                android:textStyle="bold"
-                android:textColor="@color/scitra_notification_title"
-                android:visibility="gone"
-                tools:text="Success"
-                tools:visibility="visible" />
-
-            <TextView
-                android:id="@+id/notification_message"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:maxWidth="250dp"
-                android:textSize="@dimen/text_body"
-                android:textStyle="bold"
-                android:textColor="@color/scitra_notification_title"
-                android:lineSpacingExtra="2dp"
-                tools:text="Tunnel configuration saved" />
-        </LinearLayout>
-
-        <!-- Optional Action Button -->
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btn_action"
-            style="@style/Widget.Material3.Button.TextButton"
-            android:layout_width="wrap_content"
-            android:layout_height="30dp"
-            android:layout_marginStart="@dimen/spacing_s"
-            android:minWidth="0dp"
-            android:minHeight="0dp"
-            android:paddingHorizontal="@dimen/spacing_s"
-            android:textSize="@dimen/text_label"
-            android:textStyle="bold"
+            android:fontFamily="sans-serif-medium"
+            android:textColor="@color/scitra_notification_title"
+            android:textSize="@dimen/text_body"
             android:visibility="gone"
-            tools:text="UNDO" />
+            app:lineHeight="20sp"
+            tools:text="Routing"
+            tools:visibility="visible" />
 
+        <TextView
+            android:id="@+id/notification_message"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="8"
+            android:textColor="@color/scitra_notification_title"
+            android:textSize="@dimen/text_body"
+            app:lineHeight="20sp"
+            tools:text="Tunnel configuration saved" />
     </LinearLayout>
-</com.google.android.material.card.MaterialCardView>
+
+    <!-- Optional action -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btn_action"
+        style="@style/Widget.Material3.Button.TextButton"
+        android:layout_width="wrap_content"
+        android:layout_height="48dp"
+        android:layout_gravity="center_vertical"
+        android:layout_marginStart="-8dp"
+        android:layout_marginEnd="@dimen/spacing_xs"
+        android:minWidth="0dp"
+        android:paddingHorizontal="@dimen/spacing_m"
+        android:textColor="@color/scitra_notification_info"
+        android:textSize="@dimen/text_body"
+        android:visibility="gone"
+        tools:text="Undo" />
+
+    <ImageButton
+        android:id="@+id/btn_dismiss"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_marginStart="-16dp"
+        android:background="?android:attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/notification_dismiss"
+        android:padding="14dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_close"
+        android:visibility="gone"
+        app:tint="@color/scitra_notification_message"
+        tools:visibility="visible" />
+
+</LinearLayout>

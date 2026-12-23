@@ -8,56 +8,39 @@ import android.app.Activity
 import android.app.Dialog
 import android.content.Context
 import android.content.ContextWrapper
-import android.content.res.ColorStateList
-import android.os.Handler
-import android.os.Looper
-import android.view.Gravity
-import android.view.LayoutInflater
-import android.view.MotionEvent
 import android.view.View
-import android.view.ViewConfiguration
 import android.view.ViewGroup
-import android.view.animation.AccelerateInterpolator
-import android.view.animation.OvershootInterpolator
-import android.widget.FrameLayout
-import android.widget.ImageView
-import android.widget.TextView
 import android.widget.Toast
+import androidx.annotation.ColorRes
+import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
-import androidx.core.content.ContextCompat
-import androidx.core.graphics.ColorUtils
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.Fragment
-import com.google.android.material.button.MaterialButton
 import com.wireguard.android.R
 import java.lang.ref.WeakReference
-import kotlin.math.abs
 
 /**
- * Sileo-inspired floating pill toast notification engine for Scitra WireGuard.
- * Attaches directly to the active window content overlay with spring physics,
- * instant replacement without queue lag, and multi-directional swipe-to-dismiss.
+ * Short in-app messages, shown as a dark card near the bottom of the active window. A new message
+ * replaces the one on screen. [NotificationOverlay] does the drawing, placement and motion.
  */
 object ScitraNotify {
 
-    enum class Type {
-        SUCCESS,
-        ERROR,
-        INFO,
-        WARNING
+    enum class Type(@param:ColorRes internal val color: Int, @param:DrawableRes internal val icon: Int) {
+        SUCCESS(R.color.scitra_notification_success, R.drawable.ic_scitra_check_circle),
+        ERROR(R.color.scitra_notification_error, R.drawable.ic_scitra_error),
+        INFO(R.color.scitra_notification_info, R.drawable.ic_scitra_info),
+        WARNING(R.color.scitra_notification_warning, R.drawable.ic_scitra_warning)
     }
 
+    /** The least time a message stays up. Longer texts stay longer, see [notificationMillis]. */
     enum class Duration(val millis: Long) {
         SHORT(2400L),
         LONG(3800L),
         INDEFINITE(-1L)
     }
 
-    private val mainHandler = Handler(Looper.getMainLooper())
-    private var activeToastRef: WeakReference<View>? = null
-    private var activeDismissRunnable: Runnable? = null
+    private var activeOverlay: WeakReference<NotificationOverlay>? = null
+    private var handedOff: NotificationMessage? = null
 
     fun show(
         view: View,
@@ -69,143 +52,33 @@ object ScitraNotify {
         onAction: (() -> Unit)? = null
     ) {
         val host = resolveHostContainer(view) ?: return
-        val context = host.context
-
-        // Cancel any pending dismiss and quickly clear existing toast
-        activeDismissRunnable?.let { mainHandler.removeCallbacks(it) }
-        activeDismissRunnable = null
-        activeToastRef?.get()?.let { existing ->
-            (existing.parent as? ViewGroup)?.removeView(existing)
-        }
-        activeToastRef = null
-
-        val inflater = LayoutInflater.from(context)
-        val pillView = inflater.inflate(R.layout.scitra_notification_bento, host, false)
-
-        val iconContainer = pillView.findViewById<View>(R.id.notification_icon_container)
-        val iconView = pillView.findViewById<ImageView>(R.id.notification_icon)
-        val titleView = pillView.findViewById<TextView>(R.id.notification_title)
-        val messageView = pillView.findViewById<TextView>(R.id.notification_message)
-        val btnAction = pillView.findViewById<MaterialButton>(R.id.btn_action)
-
-        // Compact single-line pill unless an explicit title is passed
-        if (title.isNullOrBlank()) {
-            titleView.visibility = View.GONE
-            messageView.text = message
-            messageView.setTextColor(ContextCompat.getColor(context, R.color.scitra_notification_title))
-        } else {
-            titleView.visibility = View.VISIBLE
-            titleView.text = title
-            messageView.text = message
-            messageView.setTextColor(ContextCompat.getColor(context, R.color.scitra_notification_message))
-        }
-
-        // Configure semantic type colors and icons
-        val (accentColor, iconRes) = when (type) {
-            Type.SUCCESS -> ContextCompat.getColor(context, R.color.scitra_success) to R.drawable.ic_scitra_check_circle
-            Type.ERROR -> ContextCompat.getColor(context, R.color.scitra_error) to R.drawable.ic_scitra_error
-            Type.WARNING -> ContextCompat.getColor(context, R.color.scitra_warning) to R.drawable.ic_scitra_warning
-            Type.INFO -> ContextCompat.getColor(context, R.color.scitra_primary) to R.drawable.ic_scitra_info
-        }
-
-        iconContainer.backgroundTintList = ColorStateList.valueOf(ColorUtils.setAlphaComponent(accentColor, 38))
-        iconView.setImageResource(iconRes)
-        iconView.imageTintList = ColorStateList.valueOf(accentColor)
-
-        // Optional action button
-        if (!actionText.isNullOrBlank() && onAction != null) {
-            btnAction.visibility = View.VISIBLE
-            btnAction.text = actionText
-            btnAction.setTextColor(accentColor)
-            btnAction.setOnClickListener {
-                onAction()
-                dismissView(pillView)
-            }
-        } else {
-            btnAction.visibility = View.GONE
-        }
-
-        // Anchor bottom-center above system navigation bar / IME
-        val density = context.resources.displayMetrics.density
-        val baseBottomMargin = (20 * density).toInt()
-        val sideMargin = (20 * density).toInt()
-        val insetBottom = ViewCompat.getRootWindowInsets(host)
-            ?.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime())
-            ?.bottom ?: 0
-
-        val lp = FrameLayout.LayoutParams(
-            ViewGroup.LayoutParams.WRAP_CONTENT,
-            ViewGroup.LayoutParams.WRAP_CONTENT,
-            Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
-        ).apply {
-            setMargins(sideMargin, 0, sideMargin, baseBottomMargin + insetBottom)
-        }
-        pillView.layoutParams = lp
-
-        host.addView(pillView)
-        activeToastRef = WeakReference(pillView)
-
-        // Sileo spring entrance
-        pillView.alpha = 0f
-        pillView.scaleX = 0.86f
-        pillView.scaleY = 0.86f
-        pillView.translationY = 24f * density
-        pillView.animate()
-            .alpha(1f)
-            .scaleX(1f)
-            .scaleY(1f)
-            .translationY(0f)
-            .setDuration(340L)
-            .setInterpolator(OvershootInterpolator(1.2f))
-            .start()
-
-        val dismissTask = Runnable { dismissView(pillView) }
-        if (duration.millis > 0L) {
-            activeDismissRunnable = dismissTask
-            mainHandler.postDelayed(dismissTask, duration.millis)
-        }
-
-        attachSileoSwipeDismiss(
-            cardView = pillView,
-            onTouchStart = {
-                mainHandler.removeCallbacks(dismissTask)
-            },
-            onTouchEnd = {
-                if (duration.millis > 0L && activeToastRef?.get() === pillView) {
-                    activeDismissRunnable = dismissTask
-                    mainHandler.postDelayed(dismissTask, duration.millis)
-                }
-            },
-            onDismiss = {
-                mainHandler.removeCallbacks(dismissTask)
-                (pillView.parent as? ViewGroup)?.removeView(pillView)
-                if (activeToastRef?.get() === pillView) {
-                    activeToastRef = null
-                    activeDismissRunnable = null
-                }
-            }
-        )
+        showIn(host, NotificationMessage(message, type, title, duration, actionText, onAction))
     }
 
-    private fun dismissView(pillView: View) {
-        if (activeToastRef?.get() === pillView) {
-            activeToastRef = null
-            activeDismissRunnable = null
+    private fun showIn(host: ViewGroup, message: NotificationMessage) {
+        var overlay = activeOverlay?.get()
+        if (overlay == null || overlay.host !== host || !overlay.isAttached) {
+            overlay?.remove()
+            overlay = NotificationOverlay(host)
+            activeOverlay = WeakReference(overlay)
         }
-        if (pillView.parent == null) return
-        val density = pillView.resources.displayMetrics.density
-        pillView.animate().cancel()
-        pillView.animate()
-            .alpha(0f)
-            .scaleX(0.90f)
-            .scaleY(0.90f)
-            .translationY(16f * density)
-            .setDuration(180L)
-            .setInterpolator(AccelerateInterpolator(1.4f))
-            .withEndAction {
-                (pillView.parent as? ViewGroup)?.removeView(pillView)
-            }
-            .start()
+        overlay.show(message)
+    }
+
+    /**
+     * Takes the current message off a screen that is about to close, so that the next screen can
+     * show it with [showHandedOff]. Without this the message would close along with its screen.
+     */
+    fun handOff() {
+        val overlay = activeOverlay?.get() ?: return
+        handedOff = overlay.message
+        overlay.remove()
+    }
+
+    fun showHandedOff(activity: Activity) {
+        val message = handedOff ?: return
+        handedOff = null
+        showIn(activity.findViewById(android.R.id.content), message)
     }
 
     private fun resolveHostContainer(view: View): ViewGroup? {
@@ -213,95 +86,6 @@ object ScitraNotify {
         val content = root?.findViewById<ViewGroup>(android.R.id.content)
         if (content != null) return content
         return (root as? ViewGroup) ?: (view as? ViewGroup) ?: (view.parent as? ViewGroup)
-    }
-
-    private fun attachSileoSwipeDismiss(
-        cardView: View,
-        onTouchStart: () -> Unit,
-        onTouchEnd: () -> Unit,
-        onDismiss: () -> Unit
-    ) {
-        var startX = 0f
-        var startY = 0f
-        var dragMode = 0 // 0 = none, 1 = horizontal, 2 = downward
-        val touchSlop = ViewConfiguration.get(cardView.context).scaledTouchSlop
-        val density = cardView.resources.displayMetrics.density
-
-        cardView.setOnTouchListener { v, event ->
-            when (event.actionMasked) {
-                MotionEvent.ACTION_DOWN -> {
-                    startX = event.rawX
-                    startY = event.rawY
-                    dragMode = 0
-                    onTouchStart()
-                    v.animate().scaleX(0.97f).scaleY(0.97f).setDuration(90L).start()
-                    true
-                }
-                MotionEvent.ACTION_MOVE -> {
-                    val dx = event.rawX - startX
-                    val dy = event.rawY - startY
-                    if (dragMode == 0) {
-                        if (abs(dx) > touchSlop && abs(dx) >= abs(dy)) {
-                            dragMode = 1
-                            v.parent?.requestDisallowInterceptTouchEvent(true)
-                        } else if (dy > touchSlop && dy > abs(dx)) {
-                            dragMode = 2
-                            v.parent?.requestDisallowInterceptTouchEvent(true)
-                        }
-                    }
-                    when (dragMode) {
-                        1 -> {
-                            v.translationX = dx
-                            val fraction = (abs(dx) / (v.width.coerceAtLeast(1) * 0.8f)).coerceIn(0f, 1f)
-                            v.alpha = 1f - fraction
-                        }
-                        2 -> {
-                            val clampedDy = dy.coerceAtLeast(0f)
-                            v.translationY = clampedDy
-                            val fraction = (clampedDy / (80f * density)).coerceIn(0f, 1f)
-                            v.alpha = 1f - fraction
-                        }
-                    }
-                    true
-                }
-                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
-                    val dx = event.rawX - startX
-                    val dy = event.rawY - startY
-                    val dismissHoriz = dragMode == 1 && abs(dx) > v.width * 0.28f
-                    val dismissDown = dragMode == 2 && dy > 36f * density
-                    if (dismissHoriz) {
-                        val targetX = if (dx > 0) v.width * 1.2f else -v.width * 1.2f
-                        v.animate()
-                            .translationX(targetX)
-                            .alpha(0f)
-                            .setDuration(160L)
-                            .withEndAction { onDismiss() }
-                            .start()
-                    } else if (dismissDown) {
-                        v.animate()
-                            .translationY(64f * density)
-                            .alpha(0f)
-                            .setDuration(160L)
-                            .withEndAction { onDismiss() }
-                            .start()
-                    } else {
-                        dragMode = 0
-                        v.animate()
-                            .translationX(0f)
-                            .translationY(0f)
-                            .scaleX(1f)
-                            .scaleY(1f)
-                            .alpha(1f)
-                            .setDuration(240L)
-                            .setInterpolator(OvershootInterpolator(1.2f))
-                            .start()
-                        onTouchEnd()
-                    }
-                    true
-                }
-                else -> false
-            }
-        }
     }
 
     fun show(
