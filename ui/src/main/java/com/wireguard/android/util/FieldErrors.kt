@@ -13,33 +13,26 @@ import androidx.core.widget.doAfterTextChanged
 import com.google.android.material.textfield.TextInputLayout
 import com.wireguard.android.R
 
-/**
- * An input the user has to correct, with the text to show under it. [notice] is the text of the
- * notification, for inputs that are too narrow for the full explanation.
- */
-class FieldError(val input: EditText, val message: CharSequence, val notice: CharSequence = message)
+/** An input the user has to correct, with the text to show under it. */
+class FieldError(val input: EditText, val message: CharSequence)
 
 /**
  * The one way forms report wrong input: every wrong field is highlighted, and the first one gets
- * the focus and a notification. Returns whether there was anything to report.
+ * the focus and is scrolled into view. There is no notification, because it would only repeat the
+ * text at the field. Returns whether there was anything to report.
  */
 fun List<FieldError>.show(): Boolean {
     val first = firstOrNull() ?: return false
     forEach { it.input.markError(it.message) }
     first.input.requestFocus()
     first.input.inputLayout?.let { layout ->
-        // Once the error text has its space, bring all of the field into view, not only its input,
-        // and high enough that the notification does not cover it. Not animated, because the scroll
-        // to the cursor of the focused field would interrupt the animation.
-        val notificationSpace = (NOTIFICATION_SPACE_DP * layout.resources.displayMetrics.density).toInt()
-        layout.post { layout.requestRectangleOnScreen(Rect(0, 0, layout.width, layout.height + notificationSpace), true) }
+        // Once the error text has its space, bring all of the field into view, not only its input.
+        // Not animated, because the scroll to the cursor of the focused field would interrupt the
+        // animation.
+        layout.post { layout.requestRectangleOnScreen(Rect(0, 0, layout.width, layout.height), true) }
     }
-    ScitraNotify.error(first.input, first.notice)
     return true
 }
-
-/** Room for a notification of three lines and its margin. */
-private const val NOTIFICATION_SPACE_DP = 104
 
 /** Highlights the field in red, with [message] under it, until its text changes. */
 fun EditText.markError(message: CharSequence) {

@@ -444,25 +444,22 @@ class TunnelEditorFragment : BaseFragment(), MenuProvider {
 
     private fun fieldError(input: EditText, e: BadConfigException): FieldError {
         val missing = e.reason == BadConfigException.Reason.MISSING_ATTRIBUTE
-        val full = when {
+        val message = when {
             missing && e.location == BadConfigException.Location.PRIVATE_KEY -> getString(R.string.error_private_key_required)
             missing && e.location == BadConfigException.Location.PUBLIC_KEY -> getString(R.string.error_public_key_required)
+            // These two fields have room for a few words only.
+            e.location == BadConfigException.Location.LISTEN_PORT -> getString(R.string.error_listen_port)
+            e.location == BadConfigException.Location.MTU -> getString(R.string.bad_config_reason_invalid_number)
             else -> ErrorMessages[e]
         }
-        // These two fields have room for a few words only; the notification has the full text.
-        val short = when (e.location) {
-            BadConfigException.Location.LISTEN_PORT -> getString(R.string.error_listen_port)
-            BadConfigException.Location.MTU -> getString(R.string.bad_config_reason_invalid_number)
-            else -> full
-        }
-        return FieldError(input, short, full)
+        return FieldError(input, message)
     }
 
-    /** Shows [message] at the name field if the name is the problem. */
-    private fun showNameError(throwable: Throwable, message: String): Boolean {
+    /** Shows the error at the name field if the name is the problem. */
+    private fun showNameError(throwable: Throwable): Boolean {
         val binding = binding ?: return false
         if (throwable !is TunnelNameException) return false
-        return listOf(FieldError(binding.interfaceNameText, ErrorMessages[throwable], message)).show()
+        return listOf(FieldError(binding.interfaceNameText, ErrorMessages[throwable])).show()
     }
 
     private fun saveConfig(newConfig: Config) {
@@ -631,7 +628,7 @@ class TunnelEditorFragment : BaseFragment(), MenuProvider {
             val error = ErrorMessages[throwable]
             val message = ctx.getString(R.string.tunnel_create_error, error)
             Log.e(TAG, message, throwable)
-            if (showNameError(throwable, message)) return
+            if (showNameError(throwable)) return
             val binding = binding
             if (binding != null)
                 ScitraNotify.error(binding.mainContainer, message)
@@ -660,7 +657,7 @@ class TunnelEditorFragment : BaseFragment(), MenuProvider {
             val error = ErrorMessages[throwable]
             val message = ctx.getString(R.string.tunnel_rename_error, error)
             Log.e(TAG, message, throwable)
-            if (showNameError(throwable, message)) return
+            if (showNameError(throwable)) return
             val binding = binding
             if (binding != null)
                 ScitraNotify.error(binding.mainContainer, message)
