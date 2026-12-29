@@ -57,7 +57,7 @@ public final class GoBackend implements Backend {
     // Core WireGuard daemon log level. Values: "verbose", "error", "silent".
     private static final String WIREGUARD_CORE_LOG_LEVEL = BuildConfig.WIREGUARD_CORE_LOG_LEVEL;
     @Nullable private static AlwaysOnCallback alwaysOnCallback;
-    private static CompletableFuture<VpnService> vpnService = new CompletableFuture<>();
+    private static volatile CompletableFuture<VpnService> vpnService = new CompletableFuture<>();
     private final Context context;
     private final BootstrapTrust bootstrapTrust;
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
@@ -510,17 +510,25 @@ public final class GoBackend implements Backend {
         if (state == State.UP) {
             final Config originalConfig = currentConfig;
             final Tunnel originalTunnel = currentTunnel;
+            // The service keeps running during a restart, as stopping it would take the new tunnel down.
             if (currentTunnel != null)
                 setStateInternal(currentTunnel, null, State.DOWN);
             try {
                 setStateInternal(tunnel, config, state);
             } catch (final Exception e) {
-                if (originalTunnel != null)
-                    setStateInternal(originalTunnel, originalConfig, State.UP);
+                if (originalTunnel != null) {
+                    try {
+                        setStateInternal(originalTunnel, originalConfig, State.UP);
+                    } finally {
+                        if (currentTunnel == null)
+                            stopVpnService();
+                    }
+                }
                 throw e;
             }
         } else if (state == State.DOWN && tunnel == currentTunnel) {
             setStateInternal(tunnel, null, State.DOWN);
+            stopVpnService();
         }
         return getState(tunnel);
     }
@@ -710,12 +718,21 @@ public final class GoBackend implements Backend {
             if (flowOwnerTracker != null)
                 flowOwnerTracker.stop();
             wgTurnOff(handleToClose);
-            try {
-                vpnService.get(0, TimeUnit.NANOSECONDS).stopSelf();
-            } catch (final TimeoutException ignored) { }
         }
 
         tunnel.onStateChange(state);
+    }
+
+    /**
+     * Stops the service. Android destroys it some time later, so it is forgotten right away and the
+     * next tunnel has to start it again instead of using one that is about to go away.
+     */
+    private static void stopVpnService() {
+        final VpnService service = vpnService.getNow(null);
+        if (service == null)
+            return;
+        vpnService = new CompletableFuture<>();
+        service.stopSelf();
     }
 
     public static final class BootstrapFailure {
@@ -854,6 +871,11 @@ public final class GoBackend implements Backend {
 
         @Override
         public void onDestroy() {
+            // A service that was already replaced must not touch the tunnel of its successor.
+            if (vpnService.getNow(null) != this) {
+                super.onDestroy();
+                return;
+            }
             if (owner != null) {
                 final Tunnel tunnel = owner.currentTunnel;
                 if (tunnel != null) {
