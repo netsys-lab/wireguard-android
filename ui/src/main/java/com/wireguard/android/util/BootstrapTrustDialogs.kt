@@ -4,7 +4,9 @@ import android.app.Activity
 import android.app.Application.ActivityLifecycleCallbacks
 import android.content.Context
 import android.os.Bundle
+import android.view.ContextThemeWrapper
 import androidx.appcompat.app.AlertDialog
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.wireguard.android.R
 import com.wireguard.android.activity.TunnelToggleActivity
 import com.wireguard.android.backend.BootstrapError
@@ -42,7 +44,8 @@ internal class BootstrapTrustDialogs : ActivityLifecycleCallbacks {
             else -> host.getString(R.string.bootstrap_trust_certificate, error.address,
                 host.getString(certificateReason(error.certReason)), formatFingerprint(exception))
         }
-        val builder = AlertDialog.Builder(host)
+        // The host can be the QR scanner, which does not use the app theme.
+        val builder = MaterialAlertDialogBuilder(ContextThemeWrapper(host, R.style.AppTheme))
             .setTitle(R.string.bootstrap_failed)
             .setMessage(message)
         if (exception == null) {

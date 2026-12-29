@@ -12,6 +12,8 @@
         <item name="materialCardViewStyle">@style/WireGuardTheme.MaterialCardView</item>
         <item name="toolbarStyle">@style/WireGuardTheme.Toolbar</item>
         <item name="bottomSheetDialogTheme">@style/WireGuardTheme.BottomSheetDialog</item>
+        <item name="materialAlertDialogTheme">@style/ScitraDialog</item>
+        <item name="popupMenuBackground">@drawable/scitra_dropdown_popup_bg</item>
         <item name="snackbarStyle">@style/ScitraSnackbar</item>
         <item name="snackbarTextViewStyle">@style/ScitraSnackbar.Text</item>
         <item name="snackbarButtonStyle">@style/ScitraSnackbar.Button</item>
@@ -94,6 +96,23 @@
     <style name="WireGuardTheme.BottomSheetDialog" parent="ThemeOverlay.Material3.BottomSheetDialog">
         <item name="android:windowIsFloating">false</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+
+    <!-- Every alert. Build them with MaterialAlertDialogBuilder; the plain AlertDialog.Builder ignores this. -->
+    <style name="ScitraDialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="alertDialogStyle">@style/ScitraDialog.Panel</item>
+        <!-- Keeps the panel color as is, without the primary tint for raised surfaces. -->
+        <item name="elevationOverlayEnabled">false</item>
+        <item name="materialAlertDialogTitleTextStyle">@style/ScitraDialog.Title</item>
+    </style>
+
+    <style name="ScitraDialog.Panel" parent="MaterialAlertDialog.Material3">
+        <item name="backgroundTint">@color/scitra_surface</item>
+    </style>
+
+    <style name="ScitraDialog.Title" parent="MaterialAlertDialog.Material3.Title.Text">
+        <item name="android:textSize">@dimen/text_title</item>
+        <item name="android:textStyle">bold</item>
     </style>
 
     <style name="NoBackgroundTheme" parent="AppTheme">

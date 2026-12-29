@@ -6,6 +6,7 @@ package com.wireguard.android.util
 
 import android.content.Context
 import androidx.appcompat.app.AlertDialog
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.wireguard.android.R
 import com.wireguard.android.model.ObservableTunnel
 import com.wireguard.android.model.ScitraPolicyConfig
@@ -16,7 +17,7 @@ import kotlinx.coroutines.withContext
 
 internal fun showPolicyError(context: Context, error: Exception) {
     val message = context.getString(R.string.policy_previous_kept)
-    val dialog = AlertDialog.Builder(context)
+    val dialog = MaterialAlertDialogBuilder(context)
         .setTitle(R.string.policy_not_applied)
         .setMessage(message)
         .setNeutralButton(R.string.scion_error_details, null)

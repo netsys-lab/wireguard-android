@@ -28,6 +28,7 @@ import androidx.core.widget.doAfterTextChanged
 import androidx.databinding.DataBindingUtil
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.zxing.qrcode.QRCodeReader
 import com.journeyapps.barcodescanner.ScanContract
 import com.journeyapps.barcodescanner.ScanOptions
@@ -322,7 +323,7 @@ class TunnelEditorFragment : BaseFragment(), MenuProvider {
         if (!isScionMode || !isHttpBootstrap(address) || bootstrapHttpDialog?.isShowing == true) return
 
         val trust = BootstrapTrust(requireContext())
-        bootstrapHttpDialog = AlertDialog.Builder(requireContext())
+        bootstrapHttpDialog = MaterialAlertDialogBuilder(requireContext())
             .setTitle(R.string.bootstrap_revoke_exception)
             .setMessage(getString(R.string.bootstrap_revoke_details, address))
             .setNegativeButton(android.R.string.cancel, null)

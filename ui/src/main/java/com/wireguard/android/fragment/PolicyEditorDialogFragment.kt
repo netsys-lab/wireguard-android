@@ -17,13 +17,13 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.Spinner
 import android.widget.TextView
-import androidx.appcompat.app.AlertDialog
 import androidx.core.os.bundleOf
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.setFragmentResult
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.withStarted
 import com.google.android.material.color.MaterialColors
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.wireguard.android.R
 import com.wireguard.android.model.ScitraPolicyConfig
 import com.wireguard.android.model.ScitraPolicyEntry
@@ -433,7 +433,7 @@ class PolicyEditorDialogFragment : DialogFragment() {
 
         val displayLabels = availableCriteria.map { it.second }.toTypedArray()
 
-        AlertDialog.Builder(ctx)
+        MaterialAlertDialogBuilder(ctx)
             .setTitle("Add Sorting Criterion")
             .setItems(displayLabels) { _, which ->
                 if (which in availableCriteria.indices) {

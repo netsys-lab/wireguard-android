@@ -5,6 +5,8 @@
         <item name="materialCardViewStyle">@style/WireGuardTheme.MaterialCardView</item>
         <item name="toolbarStyle">@style/WireGuardTheme.Toolbar</item>
         <item name="bottomSheetDialogTheme">@style/WireGuardTheme.BottomSheetDialog</item>
+        <item name="materialAlertDialogTheme">@style/ScitraDialog</item>
+        <item name="popupMenuBackground">@drawable/scitra_dropdown_popup_bg</item>
         <item name="snackbarStyle">@style/ScitraSnackbar</item>
         <item name="snackbarTextViewStyle">@style/ScitraSnackbar.Text</item>
         <item name="snackbarButtonStyle">@style/ScitraSnackbar.Button</item>

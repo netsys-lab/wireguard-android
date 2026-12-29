@@ -12,11 +12,11 @@ import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
 import androidx.appcompat.app.AppCompatActivity
-import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.commit
 import androidx.lifecycle.lifecycleScope
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.wireguard.android.Application
 import com.wireguard.android.QuickTileService
 import com.wireguard.android.R
@@ -145,7 +145,7 @@ class SettingsActivity : AppCompatActivity() {
                 }
                 "$address\n$detail"
             }
-            val dialog = AlertDialog.Builder(requireContext())
+            val dialog = MaterialAlertDialogBuilder(requireContext())
                 .setTitle(R.string.bootstrap_exceptions)
                 .setNegativeButton(android.R.string.cancel, null)
             if (exceptions.isEmpty()) {
@@ -154,7 +154,7 @@ class SettingsActivity : AppCompatActivity() {
                 val actions = labels.map { getString(R.string.bootstrap_exception_action, it) }
                 dialog.setItems(actions.toTypedArray()) { _, index ->
                     val (address, exception) = exceptions[index]
-                    AlertDialog.Builder(requireContext())
+                    MaterialAlertDialogBuilder(requireContext())
                         .setTitle(R.string.bootstrap_revoke_exception)
                         .setMessage(getString(R.string.bootstrap_revoke_details, labels[index]))
                         .setNegativeButton(android.R.string.cancel, null)

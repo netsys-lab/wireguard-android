@@ -22,7 +22,6 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
-import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.widget.PopupMenu
 import androidx.core.content.ContextCompat
 import androidx.core.os.bundleOf
@@ -33,6 +32,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import java.util.Collections
 import com.wireguard.android.R
 import com.wireguard.android.model.ScitraMatcher
@@ -333,7 +333,7 @@ class PathRoutingDialogFragment : DialogFragment() {
                 message.append("\n").append(reqs.joinToString(", "))
             }
         }
-        AlertDialog.Builder(ctx)
+        MaterialAlertDialogBuilder(ctx)
             .setTitle(R.string.default_policy_explain_title)
             .setMessage(message)
             .setPositiveButton(android.R.string.ok, null)
@@ -505,7 +505,7 @@ class PathRoutingDialogFragment : DialogFragment() {
             "Are you sure you want to delete policy '$name'?"
         }
 
-        AlertDialog.Builder(ctx)
+        MaterialAlertDialogBuilder(ctx)
             .setTitle("Delete Policy")
             .setMessage(message)
             .setPositiveButton("Delete") { _, _ ->
@@ -607,7 +607,9 @@ class PathRoutingDialogFragment : DialogFragment() {
             text = jsonString
             typeface = android.graphics.Typeface.MONOSPACE
             setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, ctx.resources.getDimension(R.dimen.text_label))
-            setPadding(32, 24, 32, 24)
+            val paddingHorizontal = ctx.resources.getDimensionPixelSize(R.dimen.spacing_xxl)
+            val paddingVertical = ctx.resources.getDimensionPixelSize(R.dimen.spacing_s)
+            setPadding(paddingHorizontal, paddingVertical, paddingHorizontal, paddingVertical)
             setTextColor(ctx.getColor(R.color.scitra_on_surface))
         }
 
@@ -615,7 +617,7 @@ class PathRoutingDialogFragment : DialogFragment() {
             addView(textView)
         }
 
-        AlertDialog.Builder(ctx)
+        MaterialAlertDialogBuilder(ctx)
             .setTitle("scitra-policy.json Preview")
             .setView(scrollView)
             .setPositiveButton("Copy to Clipboard") { _, _ ->
@@ -639,7 +641,7 @@ class PathRoutingDialogFragment : DialogFragment() {
         if (issues.isNotEmpty()) {
             markRowError(issues.first())
             val ctx = context ?: return
-            AlertDialog.Builder(ctx)
+            MaterialAlertDialogBuilder(ctx)
                 .setTitle("Invalid Policy Configuration")
                 .setMessage("Please resolve the following issue(s) before applying:\n\n• " + issues.joinToString("\n• "))
                 .setPositiveButton("OK", null)
@@ -653,7 +655,7 @@ class PathRoutingDialogFragment : DialogFragment() {
             if (error != null) {
                 markRowError(error)
                 context?.let {
-                    AlertDialog.Builder(it)
+                    MaterialAlertDialogBuilder(it)
                         .setTitle(R.string.policy_not_applied)
                         .setMessage(error)
                         .setPositiveButton(android.R.string.ok, null)
