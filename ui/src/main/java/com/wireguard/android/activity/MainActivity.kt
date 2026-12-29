@@ -89,8 +89,11 @@ class MainActivity : BaseActivity(), FragmentManager.OnBackStackChangedListener 
         supportFragmentManager.addOnBackStackChangedListener(this)
         supportFragmentManager.registerFragmentLifecycleCallbacks(object : FragmentManager.FragmentLifecycleCallbacks() {
             override fun onFragmentViewCreated(fm: FragmentManager, f: Fragment, v: View, savedInstanceState: Bundle?) {
-                // A view added after the window's last inset pass gets no insets until a new pass.
-                v.doOnAttach { ViewCompat.requestApplyInsets(it) }
+                // AppCompat's action bar layout passes insets on only when they change, so a screen
+                // that is opened later never gets them, not even after requesting a new pass.
+                v.doOnAttach { view ->
+                    ViewCompat.getRootWindowInsets(view)?.let { ViewCompat.dispatchApplyWindowInsets(view, it) }
+                }
                 if (f is TunnelListFragment) updateCoveredListVisibility()
             }
         }, false)

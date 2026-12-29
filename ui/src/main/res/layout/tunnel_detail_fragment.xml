@@ -52,7 +52,7 @@
                     android:layout_height="wrap_content"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
-                    android:paddingVertical="@dimen/spacing_s">
+                    android:paddingVertical="@dimen/spacing_l">
 
                     <ImageView
                         android:id="@+id/btn_back"

@@ -9,7 +9,6 @@
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:paddingHorizontal="@dimen/spacing_xl"
-        android:paddingTop="@dimen/spacing_l"
         android:paddingBottom="@dimen/spacing_xxl">
 
         <!-- Header -->
@@ -18,7 +17,7 @@
             android:layout_height="wrap_content"
             android:orientation="horizontal"
             android:gravity="center_vertical"
-            android:paddingVertical="@dimen/spacing_s">
+            android:paddingVertical="@dimen/spacing_l">
 
             <ImageView
                 android:id="@+id/btn_back"

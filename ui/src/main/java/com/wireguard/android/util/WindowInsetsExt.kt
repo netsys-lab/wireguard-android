@@ -8,16 +8,14 @@ package com.wireguard.android.util
 import android.view.View
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.doOnAttach
 import androidx.core.view.updatePadding
 
 /**
  * Pads this view by the system bar and display cutout insets on the chosen sides, on top of the
  * padding it already has from its layout. With [ime], the bottom padding also clears the keyboard.
  *
- * The insets are passed on unconsumed, so other views can pad for other sides. Insets are requested
- * again once the view is attached: a fragment view added after the window's last inset pass would
- * otherwise get none until something else triggers a new pass.
+ * The insets are passed on unconsumed, so other views can pad for other sides. A view that is added
+ * after the window's last inset pass has to be given the insets; MainActivity does so for its screens.
  */
 fun View.applySystemBarPadding(
     left: Boolean = false,
@@ -41,5 +39,4 @@ fun View.applySystemBarPadding(
         )
         insets
     }
-    doOnAttach { ViewCompat.requestApplyInsets(it) }
 }
