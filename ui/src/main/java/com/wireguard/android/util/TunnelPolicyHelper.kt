@@ -32,6 +32,36 @@ internal fun showPolicyError(context: Context, error: Exception) {
     }
 }
 
+/** Saves which apps use the tunnel: all but [apps] if [excluded], otherwise only [apps]. */
+internal suspend fun saveTunnelApps(tunnel: ObservableTunnel, apps: Collection<String>, excluded: Boolean) {
+    val config = tunnel.getConfigAsync()
+    val newInterface = config.`interface`.copy(
+        excludedApps = if (excluded) apps else emptyList(),
+        includedApps = if (excluded) emptyList() else apps,
+    )
+    tunnel.setConfigAsync(Config.Builder().setInterface(newInterface).addPeers(config.peers).build())
+}
+
+private fun Interface.copy(
+    pathPolicy: String? = this.pathPolicy,
+    excludedApps: Collection<String> = excludedApplications,
+    includedApps: Collection<String> = includedApplications,
+): Interface {
+    val builder = Interface.Builder()
+        .addAddresses(addresses)
+        .addDnsServers(dnsServers)
+        .addDnsSearchDomains(dnsSearchDomains)
+        .excludeApplications(excludedApps)
+        .includeApplications(includedApps)
+        .setKeyPair(keyPair)
+        .setBootstrapUrl(bootstrapUrl)
+        .setPathPolicy(pathPolicy)
+        .setTunnelMode(tunnelMode)
+    listenPort.ifPresent { builder.setListenPort(it) }
+    mtu.ifPresent { builder.setMtu(it) }
+    return builder.build()
+}
+
 data class TunnelPolicySummary(
     val hasPolicyConfigured: Boolean,
     val matcherCount: Int,
@@ -94,22 +124,8 @@ object TunnelPolicyHelper {
 
     suspend fun savePolicyJson(tunnel: ObservableTunnel, newJson: String): Unit = withContext(Dispatchers.IO) {
         val currentConfig = tunnel.getConfigAsync()
-        val newInterfaceBuilder = Interface.Builder()
-            .addAddresses(currentConfig.`interface`.addresses)
-            .addDnsServers(currentConfig.`interface`.dnsServers)
-            .addDnsSearchDomains(currentConfig.`interface`.dnsSearchDomains)
-            .excludeApplications(currentConfig.`interface`.excludedApplications)
-            .includeApplications(currentConfig.`interface`.includedApplications)
-            .setKeyPair(currentConfig.`interface`.keyPair)
-            .setBootstrapUrl(currentConfig.`interface`.bootstrapUrl)
-            .setPathPolicy(newJson)
-            .setTunnelMode(currentConfig.`interface`.tunnelMode)
-
-        currentConfig.`interface`.listenPort.ifPresent { newInterfaceBuilder.setListenPort(it) }
-        currentConfig.`interface`.mtu.ifPresent { newInterfaceBuilder.setMtu(it) }
-
         val newConfig = Config.Builder()
-            .setInterface(newInterfaceBuilder.build())
+            .setInterface(currentConfig.`interface`.copy(pathPolicy = newJson))
             .addPeers(currentConfig.peers)
             .build()
 

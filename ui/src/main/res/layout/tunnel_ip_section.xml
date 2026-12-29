@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0
+     Copyright © 2026 SCIONtra / WireGuard Project -->
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <data>
+
+        <import type="android.view.View" />
+
+        <variable
+            name="info"
+            type="com.wireguard.android.util.IpTunnelInfo" />
+
+        <!-- Data transferred since the tunnel was turned on; empty while it is off. -->
+        <variable
+            name="session"
+            type="String" />
+    </data>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/spacing_xs"
+        android:layout_marginBottom="@dimen/spacing_m"
+        android:orientation="vertical"
+        android:visibility="@{info == null ? View.GONE : View.VISIBLE}">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/spacing_s"
+            android:accessibilityHeading="true"
+            android:letterSpacing="0.1"
+            android:paddingHorizontal="@dimen/card_padding_horizontal"
+            android:text="@string/connection_title"
+            android:textColor="@color/scitra_on_surface"
+            android:textSize="@dimen/text_body"
+            android:textStyle="bold" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/scitra_surface_card_bg"
+            android:orientation="vertical"
+            android:paddingHorizontal="@dimen/card_padding_horizontal"
+            android:paddingVertical="@dimen/spacing_s">
+
+            <include
+                layout="@layout/tunnel_info_row"
+                app:label="@{@string/connection_server}"
+                app:value="@{info.server}" />
+
+            <include
+                layout="@layout/tunnel_info_row"
+                app:label="@{@string/connection_address}"
+                app:value="@{info.address}" />
+
+            <include
+                layout="@layout/tunnel_info_row"
+                app:label="@{@string/connection_dns}"
+                app:value="@{info.dns}" />
+
+            <include
+                layout="@layout/tunnel_info_row"
+                app:label="@{@string/connection_routed}"
+                app:value="@{info.routed}" />
+
+            <include
+                layout="@layout/tunnel_info_row"
+                app:label="@{@string/connection_session}"
+                app:value="@{session}" />
+        </LinearLayout>
+
+        <!-- One card per peer, only if there are several -->
+        <LinearLayout
+            android:id="@+id/ip_peers"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+
+        <!-- Whole row opens the app selection -->
+        <LinearLayout
+            android:id="@+id/card_tunnel_apps"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/card_gap"
+            android:background="@drawable/scitra_surface_card_bg"
+            android:clickable="true"
+            android:focusable="true"
+            android:foreground="?android:attr/selectableItemBackground"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="@dimen/card_padding_horizontal"
+            android:paddingVertical="@dimen/card_padding_vertical">
+
+            <ImageView
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:layout_marginEnd="@dimen/spacing_s"
+                android:importantForAccessibility="no"
+                android:padding="@dimen/spacing_xxs"
+                android:src="@drawable/ic_apps"
+                app:tint="@color/scitra_primary" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@{info.apps}"
+                android:textColor="@color/scitra_on_surface"
+                android:textSize="@dimen/text_label"
+                android:textStyle="bold"
+                tools:text="All apps use this tunnel" />
+
+            <ImageView
+                android:layout_width="14dp"
+                android:layout_height="14dp"
+                android:layout_marginStart="@dimen/spacing_s"
+                android:importantForAccessibility="no"
+                android:scaleType="centerInside"
+                android:src="@drawable/ic_chevron_right"
+                app:tint="@color/scitra_on_surface_variant" />
+        </LinearLayout>
+    </LinearLayout>
+</layout>

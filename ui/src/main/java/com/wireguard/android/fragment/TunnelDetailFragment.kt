@@ -20,6 +20,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.wireguard.android.Application
 import com.wireguard.android.R
 import com.wireguard.android.backend.GoBackend
+import com.wireguard.android.backend.Statistics
 import com.wireguard.android.backend.Tunnel
 import com.wireguard.android.widget.ToggleSwitch
 import com.wireguard.android.fragment.PathSelectionBottomSheet
@@ -29,6 +30,8 @@ import com.wireguard.android.model.FlowEgressKind
 import com.wireguard.android.model.ObservableTunnel
 import com.wireguard.android.model.SCIONInfoDto
 import com.wireguard.android.model.parseSCIONInfo
+import com.wireguard.android.util.ConnectionState
+import com.wireguard.android.util.ErrorMessages
 import com.wireguard.android.util.FlowRateCalculator
 import com.wireguard.android.util.FlowRateFormatter
 import com.wireguard.android.util.PathRoutingLauncher
@@ -40,9 +43,14 @@ import com.wireguard.android.util.FlowRowData
 import com.wireguard.android.util.FlowSortFilter
 import com.wireguard.android.util.FlowAppResolver
 import com.wireguard.android.util.FlowLog
+import com.wireguard.android.util.HandshakeMonitor
+import com.wireguard.android.util.QuantityFormatter
 import com.wireguard.android.util.ScitraNotify
 import com.wireguard.android.util.ScionTunnelHelper
 import com.wireguard.android.util.TunnelPolicyHelper
+import com.wireguard.android.util.ipTunnelInfo
+import com.wireguard.android.util.routedText
+import com.wireguard.android.util.saveTunnelApps
 import com.wireguard.android.util.showPolicyError
 import com.wireguard.config.Config
 import com.wireguard.config.Interface
@@ -89,6 +97,9 @@ class TunnelDetailFragment : BaseFragment() {
 
     // SCION info
     private var lastSCIONInfo: SCIONInfoDto? = null
+
+    // Status of IP tunnels
+    private val handshakeMonitor = HandshakeMonitor()
 
     // Technical details (local IA, addresses, BR, totals) are collapsed by default.
     private var technicalDetailsExpanded: Boolean = false
@@ -164,6 +175,11 @@ class TunnelDetailFragment : BaseFragment() {
         }
 
         binding.cardPathRouting.setOnClickListener { openPathRouting() }
+        childFragmentManager.setFragmentResultListener(AppListDialogFragment.REQUEST_SELECTION, viewLifecycleOwner) { _, bundle ->
+            val apps = bundle.getStringArray(AppListDialogFragment.KEY_SELECTED_APPS) ?: return@setFragmentResultListener
+            saveApps(apps.asList(), bundle.getBoolean(AppListDialogFragment.KEY_IS_EXCLUDED))
+        }
+        binding.ipSection.cardTunnelApps.setOnClickListener { openAppSelection() }
         updateScionFlowsVisibility(binding)
 
         viewLifecycleOwner.lifecycleScope.launch {
@@ -194,9 +210,11 @@ class TunnelDetailFragment : BaseFragment() {
         binding.tunnel = newTunnel
         if (newTunnel == null) {
             binding.config = null
+            showIpInfo(binding)
             updateScionFlowsVisibility(binding)
         } else {
             binding.config = null
+            showIpInfo(binding)
             updateScionFlowsVisibility(binding)
             lifecycleScope.launch {
                 try {
@@ -206,6 +224,7 @@ class TunnelDetailFragment : BaseFragment() {
                     binding.config = null
                 }
                 val currentBinding = this@TunnelDetailFragment.binding ?: return@launch
+                showIpInfo(currentBinding)
                 updateScionFlowsVisibility(currentBinding)
                 if (isScionTunnel(currentBinding)) {
                     updateFlows()
@@ -380,6 +399,7 @@ class TunnelDetailFragment : BaseFragment() {
             lastRxBytes = 0L
             lastTxBytes = 0L
             lastStatsTimeMillis = 0L
+            resetConnection(binding)
             return
         } else {
             binding.statusIcon.setColorFilter(ContextCompat.getColor(requireContext(), R.color.scitra_primary))
@@ -411,9 +431,107 @@ class TunnelDetailFragment : BaseFragment() {
             lastRxBytes = totalRx
             lastTxBytes = totalTx
             lastStatsTimeMillis = now
+            if (binding.ipInfo != null) showConnection(binding, statistics)
 
         } catch (_: Throwable) {
             // Silently ignore
+        }
+    }
+
+    // ─── IP tunnels ─────────────────────────────────────────
+
+    /** Shows the connection card for an IP tunnel, and hides it for any other. */
+    private fun showIpInfo(binding: TunnelDetailFragmentBinding) {
+        val res = binding.root.resources
+        val config = binding.config?.takeIf { !it.`interface`.isScionEnabled }
+        binding.ipInfo = config?.let { ipTunnelInfo(res, it) }
+
+        val rows = binding.ipSection.ipPeers
+        rows.removeAllViews()
+        if (config != null && config.peers.size > 1) {
+            val inflater = LayoutInflater.from(rows.context)
+            for (peer in config.peers) {
+                val row = inflater.inflate(R.layout.tunnel_ip_peer, rows, false)
+                row.findViewById<TextView>(R.id.peer_name).text = peer.endpoint.map { it.toString() }.orElse(peer.publicKey.toBase64())
+                row.findViewById<TextView>(R.id.peer_routed).text = routedText(res, peer)
+                rows.addView(row)
+            }
+        }
+        resetConnection(binding)
+    }
+
+    private fun resetConnection(binding: TunnelDetailFragmentBinding) {
+        handshakeMonitor.reset()
+        val state = when {
+            binding.ipInfo == null -> null
+            binding.config?.peers.isNullOrEmpty() -> ConnectionState.NO_PEER
+            else -> ConnectionState.CONNECTING
+        }
+        binding.connection = state
+        binding.connectionDetail = state?.let { connectionDetail(it, 0L) }
+        binding.ipSection.session = null
+        for (i in 0 until binding.ipSection.ipPeers.childCount)
+            binding.ipSection.ipPeers.getChildAt(i).findViewById<View>(R.id.peer_status).visibility = View.GONE
+    }
+
+    private fun showConnection(binding: TunnelDetailFragmentBinding, statistics: Statistics) {
+        val peers = binding.config?.peers.orEmpty()
+        if (peers.isEmpty()) return
+        val now = android.os.SystemClock.elapsedRealtime()
+        val wallClock = System.currentTimeMillis()
+        var best = ConnectionState.WAITING
+        var latestHandshake = 0L
+        peers.forEachIndexed { index, peer ->
+            val stats = statistics.peer(peer.publicKey) ?: return@forEachIndexed
+            val handshake = stats.latestHandshakeEpochMillis
+            val state = handshakeMonitor.update(peer.publicKey, stats.rxBytes, stats.txBytes, handshake, now, wallClock)
+            best = maxOf(best, state)
+            latestHandshake = maxOf(latestHandshake, handshake)
+            binding.ipSection.ipPeers.getChildAt(index)?.findViewById<TextView>(R.id.peer_status)?.apply {
+                text = "${connectionDetail(state, handshake)}\n${transferText(stats.rxBytes, stats.txBytes)}"
+                visibility = View.VISIBLE
+            }
+        }
+        binding.connection = best
+        binding.connectionDetail = connectionDetail(best, latestHandshake)
+        binding.ipSection.session = transferText(statistics.totalRx(), statistics.totalTx())
+    }
+
+    private fun connectionDetail(state: ConnectionState, handshake: Long): String = when (state) {
+        ConnectionState.NO_PEER -> getString(R.string.status_no_peer_detail)
+        ConnectionState.WAITING -> getString(R.string.status_waiting_detail)
+        ConnectionState.NO_RESPONSE -> getString(R.string.status_no_response_detail)
+        ConnectionState.CONNECTING -> getString(R.string.status_connecting_detail)
+        ConnectionState.CONNECTED -> getString(R.string.status_connected_detail, QuantityFormatter.formatEpochAgo(handshake))
+    }
+
+    private fun transferText(rxBytes: Long, txBytes: Long): String = getString(
+        R.string.connection_transfer,
+        QuantityFormatter.formatBytes(rxBytes),
+        QuantityFormatter.formatBytes(txBytes),
+    )
+
+    private fun openAppSelection() {
+        val iface = binding?.config?.`interface` ?: return
+        val isExcluded = iface.includedApplications.isEmpty()
+        val apps = if (isExcluded) iface.excludedApplications else iface.includedApplications
+        AppListDialogFragment.newInstance(ArrayList(apps), isExcluded).show(childFragmentManager, null)
+    }
+
+    private fun saveApps(apps: List<String>, excluded: Boolean) {
+        val tunnel = selectedTunnel ?: return
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                saveTunnelApps(tunnel, apps, excluded)
+                val binding = binding ?: return@launch
+                binding.config = tunnel.getConfigAsync()
+                showIpInfo(binding)
+                ScitraNotify.success(binding.root, R.string.tunnel_apps_saved)
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Throwable) {
+                binding?.let { ScitraNotify.error(it.root, getString(R.string.tunnel_apps_save_error, ErrorMessages[e])) }
+            }
         }
     }
 

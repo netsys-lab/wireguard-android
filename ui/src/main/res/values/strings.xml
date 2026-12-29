@@ -347,6 +347,42 @@
     <string name="hide_advanced_fields">Hide advanced fields</string>
     <string name="status_connected">CONNECTED</string>
     <string name="status_disconnected">DISCONNECTED</string>
+    <!-- IP tunnels: the status follows the handshakes with the server -->
+    <string name="status_connecting">CONNECTING…</string>
+    <string name="status_no_response">NO RESPONSE</string>
+    <string name="status_waiting">READY</string>
+    <string name="status_no_peer">NO PEER</string>
+    <string name="status_no_peer_detail">Edit the tunnel and add a peer to connect to</string>
+    <string name="status_connected_detail">Last handshake %s</string>
+    <string name="status_connecting_detail">Waiting for the server to answer</string>
+    <string name="status_no_response_detail">The server does not answer. Check the endpoint and the keys.</string>
+    <string name="status_waiting_detail">Connects when an app sends data</string>
+    <string name="connection_title">CONNECTION</string>
+    <string name="connection_server">Server</string>
+    <string name="connection_address">Your address</string>
+    <string name="connection_dns">DNS</string>
+    <string name="connection_routed">Routed</string>
+    <string name="connection_session">This session</string>
+    <string name="connection_transfer">↓ %1$s  ↑ %2$s</string>
+    <string name="routed_all">All traffic</string>
+    <string name="routed_all_ipv4">All IPv4 traffic</string>
+    <string name="routed_all_ipv6">All IPv6 traffic</string>
+    <string name="routed_nothing">Nothing</string>
+    <plurals name="routed_and_more">
+        <item quantity="one">%1$s and %2$d more</item>
+        <item quantity="other">%1$s and %2$d more</item>
+    </plurals>
+    <string name="tunnel_apps_all">All apps use this tunnel</string>
+    <plurals name="tunnel_apps_excluded">
+        <item quantity="one">All apps except %d use this tunnel</item>
+        <item quantity="other">All apps except %d use this tunnel</item>
+    </plurals>
+    <plurals name="tunnel_apps_included">
+        <item quantity="one">Only %d app uses this tunnel</item>
+        <item quantity="other">Only %d apps use this tunnel</item>
+    </plurals>
+    <string name="tunnel_apps_saved">App selection saved</string>
+    <string name="tunnel_apps_save_error">Unable to save the app selection: %s</string>
     <string name="top_flows">TOP FLOWS</string>
     <string name="see_all">See All  ›</string>
     <string name="show_all_active_flows">Show all active flows</string>

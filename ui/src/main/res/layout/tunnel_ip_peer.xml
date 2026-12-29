@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0
+     Copyright © 2026 SCIONtra / WireGuard Project -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="@dimen/card_gap"
+    android:background="@drawable/scitra_surface_card_bg"
+    android:orientation="vertical"
+    android:paddingHorizontal="@dimen/card_padding_horizontal"
+    android:paddingVertical="@dimen/card_padding_vertical">
+
+    <TextView
+        android:id="@+id/peer_name"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:ellipsize="middle"
+        android:singleLine="true"
+        android:textColor="@color/scitra_on_surface"
+        android:textSize="@dimen/text_label"
+        android:textStyle="bold"
+        tools:text="203.0.113.5:51820" />
+
+    <TextView
+        android:id="@+id/peer_routed"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/spacing_xxs"
+        android:textColor="@color/scitra_on_surface_variant"
+        android:textSize="@dimen/text_label"
+        tools:text="10.0.0.0/8" />
+
+    <TextView
+        android:id="@+id/peer_status"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/spacing_xxs"
+        android:fontFeatureSettings="tnum"
+        android:textColor="@color/scitra_on_surface_variant"
+        android:textSize="@dimen/text_label"
+        android:visibility="gone"
+        tools:text="Last handshake 12 seconds ago · ↓ 41.0 MB ↑ 3.0 MB"
+        tools:visibility="visible" />
+</LinearLayout>

@@ -23,6 +23,19 @@
         <variable
             name="config"
             type="com.wireguard.config.Config" />
+
+        <!-- Only for IP tunnels -->
+        <variable
+            name="connection"
+            type="com.wireguard.android.util.ConnectionState" />
+
+        <variable
+            name="connectionDetail"
+            type="String" />
+
+        <variable
+            name="ipInfo"
+            type="com.wireguard.android.util.IpTunnelInfo" />
     </data>
 
     <FrameLayout
@@ -173,12 +186,23 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:letterSpacing="0.1"
-                                android:text="@{tunnel.state == State.UP ? @string/status_connected : @string/status_disconnected}"
-                                android:textColor="@{tunnel.state == State.UP ? @color/status_green : @color/scitra_outline}"
+                                android:text="@{tunnel.state != State.UP ? @string/status_disconnected : connection == null ? @string/status_connected : context.getString(connection.title)}"
+                                android:textColor="@{tunnel.state != State.UP ? @color/scitra_outline : connection == null ? @color/status_green : context.getColor(connection.color)}"
                                 android:textSize="@dimen/text_body"
                                 android:textStyle="bold"
                                 tools:text="CONNECTED"
                                 tools:textColor="@color/status_green" />
+
+                            <TextView
+                                android:id="@+id/status_detail"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFeatureSettings="tnum"
+                                android:text="@{connectionDetail}"
+                                android:textColor="@color/scitra_on_surface_variant"
+                                android:textSize="@dimen/text_label"
+                                android:visibility="@{tunnel.state == State.UP &amp;&amp; connection != null ? View.VISIBLE : View.GONE}"
+                                tools:text="Last handshake 12 seconds ago" />
                         </LinearLayout>
 
                         <!-- Technical details toggle (visible once SCION info is available) -->
@@ -378,6 +402,14 @@
                             tools:text="TX 1.2 MB · RX 0.8 MB" />
                     </LinearLayout>
                 </LinearLayout>
+
+                <!-- ═══════════════════════════════════════ -->
+                <!-- CONNECTION: IP tunnels only -->
+                <!-- ═══════════════════════════════════════ -->
+                <include
+                    android:id="@+id/ip_section"
+                    layout="@layout/tunnel_ip_section"
+                    app:info="@{ipInfo}" />
 
                 <!-- ═══════════════════════════════════════ -->
                 <!-- PATH ROUTING: section title + one tappable summary row -->
