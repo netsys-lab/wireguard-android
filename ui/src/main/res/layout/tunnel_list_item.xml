@@ -54,6 +54,7 @@
             android:maxLines="1"
             android:text="@{key}"
             android:textAppearance="?attr/textAppearanceBodyLarge"
+            android:textColor="@color/tunnel_item_text"
             tools:text="@sample/interface_names.json/names/names/name" />
 
         <FrameLayout

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Text of a tunnel in the list; it is activated while the row is highlighted, see bg_tunnel_item_selectable. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:color="@color/scitra_on_primary_fixed" android:state_activated="true" />
+    <item android:color="@color/scitra_on_surface" />
+</selector>
